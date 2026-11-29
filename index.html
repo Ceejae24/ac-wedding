@@ -191,33 +191,33 @@
         }
 
         /* =========================================================
-           INTERACTIVE OVERLAY: RSVP COPY + BUTTON & VIDEO FRAME
+           INTERACTIVE OVERLAY:
+           1) RSVP TEXT + CTA INSIDE WHITE CARD (BELOW HYDRANGEA)
+           2) PRENUP VIDEO INSIDE FROSTED GLASS BOX AT BOTTOM
            ========================================================= */
         .rsvp-overlay-zone {
             position: absolute;
-            left: 50%;
-            top: 83.2%;
+            left: 46.1%;
+            top: 84.85%;
             transform: translate(-50%, -50%);
-            width: min(86vw, 760px);
+            width: 82.8%;
+            height: 6.25%;
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             text-align: center;
             pointer-events: auto;
             z-index: 20;
-            padding: clamp(0.45rem, 1.1vw, 1.15rem) clamp(0.8rem, 2vw, 2rem);
-            border-radius: clamp(12px, 1.5vw, 22px);
-            background: rgba(250, 249, 246, 0.78);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            box-shadow: 0 12px 32px rgba(24, 37, 58, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+            padding: clamp(0.4rem, 1.2vw, 1.5rem) clamp(0.85rem, 2.5vw, 2.8rem);
+            background: transparent;
         }
 
         .rsvp-eyebrow {
             font-family: 'Montserrat', sans-serif;
             font-weight: 600;
-            font-size: clamp(0.45rem, 0.78vw, 0.74rem);
-            letter-spacing: 0.32em;
+            font-size: clamp(0.45rem, 0.85vw, 0.82rem);
+            letter-spacing: 0.34em;
             text-transform: uppercase;
             color: #3B5577;
             margin: 0;
@@ -226,19 +226,19 @@
         .rsvp-heading {
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-weight: 600;
-            font-size: clamp(1rem, 2.55vw, 2.35rem);
+            font-size: clamp(1.05rem, 2.8vw, 2.65rem);
             letter-spacing: 0.08em;
             text-transform: uppercase;
             color: #1E2E45;
             line-height: 1.12;
-            margin: clamp(0.15rem, 0.35vw, 0.35rem) 0;
+            margin: clamp(0.15rem, 0.4vw, 0.4rem) 0;
         }
 
         .rsvp-divider {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.6rem;
+            gap: 0.65rem;
             width: min(55%, 240px);
             margin: clamp(0.15rem, 0.35vw, 0.35rem) auto;
             color: #3B5577;
@@ -253,20 +253,20 @@
         .rsvp-body-copy {
             font-family: 'Montserrat', sans-serif;
             font-weight: 400;
-            font-size: clamp(0.48rem, 0.85vw, 0.82rem);
-            line-height: 1.48;
+            font-size: clamp(0.5rem, 0.92vw, 0.88rem);
+            line-height: 1.55;
             color: #2C3E57;
-            max-width: 92%;
-            margin: clamp(0.1rem, 0.25vw, 0.25rem) auto;
+            max-width: 86%;
+            margin: clamp(0.15rem, 0.35vw, 0.35rem) auto;
         }
 
         .rsvp-deadline-copy {
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-style: italic;
             font-weight: 600;
-            font-size: clamp(0.58rem, 1.05vw, 0.98rem);
+            font-size: clamp(0.6rem, 1.15vw, 1.08rem);
             color: #243854;
-            margin: clamp(0.15rem, 0.3vw, 0.3rem) 0 clamp(0.35rem, 0.7vw, 0.7rem);
+            margin: clamp(0.15rem, 0.35vw, 0.35rem) 0 clamp(0.35rem, 0.85vw, 0.95rem);
         }
 
         .rsvp-cta-btn {
@@ -279,8 +279,8 @@
             border: 1px solid rgba(255, 255, 255, 0.35);
             border-radius: 9999px;
             box-shadow: 0 10px 24px rgba(28, 45, 70, 0.24), 0 2px 6px rgba(0, 0, 0, 0.12);
-            padding: clamp(0.42rem, 0.92vw, 0.82rem) clamp(1.2rem, 2.5vw, 2.35rem);
-            font-size: clamp(0.54rem, 0.88vw, 0.82rem);
+            padding: clamp(0.45rem, 1.05vw, 0.95rem) clamp(1.3rem, 2.8vw, 2.7rem);
+            font-size: clamp(0.55rem, 0.92vw, 0.86rem);
             cursor: pointer;
             transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, background 0.28s ease;
             display: inline-flex;
@@ -299,20 +299,20 @@
             transform: translateY(0) scale(0.98);
         }
 
-        /* Aligned directly inside the white frame in the lower section of the invitation */
+        /* Prenup Video positioned cleanly inside the frosted glass frame at the bottom */
         .video-overlay-zone {
             position: absolute;
-            left: 49.05%;
-            top: 92.85%;
+            left: 48.8%;
+            top: 93.15%;
             transform: translate(-50%, -50%);
-            width: 93.1%;
-            aspect-ratio: 16 / 9.15;
-            border-radius: clamp(4px, 0.6vw, 10px);
+            width: 95.3%;
+            height: 8.55%;
+            border-radius: clamp(10px, 1.4vw, 22px);
             overflow: hidden;
             pointer-events: auto;
             z-index: 20;
             background: #101622;
-            box-shadow: 0 14px 36px rgba(15, 23, 38, 0.22);
+            box-shadow: 0 14px 36px rgba(15, 23, 38, 0.25);
         }
 
         .video-overlay-zone iframe,
@@ -376,23 +376,28 @@
 
         @media (max-width: 640px) {
             .rsvp-overlay-zone {
-                width: 90vw;
-                top: 83.0%;
-                padding: 0.45rem 0.65rem;
+                left: 46.1%;
+                top: 84.85%;
+                width: 82.8%;
+                height: 6.25%;
+                padding: 0.3rem 0.6rem;
             }
             .rsvp-body-copy {
-                display: none;
+                font-size: 0.46rem;
+                line-height: 1.35;
+                max-width: 94%;
             }
             .rsvp-cta-btn {
-                padding: 0.34rem 0.85rem;
+                padding: 0.35rem 0.95rem;
                 font-size: 0.52rem;
                 letter-spacing: 0.14em;
                 gap: 0.3rem;
             }
             .video-overlay-zone {
-                left: 49.05%;
-                top: 92.85%;
-                width: 93.1%;
+                left: 48.8%;
+                top: 93.15%;
+                width: 95.3%;
+                height: 8.55%;
             }
         }
     </style>
@@ -462,7 +467,7 @@
         <!-- Precision Interactive Overlay Layer -->
         <div class="interactive-overlay-layer">
 
-            <!-- A. Complete RSVP Editorial Section + CTA Button -->
+            <!-- A. Complete RSVP Editorial Section + CTA Button (Inside White Card Below Hydrangea) -->
             <div class="rsvp-overlay-zone">
                 <p class="rsvp-eyebrow">Kindly Respond</p>
                 <h2 class="rsvp-heading">We Reserve Seats For You</h2>
@@ -486,7 +491,7 @@
                 </button>
             </div>
 
-            <!-- B. Prenup Video Player Positioned Directly Inside the White Frame -->
+            <!-- B. Prenup Video Player Positioned Inside the Frosted Glass Box at the Bottom -->
             <div id="prenupVideoContainer" class="video-overlay-zone" aria-label="Adrian and Cristine Prenup Video">
                 <iframe id="prenupYoutubeFrame"
                         title="Adrian and Cristine Prenup Video"
@@ -809,9 +814,18 @@ function doPost(e) {
                         </div>
                     </div>
 
-                    <!-- Add New Household Form (Structured First Name, Surname & Plus-One) -->
+                    <!-- Add New Household Form (with Dynamic + Button for Same Family) -->
                     <form id="addHouseholdForm" class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
-                        <p class="text-xs font-semibold text-slate-700">Add Reserved Party / Family</p>
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-semibold text-slate-700">Add Reserved Party / Family</p>
+                            <button id="addMoreFamilyMemberBtn"
+                                    type="button"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#3B5577]/10 hover:bg-[#3B5577] text-[#3B5577] hover:text-white text-[11px] font-semibold transition cursor-pointer">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Add Family Member</span>
+                            </button>
+                        </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <input id="newGuestFirstNameInput"
                                    type="text"
@@ -824,16 +838,28 @@ function doPost(e) {
                                    placeholder="Primary Guest Surname (e.g., Dela Cruz)"
                                    class="px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#3B5577]">
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <input id="newPlusOneNameInput"
-                                   type="text"
-                                   placeholder="Plus-One / Partner Full Name (Optional)"
-                                   class="px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#3B5577]">
+
+                        <!-- Dynamic Additional Family / Plus-One Rows -->
+                        <div id="additionalFamilyMembersContainer" class="space-y-2">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 additional-family-row">
+                                <input type="text"
+                                       data-extra-first
+                                       placeholder="Plus-One / Family First Name (Optional)"
+                                       class="px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#3B5577]">
+                                <input type="text"
+                                       data-extra-surname
+                                       placeholder="Plus-One / Family Surname (Defaults to Primary)"
+                                       class="px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#3B5577]">
+                            </div>
+                        </div>
+
+                        <div>
                             <input id="newPartyLabelInput"
                                    type="text"
-                                   placeholder="Custom Party Label (Optional)"
-                                   class="px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#3B5577]">
+                                   placeholder="Custom Party Label (Optional — e.g., The Dela Cruz Family)"
+                                   class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#3B5577]">
                         </div>
+
                         <button type="submit" class="w-full py-2.5 rounded-xl bg-[#3B5577] hover:bg-[#243854] text-white text-xs font-semibold tracking-wider uppercase cursor-pointer">
                             + Add to Guest Database
                         </button>
@@ -1377,7 +1403,6 @@ function doPost(e) {
             document.getElementById("guestPlusOneFirstInput").value = "";
             document.getElementById("guestPlusOneLastInput").value = "";
 
-            // Default pending members to "attending" when opened
             hh.members.forEach(m => {
                 if (m.status === "pending") m.status = "attending";
             });
@@ -1474,10 +1499,10 @@ function doPost(e) {
                             <div class="flex items-center gap-1.5 pt-1">
                                 <input id="hostAddPlusOneInput"
                                        type="text"
-                                       placeholder="Add Plus-One First &amp; Surname..."
+                                       placeholder="Add Plus-One / Family Member First &amp; Surname..."
                                        class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
                                 <button type="button" onclick="addPlusOneInHostEdit('${hh.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-semibold cursor-pointer">
-                                    + Plus-One
+                                    + Add Member
                                 </button>
                             </div>
                             <div class="flex justify-end gap-2 pt-1">
@@ -1669,7 +1694,6 @@ function doPost(e) {
                 const fullName = [first, last].filter(Boolean).join(" ");
                 if (!fullName) return;
 
-                // If there is an unnamed "Guest" placeholder slot, replace it first; otherwise append
                 const guestPlaceholder = hh.members.find(m => /^guest(\b|\s+of\b)/i.test(m.name.trim()));
                 if (guestPlaceholder) {
                     guestPlaceholder.name = fullName;
@@ -1775,21 +1799,55 @@ function doPost(e) {
                 });
             });
 
+            // Dynamic "+ Add Family Member" button in Host Admin
+            const additionalFamilyContainer = document.getElementById("additionalFamilyMembersContainer");
+            document.getElementById("addMoreFamilyMemberBtn").addEventListener("click", () => {
+                const row = document.createElement("div");
+                row.className = "flex items-center gap-2 additional-family-row";
+                row.innerHTML = `
+                    <input type="text"
+                           data-extra-first
+                           placeholder="Family Member First Name"
+                           class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#3B5577]">
+                    <input type="text"
+                           data-extra-surname
+                           placeholder="Surname (Defaults to Primary)"
+                           class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#3B5577]">
+                    <button type="button"
+                            class="px-2.5 py-2 rounded-xl border border-slate-200 text-rose-500 hover:bg-rose-50 text-xs font-bold cursor-pointer"
+                            title="Remove row"
+                            onclick="this.parentElement.remove()">&times;</button>
+                `;
+                additionalFamilyContainer.appendChild(row);
+            });
+
             document.getElementById("addHouseholdForm").addEventListener("submit", (e) => {
                 e.preventDefault();
                 const first = document.getElementById("newGuestFirstNameInput").value.trim();
                 const surname = document.getElementById("newGuestSurnameInput").value.trim();
-                const plusOne = document.getElementById("newPlusOneNameInput").value.trim();
                 const customLabel = document.getElementById("newPartyLabelInput").value.trim();
                 if (!first || !surname) return;
 
                 const primaryFullName = `${first} ${surname}`;
                 const members = [{ name: primaryFullName, status: "pending", contact: "" }];
-                if (plusOne) {
-                    members.push({ name: plusOne, status: "pending", contact: "" });
-                }
 
-                const groupName = customLabel || (plusOne ? `${primaryFullName} & ${plusOne}` : primaryFullName);
+                document.querySelectorAll("#additionalFamilyMembersContainer .additional-family-row").forEach(row => {
+                    const extraFirst = row.querySelector("[data-extra-first]")?.value.trim() || "";
+                    const extraSurname = row.querySelector("[data-extra-surname]")?.value.trim() || surname;
+                    if (extraFirst) {
+                        members.push({
+                            name: `${extraFirst} ${extraSurname}`.trim(),
+                            status: "pending",
+                            contact: ""
+                        });
+                    }
+                });
+
+                const groupName = customLabel || (
+                    members.length === 1
+                        ? primaryFullName
+                        : (members.length === 2 ? `${members[0].name} & ${members[1].name}` : `The ${surname} Family`)
+                );
 
                 households.unshift({
                     id: "hh-" + Date.now(),
@@ -1799,10 +1857,22 @@ function doPost(e) {
                 });
                 saveHouseholds();
                 renderHostRoster();
+
                 document.getElementById("newGuestFirstNameInput").value = "";
                 document.getElementById("newGuestSurnameInput").value = "";
-                document.getElementById("newPlusOneNameInput").value = "";
                 document.getElementById("newPartyLabelInput").value = "";
+                additionalFamilyContainer.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 additional-family-row">
+                        <input type="text"
+                               data-extra-first
+                               placeholder="Plus-One / Family First Name (Optional)"
+                               class="px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#3B5577]">
+                        <input type="text"
+                               data-extra-surname
+                               placeholder="Plus-One / Family Surname (Defaults to Primary)"
+                               class="px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#3B5577]">
+                    </div>
+                `;
             });
 
             document.getElementById("exportCsvBtn").addEventListener("click", exportGuestsCsv);

@@ -3,17 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Adrian &amp; Cristine — 06.19.2027</title>
+    <title>Adrian &amp; Cristine — June 19, 2027</title>
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+    <!-- Google Fonts: Cormorant Garamond, Montserrat, Pinyon Script -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
+        :root {
+            --navy-primary: #3B5577;
+            --navy-deep: #243854;
+            --paper-base: #FAF9F6;
+        }
+
         * {
             box-sizing: border-box;
         }
@@ -23,228 +32,225 @@
             padding: 0;
             width: 100%;
             min-height: 100%;
-            background-color: #3d2817;
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #2E1F14;
+            font-family: 'Montserrat', sans-serif;
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .font-serif-display {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-        }
-
-        /* Cute Soft Entrance Curtain (Stays active until background.png is 100% loaded) */
-        .welcome-curtain {
+        /* =========================================================
+           CUTE MONOGRAM ENTRANCE PRELOADER (WAITS FOR FULL IMAGE)
+           ========================================================= */
+        #preloaderOverlay {
             position: fixed;
             inset: 0;
-            z-index: 60;
+            z-index: 9999;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(circle at center, #fdfcfb 0%, #f3efe9 100%);
-            transition: opacity 0.7s ease, visibility 0.7s ease;
-            cursor: pointer;
+            background: radial-gradient(circle at 50% 42%, #FAF9F6 0%, #EFECE6 65%, #E3DDD3 100%);
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
         }
 
-        .welcome-curtain.is-dismissed {
+        #preloaderOverlay.fade-out {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
         }
 
-        .monogram-float {
+        .preloader-stage {
             position: relative;
+            width: 190px;
+            height: 190px;
             display: flex;
             align-items: center;
             justify-content: center;
-            animation: floatMonogram 2.2s ease-in-out infinite;
         }
 
-        .monogram-glow {
+        .preloader-ring-outer {
             position: absolute;
-            width: 14rem;
-            height: 14rem;
+            inset: 0;
             border-radius: 9999px;
-            background: radial-gradient(circle, rgba(147, 197, 253, 0.28) 0%, rgba(92, 123, 161, 0.08) 55%, transparent 75%);
-            animation: pulseHalo 2.4s ease-in-out infinite;
-            pointer-events: none;
+            border: 1.5px dashed rgba(59, 85, 119, 0.35);
+            animation: spinSlow 14s linear infinite;
         }
 
-        .cute-heart-orbit {
+        .preloader-ring-inner {
             position: absolute;
-            top: 0.25rem;
-            right: 0.75rem;
-            color: #5c7ba1;
-            animation: heartPop 1.8s ease-in-out infinite;
-            pointer-events: none;
+            inset: 14px;
+            border-radius: 9999px;
+            border: 1px solid rgba(59, 85, 119, 0.18);
+            animation: pulseHalo 2.6s ease-in-out infinite;
         }
 
-        @keyframes floatMonogram {
-            0%, 100% { transform: translateY(0) scale(1); }
-            50% { transform: translateY(-7px) scale(1.04); }
+        .preloader-logo {
+            width: 118px;
+            height: 118px;
+            object-fit: contain;
+            position: relative;
+            z-index: 2;
+            filter: drop-shadow(0 8px 18px rgba(36, 56, 84, 0.14));
+            animation: cuteLogoFloat 2.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .preloader-sparkle {
+            position: absolute;
+            color: #3B5577;
+            opacity: 0;
+            animation: sparkleTwinkle 2.2s ease-in-out infinite;
+        }
+
+        .preloader-sparkle.s1 { top: 18px; right: 26px; animation-delay: 0.2s; }
+        .preloader-sparkle.s2 { bottom: 24px; left: 22px; animation-delay: 0.7s; }
+        .preloader-sparkle.s3 { top: 34px; left: 18px; animation-delay: 1.1s; }
+
+        .preloader-caption {
+            margin-top: 18px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.15rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: #243854;
+            opacity: 0;
+            transform: translateY(8px);
+            animation: captionReveal 0.9s ease 0.35s forwards;
+        }
+
+        .preloader-subcaption {
+            margin-top: 6px;
+            font-size: 0.7rem;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: #64748B;
+            opacity: 0;
+            animation: captionReveal 0.9s ease 0.55s forwards;
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
 
         @keyframes pulseHalo {
-            0%, 100% { transform: scale(0.95); opacity: 0.75; }
-            50% { transform: scale(1.08); opacity: 1; }
+            0%, 100% { transform: scale(0.96); opacity: 0.55; }
+            50% { transform: scale(1.04); opacity: 1; }
         }
 
-        @keyframes heartPop {
-            0%, 100% { transform: translateY(0) rotate(10deg) scale(0.92); opacity: 0.7; }
-            50% { transform: translateY(-6px) rotate(18deg) scale(1.15); opacity: 1; }
+        @keyframes cuteLogoFloat {
+            0% { opacity: 0; transform: scale(0.65) translateY(14px) rotate(-4deg); }
+            55% { opacity: 1; transform: scale(1.05) translateY(-3px) rotate(1.5deg); }
+            80% { transform: scale(0.99) translateY(0px) rotate(0deg); }
+            100% { opacity: 1; transform: scale(1) translateY(0px) rotate(0deg); }
         }
 
-        /* Full-bleed edge-to-edge invitation container */
-        .invitation-shell {
+        @keyframes sparkleTwinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+            50% { opacity: 0.85; transform: scale(1.15) rotate(18deg); }
+        }
+
+        @keyframes captionReveal {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================================
+           EXACT CANVA FULL-BLEED ARTWORK CONTAINER
+           ========================================================= */
+        .canva-artboard-wrapper {
             position: relative;
-            width: 100vw;
+            width: 100%;
             max-width: 100%;
-            margin: 0;
-            padding: 0;
+            margin: 0 auto;
             line-height: 0;
             opacity: 0;
-            transform: translateY(10px);
-            transition: opacity 0.8s ease, transform 0.8s ease;
+            transform: scale(1.01);
+            transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .invitation-shell.is-visible {
+        .canva-artboard-wrapper.is-ready {
             opacity: 1;
-            transform: translateY(0);
+            transform: scale(1);
         }
 
         .invitation-bg-img {
             display: block;
-            width: 100vw;
-            max-width: 100%;
+            width: 100%;
             height: auto;
-            margin: 0;
-            padding: 0;
             user-select: none;
             -webkit-user-drag: none;
         }
 
-        /* Proportional Overlay inside the White Card on background.png */
-        .rsvp-white-box-overlay {
+        .interactive-overlay-layer {
             position: absolute;
-            top: 52.35%;
-            left: 3.6%;
-            width: 61.0%;
-            height: 6.9%;
+            inset: 0;
+            pointer-events: none;
+            line-height: 1.5;
+        }
+
+        /* =========================================================
+           INTERACTIVE OVERLAY: RSVP BUTTON & VIDEO FRAME
+           ========================================================= */
+        .rsvp-overlay-zone {
+            position: absolute;
+            left: 35.8%;
+            top: 86.25%;
+            transform: translate(-50%, -50%);
+            width: min(44vw, 430px);
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
             text-align: center;
-            padding: 1.2% 4%;
-            border: 1px solid rgba(92, 123, 161, 0.35);
-            background: transparent;
-            line-height: normal;
-            z-index: 10;
+            pointer-events: auto;
+            z-index: 20;
         }
 
-        .rsvp-box-kicker {
-            font-size: 1.15vw;
-            font-weight: 700;
-            letter-spacing: 0.24em;
+        .rsvp-cta-btn {
+            background: linear-gradient(135deg, #3F5A7E 0%, #2B4263 100%);
+            color: #FFFFFF;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.2em;
             text-transform: uppercase;
-            color: #5c7ba1;
-            margin: 0 0 0.45vw 0;
-        }
-
-        .rsvp-box-heading {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: 3.35vw;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            color: #1e2d3d;
-            line-height: 1.05;
-            margin: 0;
-        }
-
-        .rsvp-box-divider {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 1.1vw;
-            width: 56%;
-            margin: 0.65vw auto 0.75vw auto;
-            color: #5c7ba1;
-        }
-
-        .rsvp-box-divider span {
-            flex: 1;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(92, 123, 161, 0.55), transparent);
-        }
-
-        .rsvp-box-divider svg {
-            width: 1.3vw;
-            height: 1.3vw;
-            flex-shrink: 0;
-        }
-
-        .rsvp-box-copy {
-            font-size: 1.55vw;
-            font-weight: 400;
-            line-height: 1.42;
-            color: #3b4b5c;
-            max-width: 90%;
-            margin: 0 0 0.7vw 0;
-        }
-
-        .rsvp-box-deadline {
-            font-size: 1.48vw;
-            font-weight: 700;
-            color: #1e2d3d;
-            margin: 0 0 1.2vw 0;
-        }
-
-        .rsvp-box-btn {
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            border-radius: 9999px;
+            box-shadow: 0 12px 28px rgba(28, 45, 70, 0.26), 0 2px 6px rgba(0, 0, 0, 0.12);
+            padding: clamp(0.5rem, 1.05vw, 0.9rem) clamp(1.3rem, 2.7vw, 2.5rem);
+            font-size: clamp(0.62rem, 0.98vw, 0.88rem);
+            cursor: pointer;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, background 0.28s ease;
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            gap: 0.7vw;
-            padding: 1.15vw 3.4vw;
-            border-radius: 9999px;
-            border: none;
-            background: linear-gradient(135deg, #4b688c 0%, #2f4766 100%);
-            color: #ffffff;
-            font-size: 1.65vw;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            box-shadow: 0 0.6vw 1.6vw rgba(30, 45, 61, 0.24);
-            cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            gap: 0.55rem;
+            white-space: nowrap;
         }
 
-        .rsvp-box-btn:hover {
-            transform: translateY(-1px);
-            filter: brightness(1.06);
-            box-shadow: 0 0.8vw 2vw rgba(30, 45, 61, 0.32);
+        .rsvp-cta-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            background: linear-gradient(135deg, #48678F 0%, #243854 100%);
+            box-shadow: 0 16px 34px rgba(28, 45, 70, 0.34);
         }
 
-        .rsvp-box-btn:active {
-            transform: scale(0.98);
+        .rsvp-cta-btn:active {
+            transform: translateY(0) scale(0.98);
         }
 
-        /* Proportional Overlay inside the Lower Frosted Box for Prenup Video */
-        .bottom-frosted-video-overlay {
+        .video-overlay-zone {
             position: absolute;
-            top: 86.45%;
-            left: 11.8%;
-            width: 76.4%;
-            height: 8.1%;
-            border-radius: 1.2vw;
+            left: 51.3%;
+            top: 93.75%;
+            transform: translate(-50%, -50%);
+            width: 77.6%;
+            aspect-ratio: 16 / 6.35;
+            border-radius: clamp(8px, 1.1vw, 18px);
             overflow: hidden;
-            background: #12161c;
-            box-shadow: 0 1vw 2.8vw rgba(0, 0, 0, 0.42);
-            z-index: 10;
+            pointer-events: auto;
+            z-index: 20;
+            background: rgba(18, 25, 36, 0.92);
+            box-shadow: 0 18px 42px rgba(15, 23, 38, 0.26), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
         }
 
-        .prenup-video-el,
-        .prenup-iframe-el {
+        .video-overlay-zone iframe,
+        .video-overlay-zone video {
             width: 100%;
             height: 100%;
             border: 0;
@@ -252,384 +258,425 @@
             object-fit: cover;
         }
 
-        /* Custom Scrollbar for Modal */
-        .modal-panel::-webkit-scrollbar {
+        /* =========================================================
+           FALLBACK IF BACKGROUND IMAGE IS MISSING
+           ========================================================= */
+        .missing-image-fallback {
+            min-height: 100vh;
+            background: radial-gradient(circle at center, #3E2A1C 0%, #23170F 100%);
+            color: #FAF9F6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        /* =========================================================
+           MODAL & GLASSMORPHIC CONTROLS
+           ========================================================= */
+        .font-serif-editorial {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        .font-script-accent {
+            font-family: 'Pinyon Script', cursive;
+        }
+
+        .rsvp-modal-backdrop {
+            background: rgba(20, 29, 43, 0.68);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .rsvp-modal-card {
+            background: rgba(252, 251, 249, 0.98);
+            box-shadow: 0 28px 70px rgba(13, 22, 36, 0.38), 0 0 0 1px rgba(59, 85, 119, 0.14);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
             width: 6px;
         }
-        .modal-panel::-webkit-scrollbar-thumb {
-            background: rgba(100, 116, 139, 0.35);
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(59, 85, 119, 0.05);
             border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(59, 85, 119, 0.25);
+            border-radius: 9999px;
+        }
+
+        @media (max-width: 640px) {
+            .rsvp-overlay-zone {
+                left: 35.8%;
+                top: 86.2%;
+                width: 48vw;
+            }
+            .rsvp-cta-btn {
+                padding: 0.34rem 0.78rem;
+                font-size: 0.52rem;
+                letter-spacing: 0.14em;
+                gap: 0.3rem;
+            }
+            .video-overlay-zone {
+                left: 51.3%;
+                top: 93.75%;
+                width: 78.2%;
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- ===================================================================== -->
-    <!-- CUTE MONOGRAM ENTRANCE OVERLAY                                        -->
-    <!-- ===================================================================== -->
-    <div id="welcomeCurtain" class="welcome-curtain" role="status" aria-label="Opening Wedding Invitation">
-        <div class="monogram-float mb-5">
-            <div class="monogram-glow" aria-hidden="true"></div>
-            <svg class="cute-heart-orbit w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-            </svg>
-            <img src="logo1.png"
-                 alt="A & C Monogram"
-                 class="relative z-10 w-44 h-44 sm:w-56 sm:h-56 object-contain drop-shadow-xs"
-                 onerror="this.style.display='none'; document.getElementById('sealFallbackText').classList.remove('hidden');">
-            <span id="sealFallbackText" class="hidden relative z-10 font-serif-display text-6xl font-semibold tracking-wider text-[#27344d]">
-                A&amp;C
+    <!-- =====================================================================
+         1. CUTE MONOGRAM ENTRANCE PRELOADER (STAYS UNTIL FULL IMAGE LOADS)
+         ===================================================================== -->
+    <div id="preloaderOverlay" role="status" aria-label="Loading Adrian and Cristine Wedding Invitation">
+        <div class="preloader-stage">
+            <div class="preloader-ring-outer"></div>
+            <div class="preloader-ring-inner"></div>
+
+            <!-- Decorative Twinkling Hearts / Sparkles -->
+            <span class="preloader-sparkle s1" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
             </span>
+            <span class="preloader-sparkle s2" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+                </svg>
+            </span>
+            <span class="preloader-sparkle s3" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </span>
+
+            <!-- Couple's Monogram Logo -->
+            <img id="preloaderLogoImg"
+                 src="logo1.png"
+                 alt="A & C Monogram"
+                 class="preloader-logo"
+                 onerror="this.style.display='none'; document.getElementById('preloaderTextFallback').classList.remove('hidden');">
+
+            <div id="preloaderTextFallback" class="hidden font-serif-editorial text-4xl font-semibold tracking-widest text-[#243854]">
+                A &amp; C
+            </div>
         </div>
-        <p class="text-xs font-bold tracking-[0.28em] uppercase text-[#5c7ba1] mb-1.5">
-            You Are Invited
-        </p>
-        <h1 class="font-serif-display text-3xl sm:text-5xl text-[#1e2d3d] tracking-wide">
-            Adrian &amp; Cristine
-        </h1>
-        <p class="text-xs sm:text-sm tracking-[0.24em] text-slate-500 mt-2">
-            06 &bull; 19 &bull; 2027
-        </p>
-        <p id="preloaderStatusText" class="text-[11px] tracking-[0.2em] uppercase text-[#5c7ba1]/80 mt-5 animate-pulse">
-            Preparing your invitation...
-        </p>
+
+        <p class="preloader-caption">Adrian &amp; Cristine</p>
+        <p id="preloaderStatusText" class="preloader-subcaption">Preparing your invitation • 06 . 19 . 2027</p>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- FULL-BLEED INVITATION CANVAS (Zero Margin / Zero Border / 100vw)      -->
-    <!-- ===================================================================== -->
-    <main class="w-full m-0 p-0">
-        <div class="invitation-shell" id="invitationShell">
-            <!-- Main Invitation Background Image (background.png) -->
-            <img id="canvaDesignImg"
-                 src="background.png"
-                 alt="Adrian and Cristine Wedding Invitation — June 19, 2027"
-                 class="invitation-bg-img"
-                 onerror="this.classList.add('hidden'); document.getElementById('missingImageFallback').classList.remove('hidden');">
+    <!-- =====================================================================
+         2. MAIN INVITATION ARTWORK + INTERACTIVE RSVP & VIDEO OVERLAYS
+         ===================================================================== -->
+    <main id="invitationMain" class="canva-artboard-wrapper">
+        <!-- Main Invitation Background Image (loads fast background.webp first, falls back to background.png) -->
+        <img id="canvaDesignImg"
+             src="background.webp"
+             alt="Adrian and Cristine Wedding Invitation — June 19, 2027"
+             class="invitation-bg-img"
+             onerror="if(!this.dataset.triedPng){this.dataset.triedPng='1';this.src='background.png';}else{this.classList.add('hidden');document.getElementById('missingImageFallback').classList.remove('hidden');}">
 
-            <!-- Fallback Banner if background.png is missing -->
-            <div id="missingImageFallback" class="hidden w-full min-h-screen flex flex-col items-center justify-center bg-[#3d2817] text-amber-50 p-6 text-center leading-normal">
-                <p class="font-serif-display text-3xl mb-2">Adrian &amp; Cristine &mdash; 06.19.2027</p>
-                <p class="text-sm text-amber-200/90 max-w-md leading-relaxed">
-                    Place your invitation image named <code class="bg-black/30 px-2 py-0.5 rounded">background.png</code> in the same folder as <code class="bg-black/30 px-2 py-0.5 rounded">index.html</code> to display the full-bleed invitation design.
-                </p>
+        <!-- Helpful Fallback Notice if background image is not in the folder yet -->
+        <div id="missingImageFallback" class="hidden missing-image-fallback">
+            <p class="font-serif-editorial text-3xl mb-2">Adrian &amp; Cristine — 06.19.2027</p>
+            <p class="text-sm text-amber-200/90 max-w-md">
+                Place your invitation image named <code class="bg-black/30 px-1.5 py-0.5 rounded">background.webp</code> or <code class="bg-black/30 px-1.5 py-0.5 rounded">background.png</code> in the same folder as <code class="bg-black/30 px-1.5 py-0.5 rounded">index.html</code> to display the full-bleed invitation design.
+            </p>
+        </div>
+
+        <!-- Precision Interactive Overlay Layer -->
+        <div class="interactive-overlay-layer">
+
+            <!-- A. RSVP Button Positioned Directly Inside the "We Reserve Seats For You" Box -->
+            <div class="rsvp-overlay-zone">
+                <button id="openRsvpModalBtn"
+                        type="button"
+                        class="rsvp-cta-btn"
+                        aria-label="Open RSVP Guest List Search">
+                    <span>RSVP Now</span>
+                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
             </div>
 
-            <!-- Proportional Overlay inside the White Card on background.png -->
-            <section class="rsvp-white-box-overlay" aria-label="Wedding RSVP Invitation">
-                <p class="rsvp-box-kicker">Kindly Respond</p>
-                <h2 class="rsvp-box-heading">We Reserve Seats For You</h2>
-                <div class="rsvp-box-divider" aria-hidden="true">
-                    <span></span>
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                    </svg>
-                    <span></span>
-                </div>
-                <p class="rsvp-box-copy">
-                    We cannot wait to finally say I do! To ensure an unforgettable and elegant evening, our wedding will be a formal, adults-only celebration.
-                </p>
-                <p class="rsvp-box-deadline">
-                    Please confirm your attendance on or before April 19, 2027
-                </p>
-                <button id="openRsvpBtn" type="button" class="rsvp-box-btn">
-                    <span>RSVP Now</span>
-                    <svg style="width: 1.5vw; height: 1.5vw;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
-                    </svg>
-                </button>
-            </section>
-
-            <!-- Proportional Overlay inside the Lower Frosted Box for Prenup Video -->
-            <section class="bottom-frosted-video-overlay" aria-label="Adrian and Cristine Prenup Video">
-                <div id="localVideoWrapper" class="hidden relative w-full h-full">
-                    <video id="prenupVideoPlayer"
-                           class="prenup-video-el"
-                           src="prenup.mp4"
-                           controls
-                           playsinline
-                           preload="metadata"></video>
-
-                    <button id="prenupPlayPosterBtn"
-                            type="button"
-                            aria-label="Play Prenup Video"
-                            class="absolute inset-0 flex items-center justify-center bg-black/25 hover:bg-black/10 transition-colors cursor-pointer group">
-                        <span style="width: 8vw; height: 8vw;" class="rounded-full bg-black/65 text-white flex items-center justify-center shadow-lg border border-white/25 group-hover:scale-105 transition-transform">
-                            <svg style="width: 3.4vw; height: 3.4vw; margin-left: 0.35vw;" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M8 5v14l11-7z"/>
-                            </svg>
-                        </span>
-                    </button>
-                </div>
-
-                <iframe id="prenupEmbedIframe"
-                        class="prenup-iframe-el"
+            <!-- B. Prenup Video Player Positioned Directly Inside the Frosted Video Box -->
+            <div id="prenupVideoContainer" class="video-overlay-zone" aria-label="Adrian and Cristine Prenup Video">
+                <iframe id="prenupYoutubeFrame"
                         title="Adrian and Cristine Prenup Video"
-                        referrerpolicy="strict-origin-when-cross-origin"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                         allowfullscreen></iframe>
-            </section>
+                <video id="prenupNativeVideo"
+                       class="hidden"
+                       controls
+                       playsinline
+                       preload="metadata"></video>
+            </div>
+
         </div>
     </main>
 
-    <!-- ===================================================================== -->
-    <!-- RSVP MODAL (GUEST LOOKUP + HOST ADMIN)                                -->
-    <!-- ===================================================================== -->
+    <!-- =====================================================================
+         3. INTERACTIVE RSVP MODAL (GUEST SEARCH + PIN-PROTECTED HOST TRACKER)
+         ===================================================================== -->
     <div id="rsvpModal"
+         class="fixed inset-0 z-50 hidden items-center justify-center p-4 rsvp-modal-backdrop"
          role="dialog"
          aria-modal="true"
-         aria-labelledby="rsvpModalTitle"
-         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
+         aria-labelledby="rsvpModalTitle">
 
-        <div class="modal-panel relative w-full max-w-lg rounded-3xl bg-[#fcfcfd] border border-slate-200 shadow-2xl p-5 sm:p-7 text-slate-800 my-auto max-h-[92vh] overflow-y-auto">
-            <!-- Modal Header -->
-            <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-200/80">
+        <div class="rsvp-modal-card relative w-full max-w-2xl rounded-3xl overflow-hidden flex flex-col max-h-[90vh]">
+
+            <!-- Modal Top Header -->
+            <div class="px-6 sm:px-8 pt-6 pb-4 border-b border-slate-200/70 flex items-center justify-between bg-gradient-to-r from-[#FAF9F6] via-white to-[#F4F6F9]">
                 <div>
-                    <p class="text-[11px] font-bold tracking-[0.22em] uppercase text-[#5c7ba1]">
-                        06.19.2027 &bull; Manila
-                    </p>
-                    <h3 id="rsvpModalTitle" class="font-serif-display text-2xl sm:text-3xl tracking-wide text-[#1e2d3d] mt-0.5">
+                    <p class="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#3B5577]">06.19.2027 • Manila</p>
+                    <h2 id="rsvpModalTitle" class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#1E2E45] mt-0.5">
                         Adrian &amp; Cristine
-                    </h3>
+                    </h2>
                 </div>
-                <button id="closeRsvpBtn"
-                        type="button"
-                        aria-label="Close RSVP modal"
-                        class="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
+
+                <div class="flex items-center gap-2">
+                    <button id="toggleHostViewBtn"
+                            type="button"
+                            class="text-xs font-medium text-slate-500 hover:text-[#3B5577] px-3 py-1.5 rounded-full border border-slate-200/90 hover:border-[#3B5577]/40 transition flex items-center gap-1.5 cursor-pointer"
+                            title="Couple / Host RSVP Tracker">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span id="hostToggleLabel">Host Admin</span>
+                    </button>
+
+                    <button id="closeRsvpModalBtn"
+                            type="button"
+                            class="w-9 h-9 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition cursor-pointer"
+                            aria-label="Close RSVP Modal">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
             </div>
 
-            <!-- =============================================================== -->
-            <!-- VIEW 1: GUEST RSVP FLOW                                         -->
-            <!-- =============================================================== -->
-            <div id="guestRsvpView" class="pt-4">
-                <!-- STEP 1: Instant Name Search -->
-                <div id="stepSearchContainer" class="space-y-3.5">
-                    <div>
-                        <p class="text-sm font-bold text-[#1e2d3d]">Find Your Invitation</p>
-                        <p class="text-xs text-slate-500 mt-0.5">
-                            Search your first name or surname to view your reserved seats.
+            <!-- Modal Scrollable Content -->
+            <div class="p-6 sm:p-8 overflow-y-auto custom-scrollbar space-y-6">
+
+                <!-- ===========================================================
+                     VIEW A: GUEST RSVP SEARCH & CONFIRMATION
+                     =========================================================== -->
+                <div id="guestRsvpView" class="space-y-6">
+                    <div class="text-center max-w-lg mx-auto space-y-1.5">
+                        <h3 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#243854]">
+                            Find Your Invitation
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Please enter your first or last name below to view your reserved seats and confirm attendance on or before <strong class="text-[#243854]">April 19, 2027</strong>.
                         </p>
                     </div>
 
-                    <div class="relative">
-                        <input id="guestSearchInput"
-                               type="text"
-                               autocomplete="off"
-                               placeholder="Type your name (e.g., Reyes, Mateo, Santos)..."
-                               class="w-full rounded-2xl border border-slate-300 bg-white pl-10 pr-10 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#4b688c] focus:outline-none focus:ring-2 focus:ring-[#4b688c]/20">
-                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
-                        <button id="clearSearchBtn"
-                                type="button"
-                                aria-label="Clear search"
-                                class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                            </svg>
-                        </button>
-                    </div>
-
-                    <div id="searchResultsList" class="space-y-2 max-h-64 overflow-y-auto pt-1">
-                        <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-center">
-                            <p class="text-xs text-slate-500">
-                                Enter at least 2 letters of your name to unlock your seat pass.
-                            </p>
+                    <!-- Search Bar -->
+                    <div class="relative max-w-xl mx-auto">
+                        <div class="relative flex items-center">
+                            <i data-lucide="search" class="w-4 h-4 text-[#3B5577] absolute left-4 pointer-events-none"></i>
+                            <input id="guestSearchInput"
+                                   type="text"
+                                   autocomplete="off"
+                                   placeholder="Type your name (e.g., Juan Dela Cruz)..."
+                                   class="w-full pl-11 pr-10 py-3.5 rounded-2xl border border-slate-300/90 bg-white text-slate-800 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B5577]/30 focus:border-[#3B5577] shadow-sm transition">
+                            <button id="clearSearchBtn"
+                                    type="button"
+                                    class="hidden absolute right-3.5 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                                    aria-label="Clear search">
+                                <i data-lucide="x-circle" class="w-4 h-4"></i>
+                            </button>
                         </div>
                     </div>
-                </div>
 
-                <!-- STEP 2: Family / Party Seat Confirmation Form -->
-                <form id="familyRsvpForm" class="hidden space-y-4">
-                    <div class="flex items-center justify-between gap-2">
-                        <button id="backToSearchBtn"
-                                type="button"
-                                class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4b688c] hover:text-[#1e2d3d] cursor-pointer">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-                            </svg>
-                            <span>Change Name</span>
-                        </button>
-                        <button id="confirmAllBtn"
-                                type="button"
-                                class="rounded-full bg-[#eef3f8] hover:bg-[#dfe8f2] text-[#2f4766] text-[11px] font-bold px-3 py-1 transition-colors cursor-pointer">
-                            Mark All Attending
-                        </button>
-                    </div>
+                    <!-- Search Results List -->
+                    <div id="searchResultsContainer" class="space-y-2.5 max-w-xl mx-auto"></div>
 
-                    <!-- Reserved Seat Pass Card -->
-                    <div class="rounded-2xl bg-gradient-to-br from-[#22344a] to-[#172434] text-white p-4 shadow-md">
-                        <div class="flex items-center justify-between gap-2">
+                    <!-- Selected Household RSVP Form -->
+                    <div id="householdRsvpCard" class="hidden max-w-xl mx-auto rounded-2xl border border-[#3B5577]/20 bg-[#F8FAFC] p-5 sm:p-6 space-y-5 shadow-sm">
+                        <div class="flex items-start justify-between gap-3 border-b border-slate-200/80 pb-3.5">
                             <div>
-                                <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-sky-200/80">
+                                <span class="inline-block text-[10px] font-semibold tracking-[0.2em] uppercase text-[#3B5577] bg-[#3B5577]/10 px-2.5 py-0.5 rounded-full">
                                     Reserved Party
-                                </p>
-                                <h4 id="selectedGroupTitle" class="font-serif-display text-xl sm:text-2xl tracking-wide mt-0.5">
-                                    The Reyes Family
-                                </h4>
+                                </span>
+                                <h4 id="selectedPartyTitle" class="font-serif-editorial text-2xl font-semibold text-[#1E2E45] mt-1"></h4>
+                                <p id="selectedSeatCountText" class="text-xs text-slate-500 mt-0.5"></p>
                             </div>
-                            <span id="selectedSeatCountBadge"
-                                  class="rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-sky-100 border border-white/15">
-                                3 Seats Reserved
+                            <button id="backToSearchBtn"
+                                    type="button"
+                                    class="text-xs font-medium text-[#3B5577] hover:underline flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                                Change
+                            </button>
+                        </div>
+
+                        <!-- Guest Rows -->
+                        <div id="partyMembersList" class="space-y-3"></div>
+
+                        <!-- Optional Contact / Dietary Note -->
+                        <div class="pt-1">
+                            <label for="guestContactInput" class="block text-xs font-medium text-slate-600 mb-1">
+                                Mobile Number or Email (for wedding updates)
+                            </label>
+                            <input id="guestContactInput"
+                                   type="text"
+                                   placeholder="e.g., 0917 123 4567 or name@email.com"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300/90 bg-white text-sm text-slate-800 focus:outline-none focus:border-[#3B5577]">
+                        </div>
+
+                        <!-- Adults-Only & Dress Code Reminder -->
+                        <div class="rounded-xl bg-amber-50/80 border border-amber-200/70 px-3.5 py-2.5 text-[11px] text-amber-900 leading-relaxed flex items-start gap-2.5">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
+                            <span>
+                                Kindly note that our wedding is a <strong>formal, adults-only celebration</strong>, and only the guests listed above are reserved seats.
                             </span>
                         </div>
-                        <p class="text-[11px] text-sky-100/80 mt-2">
-                            Please confirm each guest below and provide their mobile number or email for event updates.
-                        </p>
+
+                        <!-- Submit Button -->
+                        <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-1">
+                            <button id="submitRsvpBtn"
+                                    type="button"
+                                    class="w-full sm:w-auto px-7 py-3 rounded-full bg-[#3B5577] hover:bg-[#243854] text-white text-xs font-semibold tracking-[0.18em] uppercase shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                                <i data-lucide="check" class="w-4 h-4"></i>
+                                <span>Confirm RSVP</span>
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- Per-Guest Attendance + Contact List -->
-                    <div id="householdMembersList" class="space-y-3"></div>
+                    <!-- Confirmation Toast Banner -->
+                    <div id="rsvpSuccessBanner" class="hidden max-w-xl mx-auto rounded-2xl bg-emerald-50 border border-emerald-200 p-5 text-center space-y-2">
+                        <div class="w-10 h-10 rounded-full bg-emerald-600 text-white mx-auto flex items-center justify-center">
+                            <i data-lucide="heart" class="w-5 h-5 fill-current"></i>
+                        </div>
+                        <h4 class="font-serif-editorial text-2xl font-semibold text-emerald-950">Thank You for Your Response!</h4>
+                        <p id="rsvpSuccessMessage" class="text-xs sm:text-sm text-emerald-800 leading-relaxed"></p>
+                    </div>
+                </div>
 
-                    <div id="rsvpFormError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
-
-                    <button id="submitRsvpBtn"
-                            type="submit"
-                            class="w-full rounded-2xl bg-gradient-to-r from-[#4b688c] to-[#2f4766] py-3.5 text-sm font-bold tracking-wider uppercase text-white shadow-lg hover:brightness-105 active:scale-[0.99] transition-all cursor-pointer">
-                        Confirm Reservation
-                    </button>
-                </form>
-
-                <!-- STEP 3: Confirmation Receipt -->
-                <div id="rsvpSuccessContainer" class="hidden text-center py-4 space-y-4">
-                    <div class="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                        </svg>
+                <!-- ===========================================================
+                     VIEW B: PIN GATE FOR HOST ADMIN
+                     =========================================================== -->
+                <div id="hostPinGateView" class="hidden py-6 max-w-sm mx-auto text-center space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-[#3B5577]/10 text-[#3B5577] mx-auto flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-emerald-600">
-                            RSVP Recorded
-                        </p>
-                        <h4 class="font-serif-display text-2xl sm:text-3xl text-[#1e2d3d] mt-1">
-                            Thank You!
-                        </h4>
-                        <p id="rsvpSuccessSummary" class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+                        <h3 class="font-serif-editorial text-2xl font-semibold text-[#1E2E45]">Couple / Host Access</h3>
+                        <p class="text-xs text-slate-500 mt-1">Enter your 8-digit host PIN to manage the guest list, video link, and Google Sheets sync.</p>
                     </div>
-
-                    <div id="rsvpReceiptDetails" class="rounded-2xl bg-slate-50 border border-slate-200/90 p-4 text-left space-y-2 text-xs"></div>
-
-                    <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
-                        <button id="editResponseBtn"
-                                type="button"
-                                class="flex-1 rounded-xl border border-slate-300 bg-white py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">
-                            Update Response
-                        </button>
-                        <button id="doneRsvpBtn"
-                                type="button"
-                                class="flex-1 rounded-xl bg-[#2f4766] py-2.5 text-xs font-bold text-white hover:bg-[#22344a] transition-colors cursor-pointer">
-                            Back to Invitation
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- =============================================================== -->
-            <!-- VIEW 2: HOST ADMIN DASHBOARD                                    -->
-            <!-- =============================================================== -->
-            <div id="hostAdminView" class="hidden pt-4 space-y-4">
-                <!-- PIN Gate -->
-                <div id="adminPinGate" class="space-y-3 rounded-2xl bg-slate-50 border border-slate-200 p-4">
-                    <div class="flex items-center justify-between">
-                        <p class="text-sm font-bold text-[#1e2d3d]">Host Admin Access</p>
-                        <button id="exitAdminFromPinBtn" type="button" class="text-xs font-semibold text-[#4b688c] hover:underline cursor-pointer">
-                            &larr; Guest RSVP
-                        </button>
-                    </div>
-                    <p class="text-xs text-slate-500">Enter your host passcode to manage the guest list and prenup video.</p>
-                    <div class="flex gap-2">
-                        <input id="adminPinInput"
+                    <form id="hostPinForm" class="space-y-3">
+                        <input id="hostPinInput"
                                type="password"
                                inputmode="numeric"
-                               placeholder="Enter passcode"
-                               class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#4b688c] focus:outline-none">
-                        <button id="unlockAdminBtn"
-                                type="button"
-                                class="rounded-xl bg-[#2f4766] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#22344a] cursor-pointer">
-                            Unlock
-                        </button>
-                    </div>
-                    <p id="adminPinError" class="hidden text-xs font-medium text-rose-600">Incorrect passcode.</p>
+                               maxlength="12"
+                               placeholder="Enter Host PIN"
+                               class="w-full text-center tracking-[0.35em] font-semibold px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-800 focus:outline-none focus:border-[#3B5577]">
+                        <p id="hostPinError" class="hidden text-xs text-rose-600 font-medium">Incorrect PIN. Please try again.</p>
+                        <div class="flex items-center justify-center gap-2 pt-1">
+                            <button type="button" id="cancelPinBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+                                Back
+                            </button>
+                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#3B5577] hover:bg-[#243854] text-white text-xs font-semibold tracking-wider uppercase cursor-pointer">
+                                Unlock Tracker
+                            </button>
+                        </div>
+                    </form>
                 </div>
 
-                <!-- Unlocked Dashboard -->
-                <div id="adminDashboardContent" class="hidden space-y-4">
-                    <div class="flex items-center justify-between">
-                        <p class="text-sm font-bold text-[#1e2d3d]">Guest List &amp; RSVP Tracker</p>
-                        <button id="exitAdminBtn" type="button" class="text-xs font-semibold text-[#4b688c] hover:underline cursor-pointer">
+                <!-- ===========================================================
+                     VIEW C: HOST TRACKER, PRENUP VIDEO & GOOGLE SHEETS SYNC
+                     =========================================================== -->
+                <div id="hostTrackerView" class="hidden space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-serif-editorial text-2xl font-semibold text-[#1E2E45]">Guest List &amp; RSVP Tracker</h3>
+                        <button id="backToGuestViewBtn" type="button" class="text-xs font-semibold text-[#3B5577] hover:underline cursor-pointer">
                             &larr; Guest RSVP
                         </button>
                     </div>
 
-                    <!-- Summary Counters -->
-                    <div class="grid grid-cols-3 gap-2 text-center">
-                        <div class="rounded-2xl bg-slate-100 p-3">
-                            <p id="statTotalReserved" class="text-lg font-extrabold text-[#1e2d3d]">0</p>
-                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Reserved</p>
+                    <!-- Summary Metrics -->
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="rounded-2xl bg-slate-100/90 p-3.5 border border-slate-200/70">
+                            <p id="statTotalReserved" class="text-xl sm:text-2xl font-bold text-[#1E2E45]">0</p>
+                            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider mt-0.5">Reserved</p>
                         </div>
-                        <div class="rounded-2xl bg-emerald-50 border border-emerald-200/70 p-3">
-                            <p id="statAttending" class="text-lg font-extrabold text-emerald-700">0</p>
-                            <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Attending</p>
+                        <div class="rounded-2xl bg-emerald-50 p-3.5 border border-emerald-200/70">
+                            <p id="statAttending" class="text-xl sm:text-2xl font-bold text-emerald-700">0</p>
+                            <p class="text-[11px] font-medium text-emerald-700 uppercase tracking-wider mt-0.5">Attending</p>
                         </div>
-                        <div class="rounded-2xl bg-amber-50 border border-amber-200/70 p-3">
-                            <p id="statPending" class="text-lg font-extrabold text-amber-700">0</p>
-                            <p class="text-[10px] font-bold uppercase tracking-wider text-amber-600">Pending</p>
+                        <div class="rounded-2xl bg-amber-50 p-3.5 border border-amber-200/70">
+                            <p id="statPending" class="text-xl sm:text-2xl font-bold text-amber-700">0</p>
+                            <p class="text-[11px] font-medium text-amber-700 uppercase tracking-wider mt-0.5">Pending</p>
                         </div>
                     </div>
 
-                    <!-- Prenup Video Link Config -->
-                    <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-2">
-                        <p class="text-xs font-bold text-[#1e2d3d]">Prenup Video URL (YouTube, Google Drive, or MP4)</p>
-                        <div class="flex gap-2">
-                            <input id="adminVideoUrlInput"
+                    <!-- Prenup Video Link Settings -->
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+                        <label for="prenupVideoUrlInput" class="block text-xs font-semibold text-slate-700">
+                            Prenup Video URL (YouTube, Google Drive, or MP4)
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input id="prenupVideoUrlInput"
                                    type="url"
                                    placeholder="https://www.youtube.com/watch?v=..."
-                                   class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-[#4b688c] focus:outline-none">
+                                   class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#3B5577]">
                             <button id="saveVideoUrlBtn"
                                     type="button"
-                                    class="rounded-xl bg-[#2f4766] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#22344a] cursor-pointer">
+                                    class="px-4 py-2 rounded-xl bg-[#243854] hover:bg-[#19283D] text-white text-xs font-semibold cursor-pointer">
                                 Save
                             </button>
                         </div>
-                        <p id="videoSaveFeedback" class="hidden text-[11px] font-medium text-emerald-600">Video link updated!</p>
+                        <p id="videoSavedFeedback" class="hidden text-[11px] text-emerald-700 font-medium">Prenup video updated on the invitation!</p>
                     </div>
 
-                    <!-- Google Sheets Database Sync Config -->
-                    <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <p class="text-xs font-bold text-[#1e2d3d]">Google Sheets Database Sync</p>
-                            <button id="toggleAppsScriptGuideBtn"
-                                    type="button"
-                                    class="text-[11px] font-semibold text-[#4b688c] hover:underline cursor-pointer">
+                    <!-- Google Sheets Database Sync -->
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="googleSheetsWebhookInput" class="block text-xs font-semibold text-slate-700">
+                                Google Sheets Database Sync
+                            </label>
+                            <button id="toggleAppsScriptGuideBtn" type="button" class="text-[11px] font-semibold text-[#3B5577] hover:underline cursor-pointer">
                                 View Apps Script
                             </button>
                         </div>
-                        <div class="flex gap-2">
-                            <input id="adminSheetUrlInput"
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input id="googleSheetsWebhookInput"
                                    type="url"
                                    placeholder="https://script.google.com/macros/s/.../exec"
-                                   class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-[#4b688c] focus:outline-none">
-                            <button id="saveSheetUrlBtn"
+                                   class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#3B5577]">
+                            <button id="saveWebhookUrlBtn"
                                     type="button"
-                                    class="rounded-xl bg-[#2f4766] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#22344a] cursor-pointer">
+                                    class="px-4 py-2 rounded-xl bg-[#243854] hover:bg-[#19283D] text-white text-xs font-semibold cursor-pointer">
                                 Save
                             </button>
                         </div>
-                        <p id="sheetSaveFeedback" class="hidden text-[11px] font-medium text-emerald-600">Google Sheets webhook saved!</p>
+                        <p id="webhookSavedFeedback" class="hidden text-[11px] text-emerald-700 font-medium">Google Sheets sync URL saved!</p>
 
-                        <!-- Collapsible Google Apps Script Code -->
+                        <!-- Collapsible Apps Script Instructions -->
                         <div id="appsScriptGuideBox" class="hidden pt-2 border-t border-slate-200/80 space-y-2">
                             <p class="text-[11px] text-slate-600 leading-relaxed">
-                                1. Open a Google Sheet &rarr; <strong>Extensions &rarr; Apps Script</strong>.<br>
-                                2. Paste this code, click <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>), and paste the Web App URL above:
+                                1. In your Google Sheet &rarr; <strong>Extensions &rarr; Apps Script</strong>, paste this code (do <strong>not</strong> click Run—click <strong>Deploy &rarr; New deployment &rarr; Web app</strong>, Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).<br>
+                                2. Paste the Web App URL above—your site will automatically sync with your spreadsheet:
                             </p>
                             <div class="relative">
-                                <pre id="appsScriptCodeBlock" class="rounded-xl bg-slate-900 text-slate-100 p-2.5 text-[10px] leading-relaxed overflow-x-auto select-all">function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+                                <pre id="appsScriptCodeBlock" class="rounded-xl bg-slate-900 text-slate-100 p-2.5 text-[10px] leading-relaxed overflow-x-auto select-all">function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var rsvpSheet = ss.getSheetByName("RSVP_Responses") || ss.getActiveSheet();
+  var rows = rsvpSheet.getDataRange().getValues();
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, rows: rows }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  if (!e || !e.postData) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, msg: "Use Web App URL" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("RSVP_Responses") || ss.insertSheet("RSVP_Responses");
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(["Timestamp", "Party / Family", "Guest Name", "Status", "Mobile / Email"]);
   }
@@ -650,793 +697,740 @@
                         </div>
                     </div>
 
-                    <!-- Add New Party / Household -->
-                    <form id="addHouseholdForm" class="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-2.5">
-                        <p class="text-xs font-bold text-[#1e2d3d]">Add Reserved Party / Family</p>
-                        <input id="newGroupNameInput"
-                               type="text"
-                               required
-                               placeholder="Party Label (e.g., The Cruz Family)"
-                               class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-[#4b688c] focus:outline-none">
-                        <input id="newMembersInput"
-                               type="text"
-                               required
-                               placeholder="Guest Full Names separated by commas (e.g., Juan Cruz, Maria Cruz)"
-                               class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-[#4b688c] focus:outline-none">
-                        <button type="submit"
-                                class="w-full rounded-xl bg-[#4b688c] py-2 text-xs font-bold text-white hover:bg-[#385273] cursor-pointer">
+                    <!-- Add New Household Form -->
+                    <form id="addHouseholdForm" class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+                        <p class="text-xs font-semibold text-slate-700">Add Reserved Party / Family</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input id="newPartyLabelInput"
+                                   type="text"
+                                   required
+                                   placeholder="Party Label (e.g., The Cruz Family)"
+                                   class="px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#3B5577]">
+                            <input id="newPartyMembersInput"
+                                   type="text"
+                                   required
+                                   placeholder="Guest Full Names separated by commas (e.g., Juan Cruz, Maria Cruz)"
+                                   class="px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#3B5577]">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#3B5577] hover:bg-[#243854] text-white text-xs font-semibold tracking-wider uppercase cursor-pointer">
                             + Add to Guest Database
                         </button>
                     </form>
 
-                    <!-- Export CSV -->
-                    <div class="flex justify-end">
-                        <button id="exportCsvBtn"
-                                type="button"
-                                class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
-                            Export Guest CSV
-                        </button>
+                    <!-- Guest Roster Table & Export -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-semibold text-slate-700">All Invited Parties</p>
+                            <button id="exportCsvBtn" type="button" class="text-xs font-semibold text-[#3B5577] hover:underline flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                Export CSV
+                            </button>
+                        </div>
+                        <div id="hostRosterList" class="space-y-2 max-h-64 overflow-y-auto custom-scrollbar pr-1"></div>
                     </div>
-
-                    <!-- All Households List -->
-                    <div id="adminHouseholdList" class="space-y-2.5 max-h-60 overflow-y-auto"></div>
                 </div>
-            </div>
 
-            <!-- Subtle Modal Footer -->
-            <div class="mt-5 pt-3 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-400">
-                <span>Adrian &amp; Cristine &bull; 06.19.2027</span>
-                <button id="openHostAdminBtn" type="button" class="font-semibold text-slate-500 hover:text-[#2f4766] cursor-pointer">
-                    Host Admin
-                </button>
             </div>
         </div>
     </div>
 
+    <!-- =====================================================================
+         4. APPLICATION LOGIC (PRELOADER, VIDEO EMBED & TWO-WAY RSVP SYNC)
+         ===================================================================== -->
     <script>
         // =========================================================================
-        // CONFIGURATION & DEFAULT DATABASE
+        // CONFIGURATION & FULL WEDDING GUEST LIST (112 HOUSEHOLDS / 169 SEATS)
         // =========================================================================
         const HOST_ADMIN_PIN = "06202016";
-        const STORAGE_KEY = "adrian_cristine_rsvp_db_v3";
+        const STORAGE_KEY = "adrian_cristine_rsvp_db_v4";
         const VIDEO_URL_STORAGE_KEY = "adrian_cristine_prenup_video_v3";
         const SHEET_URL_STORAGE_KEY = "adrian_cristine_sheets_webhook_v3";
-        const DEFAULT_GOOGLE_SHEETS_WEBHOOK_URL = ""; // Optional: Paste Google Apps Script Web App URL here
+        const DEFAULT_GOOGLE_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyC9BI_RsSBPtatfFjSMJx7-5Kh3_zBbU4JI1EBW-A00YhsQJaqHvIkQ8antf2U_s1C/exec";
         const DEFAULT_PRENUP_VIDEO_URL = "https://www.youtube.com/watch?v=sdcPIzZUryA";
 
         const DEFAULT_HOUSEHOLDS = [
-            {
-                id: "hh-reyes",
-                groupName: "The Reyes Family",
-                members: [
-                    { name: "Mateo Reyes", status: "pending", contact: "" },
-                    { name: "Camille Reyes", status: "pending", contact: "" },
-                    { name: "Lucas Reyes", status: "pending", contact: "" }
-                ],
-                updatedAt: null
-            },
-            {
-                id: "hh-santos",
-                groupName: "The Santos Family",
-                members: [
-                    { name: "Gabriel Santos", status: "pending", contact: "" },
-                    { name: "Clarissa Santos", status: "pending", contact: "" }
-                ],
-                updatedAt: null
-            },
-            {
-                id: "hh-mendoza",
-                groupName: "Marco Mendoza & Sofia Lim",
-                members: [
-                    { name: "Marco Mendoza", status: "pending", contact: "" },
-                    { name: "Sofia Lim", status: "pending", contact: "" }
-                ],
-                updatedAt: null
-            },
-            {
-                id: "hh-dela-cruz",
-                groupName: "Elena Dela Cruz",
-                members: [
-                    { name: "Elena Dela Cruz", status: "pending", contact: "" }
-                ],
-                updatedAt: null
-            }
+            { id: "hh-1", groupName: "Girlie Agustin", members: [{ name: "Girlie Agustin", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-2", groupName: "Ms. Ami Alba & Mr. Del", members: [{ name: "Ms. Ami Alba", status: "pending", contact: "" }, { name: "Mr. Del", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-3", groupName: "Mr. Arnold Alba", members: [{ name: "Mr. Arnold Alba", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-4", groupName: "Arthur Alba", members: [{ name: "Arthur Alba", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-5", groupName: "Mrs. Gen Alba", members: [{ name: "Mrs. Gen Alba", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-6", groupName: "Mrs. Jenny Alba", members: [{ name: "Mrs. Jenny Alba", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-7", groupName: "Mrs. Leleng Alba", members: [{ name: "Mrs. Leleng Alba", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-8", groupName: "Ms. Wilma Amerna & Mr. Marlon Amerna", members: [{ name: "Ms. Wilma Amerna", status: "pending", contact: "" }, { name: "Mr. Marlon Amerna", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-9", groupName: "Ian Andrew", members: [{ name: "Ian Andrew", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-10", groupName: "Reymel Aquino", members: [{ name: "Reymel Aquino", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-11", groupName: "Alecks Aracan", members: [{ name: "Alecks Aracan", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-12", groupName: "Ruel Austerio", members: [{ name: "Ruel Austerio", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-13", groupName: "Harley Bagos & Nhadine Bagos", members: [{ name: "Harley Bagos", status: "pending", contact: "" }, { name: "Nhadine Bagos", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-14", groupName: "Kate Baladad", members: [{ name: "Kate Baladad", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-15", groupName: "Brandon Balbada", members: [{ name: "Brandon Balbada", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-16", groupName: "Mrs. Teresita Balbuena & Mr. Fernando Valbuena", members: [{ name: "Mrs. Teresita Balbuena", status: "pending", contact: "" }, { name: "Mr. Fernando Valbuena", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-17", groupName: "Ina Balilla", members: [{ name: "Ina Balilla", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-18", groupName: "Eunice Banares", members: [{ name: "Eunice Banares", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-19", groupName: "Michael Bautista & Rachel Bautista", members: [{ name: "Michael Bautista", status: "pending", contact: "" }, { name: "Rachel Bautista", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-20", groupName: "Jovelleene Beatingo & Ron Briones", members: [{ name: "Jovelleene Beatingo", status: "pending", contact: "" }, { name: "Ron Briones", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-21", groupName: "Mr. Narsal Belarmino & Guest", members: [{ name: "Mr. Narsal Belarmino", status: "pending", contact: "" }, { name: "Guest of Mr. Narsal Belarmino", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-22", groupName: "Jayman Bernal", members: [{ name: "Jayman Bernal", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-23", groupName: "Jesus Biagtan & Ligaya Biagtan", members: [{ name: "Jesus Biagtan", status: "pending", contact: "" }, { name: "Ligaya Biagtan", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-24", groupName: "Jay Ann Bonggot & Jann Dela Paz", members: [{ name: "Jay Ann Bonggot", status: "pending", contact: "" }, { name: "Jann Dela Paz", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-25", groupName: "Mathew Bueno", members: [{ name: "Mathew Bueno", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-26", groupName: "Jennifer Capati & Family", members: [{ name: "Jennifer Capati", status: "pending", contact: "" }, { name: "Guest of Jennifer Capati", status: "pending", contact: "" }, { name: "Aki Mamador", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-27", groupName: "Atty. Pao Casim", members: [{ name: "Atty. Pao Casim", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-28", groupName: "Chris Cometa & Luisa Cometa", members: [{ name: "Chris Cometa", status: "pending", contact: "" }, { name: "Luisa Cometa", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-29", groupName: "Mr. Christian Cruz", members: [{ name: "Mr. Christian Cruz", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-30", groupName: "Kimberly Daiz", members: [{ name: "Kimberly Daiz", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-31", groupName: "Clarabelle Dalimit", members: [{ name: "Clarabelle Dalimit", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-32", groupName: "The Dangan Family", members: [{ name: "Mr. Edward Dangan", status: "pending", contact: "" }, { name: "Mrs. Jazel Dangan", status: "pending", contact: "" }, { name: "Ethan Dangan", status: "pending", contact: "" }, { name: "Evan Dangan", status: "pending", contact: "" }, { name: "Ellie Dangan", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-33", groupName: "Isay De Guzman & Timothy", members: [{ name: "Isay De Guzman", status: "pending", contact: "" }, { name: "Timothy", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-34", groupName: "Virginia Del Rosario", members: [{ name: "Virginia Del Rosario", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-35", groupName: "Edward Discaliar & Razel Discaliar", members: [{ name: "Edward Discaliar", status: "pending", contact: "" }, { name: "Razel Discaliar", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-36", groupName: "Maribeth Doroin", members: [{ name: "Maribeth Doroin", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-37", groupName: "Mr. Jabin Ferrera", members: [{ name: "Mr. Jabin Ferrera", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-38", groupName: "Edgar Francisco", members: [{ name: "Edgar Francisco", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-39", groupName: "Ronniel Gamboa", members: [{ name: "Ronniel Gamboa", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-40", groupName: "Alma Gerarcas", members: [{ name: "Alma Gerarcas", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-41", groupName: "Mr. Antonio Geromiano & Guest", members: [{ name: "Mr. Antonio Geromiano", status: "pending", contact: "" }, { name: "Guest of Mr. Antonio Geromiano", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-42", groupName: "Mr. Edgar Geromiano & Mrs. Annaliza Geromiano", members: [{ name: "Mr. Edgar Geromiano", status: "pending", contact: "" }, { name: "Mrs. Annaliza Geromiano", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-43", groupName: "Mrs. Michelle Gobot & Mr. Lito Gobot", members: [{ name: "Mrs. Michelle Gobot", status: "pending", contact: "" }, { name: "Mr. Lito Gobot", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-44", groupName: "Joana Grospe", members: [{ name: "Joana Grospe", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-45", groupName: "Jomari Gulayao & Guest", members: [{ name: "Jomari Gulayao", status: "pending", contact: "" }, { name: "Guest of Jomari Gulayao", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-46", groupName: "Samuel Hermosura", members: [{ name: "Samuel Hermosura", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-47", groupName: "Alicia Higashi & Mr. Lee Quintangon", members: [{ name: "Alicia Higashi", status: "pending", contact: "" }, { name: "Mr. Lee Quintangon", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-48", groupName: "Mrs. Myra Ignacio & Mr. Ronnie Salvador", members: [{ name: "Mrs. Myra Ignacio", status: "pending", contact: "" }, { name: "Mr. Ronnie Salvador", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-49", groupName: "Azumi Iwai & Jim Aquino", members: [{ name: "Azumi Iwai", status: "pending", contact: "" }, { name: "Jim Aquino", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-50", groupName: "Sofia Jeffers & Family", members: [{ name: "Sofia Jeffers", status: "pending", contact: "" }, { name: "Guest of Sofia Jeffers", status: "pending", contact: "" }, { name: "Miguel Jeffers", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-51", groupName: "The Johnson Family", members: [{ name: "Mrs. Jlyn Michelle Johnson", status: "pending", contact: "" }, { name: "Mr. Tom Johnson", status: "pending", contact: "" }, { name: "Makena Johnson", status: "pending", contact: "" }, { name: "Kimari Johnson", status: "pending", contact: "" }, { name: "Issabela Johnson", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-52", groupName: "Imelda Lacdao", members: [{ name: "Imelda Lacdao", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-53", groupName: "Dante Lastrilla & Christy Lastrilla", members: [{ name: "Dante Lastrilla", status: "pending", contact: "" }, { name: "Christy Lastrilla", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-54", groupName: "The Laudato Family", members: [{ name: "Arnold Laudato", status: "pending", contact: "" }, { name: "Linda Laudato", status: "pending", contact: "" }, { name: "Ben Laudato", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-55", groupName: "Althea Liu", members: [{ name: "Althea Liu", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-56", groupName: "Mary Grace Llantero & Michael Porcincula", members: [{ name: "Mary Grace Llantero", status: "pending", contact: "" }, { name: "Michael Porcincula", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-57", groupName: "Angelica Lozada", members: [{ name: "Angelica Lozada", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-58", groupName: "Maecee Lu & Guest", members: [{ name: "Maecee Lu", status: "pending", contact: "" }, { name: "Guest of Maecee Lu", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-59", groupName: "Clariben Magnayon", members: [{ name: "Clariben Magnayon", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-60", groupName: "Eya Manabat", members: [{ name: "Eya Manabat", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-61", groupName: "Nanding Manabat", members: [{ name: "Nanding Manabat", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-62", groupName: "Jonathan Mananes", members: [{ name: "Jonathan Mananes", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-63", groupName: "Raffy Mangubat", members: [{ name: "Raffy Mangubat", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-64", groupName: "Ms. Jheck Modales", members: [{ name: "Ms. Jheck Modales", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-65", groupName: "Mr. Danilo Mojica & Ms. Kimberly Dais", members: [{ name: "Mr. Danilo Mojica", status: "pending", contact: "" }, { name: "Ms. Kimberly Dais", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-66", groupName: "Mrs. Jhena Morato", members: [{ name: "Mrs. Jhena Morato", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-67", groupName: "Allan Mike Natividad", members: [{ name: "Allan Mike Natividad", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-68", groupName: "Diana Natividad", members: [{ name: "Diana Natividad", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-69", groupName: "Gem Natividad", members: [{ name: "Gem Natividad", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-70", groupName: "Iking Natividad & Jane Natividad", members: [{ name: "Iking Natividad", status: "pending", contact: "" }, { name: "Jane Natividad", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-71", groupName: "Katherine Natividad", members: [{ name: "Katherine Natividad", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-72", groupName: "Marlene Natividad", members: [{ name: "Marlene Natividad", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-73", groupName: "Tina Natividad & Kagawad", members: [{ name: "Tina Natividad", status: "pending", contact: "" }, { name: "Kagawad", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-74", groupName: "Melchor Nelmida & Criselda Nelmida", members: [{ name: "Melchor Nelmida", status: "pending", contact: "" }, { name: "Criselda Nelmida", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-75", groupName: "Bianca Oruga & Earl Oruga", members: [{ name: "Bianca Oruga", status: "pending", contact: "" }, { name: "Earl Oruga", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-76", groupName: "Andrei Pacheco", members: [{ name: "Andrei Pacheco", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-77", groupName: "Ms. Cha Parra", members: [{ name: "Ms. Cha Parra", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-78", groupName: "Mr. Ranel Posia", members: [{ name: "Mr. Ranel Posia", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-79", groupName: "Matthew Quirante", members: [{ name: "Matthew Quirante", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-80", groupName: "Abi Ramos & Ejay Pega", members: [{ name: "Abi Ramos", status: "pending", contact: "" }, { name: "Ejay Pega", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-81", groupName: "Jerry Relano & Nelly Relano", members: [{ name: "Jerry Relano", status: "pending", contact: "" }, { name: "Nelly Relano", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-82", groupName: "Bianca Rellora", members: [{ name: "Bianca Rellora", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-83", groupName: "Arnessa Resueno", members: [{ name: "Arnessa Resueno", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-84", groupName: "Dhell Rosal", members: [{ name: "Dhell Rosal", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-85", groupName: "Andria Rosales", members: [{ name: "Andria Rosales", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-86", groupName: "Nichole Sales & Arjie Duma", members: [{ name: "Nichole Sales", status: "pending", contact: "" }, { name: "Arjie Duma", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-87", groupName: "Primo Sarancalao", members: [{ name: "Primo Sarancalao", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-88", groupName: "Mrs. Rose Sargan & Guest", members: [{ name: "Mrs. Rose Sargan", status: "pending", contact: "" }, { name: "Guest of Mrs. Rose Sargan", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-89", groupName: "Jim Siaron", members: [{ name: "Jim Siaron", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-90", groupName: "Cristine Sicson & Adrian Agustin", members: [{ name: "Cristine Sicson", status: "pending", contact: "adrianagustin1920@gmail.com" }, { name: "Adrian Agustin", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-91", groupName: "Czedrick Sicson", members: [{ name: "Czedrick Sicson", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-92", groupName: "Ella Sicson", members: [{ name: "Ella Sicson", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-93", groupName: "Jhun Sicson", members: [{ name: "Jhun Sicson", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-94", groupName: "Mina Sicson", members: [{ name: "Mina Sicson", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-95", groupName: "Mr. Mintherey Sicson", members: [{ name: "Mr. Mintherey Sicson", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-96", groupName: "Thery Sicson", members: [{ name: "Thery Sicson", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-97", groupName: "Mr. Gerry Sumalinog & Ms. Nerissa Sarangay", members: [{ name: "Mr. Gerry Sumalinog", status: "pending", contact: "" }, { name: "Ms. Nerissa Sarangay", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-98", groupName: "Ms. Ailene Tabagan", members: [{ name: "Ms. Ailene Tabagan", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-99", groupName: "Chito Tanega", members: [{ name: "Chito Tanega", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-100", groupName: "Joyce Ann Tanega", members: [{ name: "Joyce Ann Tanega", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-101", groupName: "The Tanega Family", members: [{ name: "Lyla Tanega", status: "pending", contact: "" }, { name: "Jason Tanega", status: "pending", contact: "" }, { name: "Kiel Tanega", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-102", groupName: "Jennifer Tiburcio", members: [{ name: "Jennifer Tiburcio", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-103", groupName: "Mrs. Jas Tizon & Guest", members: [{ name: "Mrs. Jas Tizon", status: "pending", contact: "" }, { name: "Guest of Mrs. Jas Tizon", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-104", groupName: "Kyce Tizon & Chrisanta Valencia", members: [{ name: "Kyce Tizon", status: "pending", contact: "" }, { name: "Chrisanta Valencia", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-105", groupName: "Ms. Camille Triumpo & Mr. Joshua Camangyan", members: [{ name: "Ms. Camille Triumpo", status: "pending", contact: "" }, { name: "Mr. Joshua Camangyan", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-106", groupName: "Abby Ursua", members: [{ name: "Abby Ursua", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-107", groupName: "Ms. Maki Van Eker & Mr. Lyle Fontelo", members: [{ name: "Ms. Maki Van Eker", status: "pending", contact: "" }, { name: "Mr. Lyle Fontelo", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-108", groupName: "George Villaflor", members: [{ name: "George Villaflor", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-109", groupName: "Badeth Villanueva", members: [{ name: "Badeth Villanueva", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-110", groupName: "Angeline Villaruel & Guest", members: [{ name: "Angeline Villaruel", status: "pending", contact: "" }, { name: "Guest of Angeline Villaruel", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-111", groupName: "Mr. Jovenal Ylarde", members: [{ name: "Mr. Jovenal Ylarde", status: "pending", contact: "" }], updatedAt: null },
+            { id: "hh-112", groupName: "The Zamesa Family", members: [{ name: "Carina Zamesa", status: "pending", contact: "" }, { name: "Borsi Zamesa", status: "pending", contact: "" }, { name: "Borsia Zamesa", status: "pending", contact: "" }, { name: "Fiel Zamesa", status: "pending", contact: "" }, { name: "Prisca Zamesa", status: "pending", contact: "" }], updatedAt: null }
         ];
 
+        // =========================================================================
+        // STATE MANAGEMENT
+        // =========================================================================
         let households = [];
-        let activeHouseholdId = null;
-        let isAdminUnlocked = false;
+        let selectedHouseholdId = null;
+        let isHostUnlocked = false;
 
-        // =========================================================================
-        // PRELOADER: HOLDS CURTAIN UNTIL background.png IS 100% LOADED & DECODED
-        // =========================================================================
-        (function initEntrance() {
-            const curtain = document.getElementById("welcomeCurtain");
-            const shell = document.getElementById("invitationShell");
-            const bgImg = document.getElementById("canvaDesignImg");
-            const minDisplayMs = 1200;
-            const mountTime = Date.now();
-            let hasRevealed = false;
-
-            function revealInvitation() {
-                if (hasRevealed) return;
-                hasRevealed = true;
-                if (curtain) curtain.classList.add("is-dismissed");
-                if (shell) shell.classList.add("is-visible");
-            }
-
-            function scheduleRevealAfterMinTime() {
-                const elapsed = Date.now() - mountTime;
-                const remaining = Math.max(0, minDisplayMs - elapsed);
-                setTimeout(revealInvitation, remaining);
-            }
-
-            function onBackgroundReady() {
-                if (bgImg && typeof bgImg.decode === "function") {
-                    bgImg.decode()
-                        .then(scheduleRevealAfterMinTime)
-                        .catch(scheduleRevealAfterMinTime);
-                } else {
-                    scheduleRevealAfterMinTime();
-                }
-            }
-
-            if (bgImg) {
-                if (bgImg.complete) {
-                    onBackgroundReady();
-                } else {
-                    bgImg.addEventListener("load", onBackgroundReady, { once: true });
-                    bgImg.addEventListener("error", scheduleRevealAfterMinTime, { once: true });
-                }
-            } else {
-                scheduleRevealAfterMinTime();
-            }
-
-            // Safety fallback so slow connections never stay locked forever
-            setTimeout(revealInvitation, 20000);
-        })();
-
-        // =========================================================================
-        // DOM REFERENCES
-        // =========================================================================
-        const rsvpModal = document.getElementById("rsvpModal");
-        const openRsvpBtn = document.getElementById("openRsvpBtn");
-        const closeRsvpBtn = document.getElementById("closeRsvpBtn");
-
-        const guestRsvpView = document.getElementById("guestRsvpView");
-        const stepSearchContainer = document.getElementById("stepSearchContainer");
-        const guestSearchInput = document.getElementById("guestSearchInput");
-        const clearSearchBtn = document.getElementById("clearSearchBtn");
-        const searchResultsList = document.getElementById("searchResultsList");
-
-        const familyRsvpForm = document.getElementById("familyRsvpForm");
-        const backToSearchBtn = document.getElementById("backToSearchBtn");
-        const confirmAllBtn = document.getElementById("confirmAllBtn");
-        const selectedGroupTitle = document.getElementById("selectedGroupTitle");
-        const selectedSeatCountBadge = document.getElementById("selectedSeatCountBadge");
-        const householdMembersList = document.getElementById("householdMembersList");
-        const rsvpFormError = document.getElementById("rsvpFormError");
-
-        const rsvpSuccessContainer = document.getElementById("rsvpSuccessContainer");
-        const rsvpSuccessSummary = document.getElementById("rsvpSuccessSummary");
-        const rsvpReceiptDetails = document.getElementById("rsvpReceiptDetails");
-        const editResponseBtn = document.getElementById("editResponseBtn");
-        const doneRsvpBtn = document.getElementById("doneRsvpBtn");
-
-        const hostAdminView = document.getElementById("hostAdminView");
-        const openHostAdminBtn = document.getElementById("openHostAdminBtn");
-        const adminPinGate = document.getElementById("adminPinGate");
-        const adminPinInput = document.getElementById("adminPinInput");
-        const unlockAdminBtn = document.getElementById("unlockAdminBtn");
-        const adminPinError = document.getElementById("adminPinError");
-        const exitAdminFromPinBtn = document.getElementById("exitAdminFromPinBtn");
-        const adminDashboardContent = document.getElementById("adminDashboardContent");
-        const exitAdminBtn = document.getElementById("exitAdminBtn");
-
-        const statTotalReserved = document.getElementById("statTotalReserved");
-        const statAttending = document.getElementById("statAttending");
-        const statPending = document.getElementById("statPending");
-        const adminVideoUrlInput = document.getElementById("adminVideoUrlInput");
-        const saveVideoUrlBtn = document.getElementById("saveVideoUrlBtn");
-        const videoSaveFeedback = document.getElementById("videoSaveFeedback");
-        const adminSheetUrlInput = document.getElementById("adminSheetUrlInput");
-        const saveSheetUrlBtn = document.getElementById("saveSheetUrlBtn");
-        const sheetSaveFeedback = document.getElementById("sheetSaveFeedback");
-        const toggleAppsScriptGuideBtn = document.getElementById("toggleAppsScriptGuideBtn");
-        const appsScriptGuideBox = document.getElementById("appsScriptGuideBox");
-        const appsScriptCodeBlock = document.getElementById("appsScriptCodeBlock");
-        const copyAppsScriptBtn = document.getElementById("copyAppsScriptBtn");
-        const addHouseholdForm = document.getElementById("addHouseholdForm");
-        const newGroupNameInput = document.getElementById("newGroupNameInput");
-        const newMembersInput = document.getElementById("newMembersInput");
-        const exportCsvBtn = document.getElementById("exportCsvBtn");
-        const adminHouseholdList = document.getElementById("adminHouseholdList");
-
-        const localVideoWrapper = document.getElementById("localVideoWrapper");
-        const prenupVideoPlayer = document.getElementById("prenupVideoPlayer");
-        const prenupPlayPosterBtn = document.getElementById("prenupPlayPosterBtn");
-        const prenupEmbedIframe = document.getElementById("prenupEmbedIframe");
-
-        // =========================================================================
-        // PRENUP VIDEO HANDLER (YOUTUBE, GOOGLE DRIVE, OR LOCAL MP4)
-        // =========================================================================
-        function toEmbedUrl(rawUrl) {
-            const url = (rawUrl || "").trim();
-            if (!url) return "";
-
-            // Direct MP4 / WebM file
-            if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
-                return { type: "mp4", src: url };
-            }
-
-            // YouTube watch, short, or share link
-            const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-            if (ytMatch && ytMatch[1]) {
-                return {
-                    type: "iframe",
-                    src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&modestbranding=1`
-                };
-            }
-
-            // Google Drive file link
-            const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-            if (driveMatch && driveMatch[1]) {
-                return {
-                    type: "iframe",
-                    src: `https://drive.google.com/file/d/${driveMatch[1]}/preview`
-                };
-            }
-
-            return { type: "iframe", src: url };
-        }
-
-        function applyPrenupVideoSource(customUrl) {
-            const effectiveUrl = (customUrl || "").trim() || DEFAULT_PRENUP_VIDEO_URL;
-            const parsed = toEmbedUrl(effectiveUrl);
-
-            if (parsed && parsed.type === "mp4") {
-                prenupEmbedIframe.classList.add("hidden");
-                prenupEmbedIframe.removeAttribute("src");
-                localVideoWrapper.classList.remove("hidden");
-                prenupVideoPlayer.src = parsed.src;
-                prenupPlayPosterBtn.classList.remove("hidden");
-            } else {
-                localVideoWrapper.classList.add("hidden");
-                prenupVideoPlayer.pause();
-                prenupEmbedIframe.classList.remove("hidden");
-                prenupEmbedIframe.src = parsed ? parsed.src : "";
-            }
-        }
-
-        // =========================================================================
-        // DATABASE PERSISTENCE
-        // =========================================================================
-        function loadGuestDatabase() {
+        function loadHouseholds() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed) && parsed.length > 0) {
-                        households = parsed;
-                        return;
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn("Could not read local guest list:", e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_HOUSEHOLDS));
+        }
+
+        function saveHouseholds() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(households));
+            } catch (e) {
+                console.warn("Could not save local guest list:", e);
+            }
+        }
+
+        function getWebhookUrl() {
+            const saved = localStorage.getItem(SHEET_URL_STORAGE_KEY);
+            return (saved && saved.trim()) ? saved.trim() : DEFAULT_GOOGLE_SHEETS_WEBHOOK_URL;
+        }
+
+        function getPrenupVideoUrl() {
+            const saved = localStorage.getItem(VIDEO_URL_STORAGE_KEY);
+            return (saved && saved.trim()) ? saved.trim() : DEFAULT_PRENUP_VIDEO_URL;
+        }
+
+        // =========================================================================
+        // PRELOADER: WAITS UNTIL BACKGROUND IMAGE IS FULLY DOWNLOADED & DECODED
+        // =========================================================================
+        function initEntrance() {
+            const preloader = document.getElementById("preloaderOverlay");
+            const main = document.getElementById("invitationMain");
+            const bgImg = document.getElementById("canvaDesignImg");
+            const statusText = document.getElementById("preloaderStatusText");
+            const startTime = Date.now();
+            const minDisplayMs = 1400;
+            let revealed = false;
+
+            function revealInvitation() {
+                if (revealed) return;
+                revealed = true;
+                const elapsed = Date.now() - startTime;
+                const remaining = Math.max(0, minDisplayMs - elapsed);
+                setTimeout(() => {
+                    preloader.classList.add("fade-out");
+                    main.classList.add("is-ready");
+                }, remaining);
+            }
+
+            if (!bgImg) {
+                revealInvitation();
+                return;
+            }
+
+            const slowNoticeTimer = setTimeout(() => {
+                if (!revealed && statusText) {
+                    statusText.textContent = "Loading high-resolution invitation...";
+                }
+            }, 2500);
+
+            function onImageReady() {
+                clearTimeout(slowNoticeTimer);
+                if (typeof bgImg.decode === "function") {
+                    bgImg.decode().then(revealInvitation).catch(revealInvitation);
+                } else {
+                    revealInvitation();
+                }
+            }
+
+            if (bgImg.complete && bgImg.naturalWidth > 0) {
+                onImageReady();
+            } else {
+                bgImg.addEventListener("load", onImageReady);
+                bgImg.addEventListener("error", () => {
+                    // Only reveal if both WebP and PNG fail
+                    if (bgImg.dataset.triedPng === "1") {
+                        clearTimeout(slowNoticeTimer);
+                        revealInvitation();
+                    }
+                });
+            }
+
+            // Safety fallback (max 18s)
+            setTimeout(revealInvitation, 18000);
+        }
+
+        // =========================================================================
+        // PRENUP VIDEO EMBED LOADER (YOUTUBE / GOOGLE DRIVE / MP4)
+        // =========================================================================
+        function toEmbedUrl(rawUrl) {
+            const url = (rawUrl || "").trim();
+            if (!url) return "";
+
+            // Standard YouTube watch URL
+            const ytWatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
+            if (ytWatch && ytWatch[1]) {
+                return `https://www.youtube.com/embed/${ytWatch[1]}?rel=0&modestbranding=1`;
+            }
+
+            // Google Drive file link
+            const driveMatch = url.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+            if (driveMatch && driveMatch[1]) {
+                return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+            }
+
+            return url;
+        }
+
+        function applyPrenupVideoSource(rawUrl) {
+            const iframe = document.getElementById("prenupYoutubeFrame");
+            const nativeVideo = document.getElementById("prenupNativeVideo");
+            const url = (rawUrl || "").trim();
+
+            if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+                iframe.classList.add("hidden");
+                iframe.src = "";
+                nativeVideo.src = url;
+                nativeVideo.classList.remove("hidden");
+            } else {
+                nativeVideo.classList.add("hidden");
+                nativeVideo.pause();
+                nativeVideo.src = "";
+                iframe.src = toEmbedUrl(url);
+                iframe.classList.remove("hidden");
+            }
+        }
+
+        // =========================================================================
+        // TWO-WAY GOOGLE SHEETS SYNC (READ LIVE RESPONSES + WRITE NEW RSVPs)
+        // =========================================================================
+        async function syncFromGoogleSheets() {
+            const webhookUrl = getWebhookUrl();
+            if (!webhookUrl) return;
+            try {
+                const res = await fetch(webhookUrl, { method: "GET" });
+                const json = await res.json();
+                if (json && json.ok && Array.isArray(json.rows) && json.rows.length > 1) {
+                    const latestByGuest = {};
+                    for (let i = 1; i < json.rows.length; i++) {
+                        const row = json.rows[i];
+                        const guestName = String(row[2] || "").trim().toLowerCase();
+                        const statusRaw = String(row[3] || "").trim().toLowerCase();
+                        const contactRaw = String(row[4] || "").trim();
+                        if (guestName && (statusRaw === "attending" || statusRaw === "declined")) {
+                            latestByGuest[guestName] = { status: statusRaw, contact: contactRaw };
+                        }
+                    }
+
+                    let changed = false;
+                    households.forEach(hh => {
+                        hh.members.forEach(m => {
+                            const match = latestByGuest[m.name.trim().toLowerCase()];
+                            if (match && (m.status !== match.status || (match.contact && m.contact !== match.contact))) {
+                                m.status = match.status;
+                                if (match.contact) m.contact = match.contact;
+                                changed = true;
+                            }
+                        });
+                    });
+
+                    if (changed) {
+                        saveHouseholds();
+                        if (isHostUnlocked) renderHostRoster();
                     }
                 }
             } catch (err) {
-                console.warn("Storage unavailable, using default guest list.", err);
+                console.warn("Google Sheets read sync skipped:", err);
             }
-            households = JSON.parse(JSON.stringify(DEFAULT_HOUSEHOLDS));
-            saveGuestDatabase();
         }
 
-        function saveGuestDatabase() {
+        async function pushRsvpToGoogleSheets(household, contactValue) {
+            const webhookUrl = getWebhookUrl();
+            if (!webhookUrl) return;
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(households));
+                await fetch(webhookUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        groupName: household.groupName,
+                        members: household.members.map(m => ({
+                            name: m.name,
+                            status: m.status,
+                            contact: contactValue || m.contact || ""
+                        }))
+                    })
+                });
             } catch (err) {
-                console.warn("Unable to save to localStorage.", err);
+                console.warn("Could not post RSVP to Google Sheets:", err);
             }
         }
 
-        function getGoogleSheetsWebhookUrl() {
-            try {
-                return (localStorage.getItem(SHEET_URL_STORAGE_KEY) || DEFAULT_GOOGLE_SHEETS_WEBHOOK_URL).trim();
-            } catch (e) {
-                return DEFAULT_GOOGLE_SHEETS_WEBHOOK_URL.trim();
-            }
-        }
-
-        prenupPlayPosterBtn.addEventListener("click", () => {
-            prenupPlayPosterBtn.classList.add("hidden");
-            prenupVideoPlayer.play().catch(() => {});
-        });
-
-        prenupVideoPlayer.addEventListener("play", () => {
-            prenupPlayPosterBtn.classList.add("hidden");
-        });
-
         // =========================================================================
-        // MODAL NAVIGATION
-        // =========================================================================
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
-
-        function openModal() {
-            rsvpModal.classList.remove("hidden");
-            rsvpModal.classList.add("flex");
-            document.body.style.overflow = "hidden";
-            showGuestSearchStep();
-            setTimeout(() => guestSearchInput.focus(), 60);
-        }
-
-        function closeModal() {
-            rsvpModal.classList.add("hidden");
-            rsvpModal.classList.remove("flex");
-            document.body.style.overflow = "";
-        }
-
-        function showGuestSearchStep() {
-            hostAdminView.classList.add("hidden");
-            guestRsvpView.classList.remove("hidden");
-            stepSearchContainer.classList.remove("hidden");
-            familyRsvpForm.classList.add("hidden");
-            rsvpSuccessContainer.classList.add("hidden");
-            rsvpFormError.classList.add("hidden");
-        }
-
-        openRsvpBtn.addEventListener("click", openModal);
-        closeRsvpBtn.addEventListener("click", closeModal);
-        doneRsvpBtn.addEventListener("click", closeModal);
-        rsvpModal.addEventListener("click", (e) => {
-            if (e.target === rsvpModal) closeModal();
-        });
-        document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape" && !rsvpModal.classList.contains("hidden")) {
-                closeModal();
-            }
-        });
-
-        // =========================================================================
-        // GUEST SEARCH & SEAT CONFIRMATION
+        // GUEST RSVP SEARCH & SELECTION UI
         // =========================================================================
         function renderSearchResults(query) {
-            const cleanQuery = (query || "").trim().toLowerCase();
-            clearSearchBtn.classList.toggle("hidden", cleanQuery.length === 0);
+            const container = document.getElementById("searchResultsContainer");
+            const clearBtn = document.getElementById("clearSearchBtn");
+            const q = (query || "").trim().toLowerCase();
 
-            if (cleanQuery.length < 2) {
-                searchResultsList.innerHTML = `
-                    <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-center">
-                        <p class="text-xs text-slate-500">
-                            Enter at least 2 letters of your name to unlock your seat pass.
-                        </p>
-                    </div>
-                `;
+            clearBtn.classList.toggle("hidden", q.length === 0);
+
+            if (!q) {
+                container.innerHTML = "";
                 return;
             }
 
-            const matches = households.filter((hh) => {
-                const groupMatch = hh.groupName.toLowerCase().includes(cleanQuery);
-                const memberMatch = hh.members.some((m) => m.name.toLowerCase().includes(cleanQuery));
-                return groupMatch || memberMatch;
-            });
+            const matches = households.filter(hh => {
+                if (hh.groupName.toLowerCase().includes(q)) return true;
+                return hh.members.some(m => m.name.toLowerCase().includes(q));
+            }).slice(0, 12);
 
             if (matches.length === 0) {
-                searchResultsList.innerHTML = `
-                    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center space-y-1">
-                        <p class="text-xs font-bold text-slate-700">No matching reservation found</p>
-                        <p class="text-[11px] text-slate-500">
-                            Please try searching your surname or reach out to Adrian &amp; Cristine for assistance.
-                        </p>
+                container.innerHTML = `
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-600">
+                        No matching invitation found for "<strong>${escapeHtml(query)}</strong>". Please try searching by first or last name, or contact Adrian &amp; Cristine directly.
                     </div>
                 `;
                 return;
             }
 
-            searchResultsList.innerHTML = matches.map((hh) => {
-                const seatLabel = hh.members.length === 1 ? "1 Seat Reserved" : `${hh.members.length} Seats Reserved`;
-                const memberNames = hh.members.map((m) => escapeHtml(m.name)).join(" &bull; ");
-                const hasResponded = hh.updatedAt !== null;
+            container.innerHTML = matches.map(hh => {
+                const seatCount = hh.members.length;
+                const respondedCount = hh.members.filter(m => m.status !== "pending").length;
+                const badge = respondedCount === seatCount
+                    ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Confirmed</span>`
+                    : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#3B5577]/10 text-[#3B5577]">${seatCount} ${seatCount === 1 ? "Seat" : "Seats"}</span>`;
 
                 return `
                     <button type="button"
-                            data-household-id="${escapeHtml(hh.id)}"
-                            class="select-household-btn w-full text-left rounded-2xl border border-slate-200 bg-white hover:border-[#4b688c] hover:bg-[#f6f9fc] p-3.5 transition-all cursor-pointer group">
-                        <div class="flex items-center justify-between gap-2">
-                            <p class="text-sm font-bold text-[#1e2d3d] group-hover:text-[#2f4766]">
-                                ${escapeHtml(hh.groupName)}
-                            </p>
-                            <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold ${hasResponded ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-[#eef3f8] text-[#2f4766]"}">
-                                ${hasResponded ? "Responded" : seatLabel}
-                            </span>
+                            onclick="selectHousehold('${hh.id}')"
+                            class="w-full text-left rounded-2xl border border-slate-200/90 hover:border-[#3B5577] bg-white hover:bg-[#F8FAFC] px-4 py-3.5 transition flex items-center justify-between gap-3 shadow-xs cursor-pointer">
+                        <div>
+                            <p class="font-serif-editorial text-lg font-semibold text-[#1E2E45]">${escapeHtml(hh.groupName)}</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(hh.members.map(m => m.name).join(" • "))}</p>
                         </div>
-                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                            ${memberNames}
-                        </p>
+                        <div class="shrink-0 flex items-center gap-2">
+                            ${badge}
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                        </div>
                     </button>
                 `;
             }).join("");
 
-            document.querySelectorAll(".select-household-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    selectHousehold(btn.getAttribute("data-household-id"));
-                });
-            });
+            lucide.createIcons();
         }
 
-        function selectHousehold(householdId) {
-            const hh = households.find((item) => item.id === householdId);
+        function selectHousehold(id) {
+            const hh = households.find(item => item.id === id);
             if (!hh) return;
 
-            activeHouseholdId = hh.id;
-            selectedGroupTitle.textContent = hh.groupName;
-            selectedSeatCountBadge.textContent = hh.members.length === 1
-                ? "1 Seat Reserved"
-                : `${hh.members.length} Seats Reserved`;
+            selectedHouseholdId = id;
+            document.getElementById("searchResultsContainer").innerHTML = "";
+            document.getElementById("rsvpSuccessBanner").classList.add("hidden");
 
-            householdMembersList.innerHTML = hh.members.map((member, idx) => {
-                const isAttending = member.status === "attending";
-                const isDeclined = member.status === "declined";
+            const card = document.getElementById("householdRsvpCard");
+            card.classList.remove("hidden");
+
+            document.getElementById("selectedPartyTitle").textContent = hh.groupName;
+            document.getElementById("selectedSeatCountText").textContent =
+                `${hh.members.length} ${hh.members.length === 1 ? "seat" : "seats"} reserved in your name`;
+
+            const existingContact = hh.members.find(m => m.contact)?.contact || "";
+            document.getElementById("guestContactInput").value = existingContact;
+
+            const list = document.getElementById("partyMembersList");
+            list.innerHTML = hh.members.map((m, idx) => {
+                const currentStatus = m.status === "pending" ? "attending" : m.status;
                 return `
-                    <div class="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-2.5" data-member-index="${idx}">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <p class="text-sm font-bold text-[#1e2d3d]">${escapeHtml(member.name)}</p>
-                                <p class="text-[11px] text-slate-400">Seat ${idx + 1} of ${hh.members.length}</p>
-                            </div>
-                            <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
-                                <button type="button"
-                                        data-idx="${idx}"
-                                        data-choice="attending"
-                                        class="status-toggle-btn rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${isAttending ? "bg-emerald-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}">
-                                    Attending
-                                </button>
-                                <button type="button"
-                                        data-idx="${idx}"
-                                        data-choice="declined"
-                                        class="status-toggle-btn rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${isDeclined ? "bg-rose-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}">
-                                    Decline
-                                </button>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">
-                                Mobile Number or Email <span class="text-rose-500">*</span>
-                            </label>
-                            <input type="text"
-                                   data-contact-idx="${idx}"
-                                   value="${escapeHtml(member.contact || "")}"
-                                   placeholder="e.g., 0917 123 4567 or guest@email.com"
-                                   class="guest-contact-input w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#4b688c] focus:outline-none">
+                    <div class="rounded-xl bg-white border border-slate-200/90 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <span class="text-sm font-semibold text-[#1E2E45]">${escapeHtml(m.name)}</span>
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto" role="group">
+                            <button type="button"
+                                    data-member-idx="${idx}"
+                                    data-choice="attending"
+                                    onclick="setMemberChoice(${idx}, 'attending')"
+                                    class="member-choice-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${currentStatus === 'attending' ? 'bg-[#3B5577] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+                                Joyfully Accepts
+                            </button>
+                            <button type="button"
+                                    data-member-idx="${idx}"
+                                    data-choice="declined"
+                                    onclick="setMemberChoice(${idx}, 'declined')"
+                                    class="member-choice-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${currentStatus === 'declined' ? 'bg-slate-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+                                Regretfully Declines
+                            </button>
                         </div>
                     </div>
                 `;
             }).join("");
 
-            document.querySelectorAll(".status-toggle-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    const idx = Number(btn.getAttribute("data-idx"));
-                    const choice = btn.getAttribute("data-choice");
-                    setMemberChoiceUI(idx, choice);
-                });
-            });
-
-            stepSearchContainer.classList.add("hidden");
-            rsvpSuccessContainer.classList.add("hidden");
-            rsvpFormError.classList.add("hidden");
-            familyRsvpForm.classList.remove("hidden");
-        }
-
-        function setMemberChoiceUI(idx, choice) {
-            const card = householdMembersList.querySelector(`[data-member-index="${idx}"]`);
-            if (!card) return;
-            card.setAttribute("data-selected-status", choice);
-
-            card.querySelectorAll(".status-toggle-btn").forEach((btn) => {
-                const btnChoice = btn.getAttribute("data-choice");
-                btn.className = "status-toggle-btn rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer";
-                if (btnChoice === choice && choice === "attending") {
-                    btn.classList.add("bg-emerald-600", "text-white", "shadow-xs");
-                } else if (btnChoice === choice && choice === "declined") {
-                    btn.classList.add("bg-rose-600", "text-white", "shadow-xs");
-                } else {
-                    btn.classList.add("text-slate-600", "hover:text-slate-900");
-                }
+            // Default pending members to "attending" when opened
+            hh.members.forEach(m => {
+                if (m.status === "pending") m.status = "attending";
             });
         }
 
-        guestSearchInput.addEventListener("input", (e) => renderSearchResults(e.target.value));
-        clearSearchBtn.addEventListener("click", () => {
-            guestSearchInput.value = "";
-            renderSearchResults("");
-            guestSearchInput.focus();
-        });
+        function setMemberChoice(idx, choice) {
+            const hh = households.find(item => item.id === selectedHouseholdId);
+            if (!hh || !hh.members[idx]) return;
+            hh.members[idx].status = choice;
 
-        backToSearchBtn.addEventListener("click", showGuestSearchStep);
-
-        confirmAllBtn.addEventListener("click", () => {
-            const hh = households.find((item) => item.id === activeHouseholdId);
-            if (!hh) return;
-            hh.members.forEach((_, idx) => setMemberChoiceUI(idx, "attending"));
-        });
-
-        familyRsvpForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const hh = households.find((item) => item.id === activeHouseholdId);
-            if (!hh) return;
-
-            rsvpFormError.classList.add("hidden");
-            const updatedMembers = [];
-
-            for (let idx = 0; idx < hh.members.length; idx++) {
-                const card = householdMembersList.querySelector(`[data-member-index="${idx}"]`);
-                const chosenStatus = card.getAttribute("data-selected-status") || hh.members[idx].status;
-                const contactInput = card.querySelector(`[data-contact-idx="${idx}"]`);
-                const contactVal = (contactInput ? contactInput.value : "").trim();
-
-                if (chosenStatus !== "attending" && chosenStatus !== "declined") {
-                    rsvpFormError.textContent = `Please select Attending or Decline for ${hh.members[idx].name}.`;
-                    rsvpFormError.classList.remove("hidden");
-                    return;
-                }
-
-                if (!contactVal) {
-                    rsvpFormError.textContent = `Please enter a mobile number or email for ${hh.members[idx].name}.`;
-                    rsvpFormError.classList.remove("hidden");
-                    if (contactInput) contactInput.focus();
-                    return;
-                }
-
-                updatedMembers.push({
-                    name: hh.members[idx].name,
-                    status: chosenStatus,
-                    contact: contactVal
-                });
-            }
-
-            hh.members = updatedMembers;
-            hh.updatedAt = new Date().toISOString();
-            saveGuestDatabase();
-
-            const webhookUrl = getGoogleSheetsWebhookUrl();
-            if (webhookUrl) {
-                fetch(webhookUrl, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(hh)
-                }).catch(() => {});
-            }
-
-            const attendingCount = hh.members.filter((m) => m.status === "attending").length;
-            rsvpSuccessSummary.textContent = attendingCount > 0
-                ? `We have confirmed ${attendingCount} reserved ${attendingCount === 1 ? "seat" : "seats"} for ${hh.groupName} on June 19, 2027.`
-                : `We have recorded your response for ${hh.groupName}. You will be missed!`;
-
-            rsvpReceiptDetails.innerHTML = hh.members.map((m) => `
-                <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-200/70 last:border-b-0">
-                    <div>
-                        <p class="font-bold text-slate-800">${escapeHtml(m.name)}</p>
-                        <p class="text-[11px] text-slate-500">${escapeHtml(m.contact)}</p>
-                    </div>
-                    <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${m.status === "attending" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">
-                        ${m.status === "attending" ? "Attending" : "Declined"}
-                    </span>
-                </div>
-            `).join("");
-
-            familyRsvpForm.classList.add("hidden");
-            rsvpSuccessContainer.classList.remove("hidden");
-        });
-
-        editResponseBtn.addEventListener("click", () => {
-            if (activeHouseholdId) selectHousehold(activeHouseholdId);
-        });
+            document.querySelectorAll(`.member-choice-btn[data-member-idx="${idx}"]`).forEach(btn => {
+                const isSelected = btn.dataset.choice === choice;
+                btn.className = `member-choice-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    isSelected
+                        ? (choice === "attending" ? "bg-[#3B5577] text-white shadow-xs" : "bg-slate-700 text-white shadow-xs")
+                        : "text-slate-600 hover:text-slate-900"
+                }`;
+            });
+        }
 
         // =========================================================================
-        // HOST ADMIN DASHBOARD
+        // HOST TRACKER & ADMIN ROSTER
         // =========================================================================
-        openHostAdminBtn.addEventListener("click", () => {
-            guestRsvpView.classList.add("hidden");
-            hostAdminView.classList.remove("hidden");
-            adminPinError.classList.add("hidden");
+        function renderHostRoster() {
+            let total = 0;
+            let attending = 0;
+            let pending = 0;
 
-            if (isAdminUnlocked) {
-                adminPinGate.classList.add("hidden");
-                adminDashboardContent.classList.remove("hidden");
-                renderAdminDashboard();
-            } else {
-                adminPinGate.classList.remove("hidden");
-                adminDashboardContent.classList.add("hidden");
-                adminPinInput.value = "";
-                setTimeout(() => adminPinInput.focus(), 50);
-            }
-        });
+            households.forEach(hh => {
+                hh.members.forEach(m => {
+                    total++;
+                    if (m.status === "attending") attending++;
+                    else if (m.status === "pending") pending++;
+                });
+            });
 
-        exitAdminFromPinBtn.addEventListener("click", showGuestSearchStep);
-        exitAdminBtn.addEventListener("click", showGuestSearchStep);
+            document.getElementById("statTotalReserved").textContent = total;
+            document.getElementById("statAttending").textContent = attending;
+            document.getElementById("statPending").textContent = pending;
 
-        function attemptAdminUnlock() {
-            if (adminPinInput.value.trim() === HOST_ADMIN_PIN) {
-                isAdminUnlocked = true;
-                adminPinError.classList.add("hidden");
-                adminPinGate.classList.add("hidden");
-                adminDashboardContent.classList.remove("hidden");
-                renderAdminDashboard();
-            } else {
-                adminPinError.classList.remove("hidden");
-            }
+            document.getElementById("prenupVideoUrlInput").value = getPrenupVideoUrl();
+            document.getElementById("googleSheetsWebhookInput").value = getWebhookUrl();
+
+            const rosterEl = document.getElementById("hostRosterList");
+            rosterEl.innerHTML = households.map(hh => {
+                const membersHtml = hh.members.map(m => {
+                    const pillClass = m.status === "attending"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : (m.status === "declined" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800");
+                    return `<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full ${pillClass} font-medium">${escapeHtml(m.name)} (${m.status})</span>`;
+                }).join(" ");
+
+                return `
+                    <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-bold text-[#1E2E45]">${escapeHtml(hh.groupName)}</p>
+                            <button type="button" onclick="deleteHousehold('${hh.id}')" class="text-[11px] text-rose-500 hover:underline cursor-pointer">Remove</button>
+                        </div>
+                        <div class="flex flex-wrap gap-1">${membersHtml}</div>
+                    </div>
+                `;
+            }).join("");
         }
 
-        unlockAdminBtn.addEventListener("click", attemptAdminUnlock);
-        adminPinInput.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-                e.preventDefault();
-                attemptAdminUnlock();
-            }
-        });
-
-        function renderAdminDashboard() {
-            let totalReserved = 0;
-            let totalAttending = 0;
-            let totalPending = 0;
-
-            households.forEach((hh) => {
-                hh.members.forEach((m) => {
-                    totalReserved++;
-                    if (m.status === "attending") totalAttending++;
-                    else if (m.status === "pending") totalPending++;
-                });
-            });
-
-            statTotalReserved.textContent = totalReserved;
-            statAttending.textContent = totalAttending;
-            statPending.textContent = totalPending;
-
-            try {
-                adminVideoUrlInput.value = localStorage.getItem(VIDEO_URL_STORAGE_KEY) || DEFAULT_PRENUP_VIDEO_URL;
-            } catch (e) {
-                adminVideoUrlInput.value = DEFAULT_PRENUP_VIDEO_URL;
-            }
-
-            adminSheetUrlInput.value = getGoogleSheetsWebhookUrl();
-
-            adminHouseholdList.innerHTML = households.map((hh) => `
-                <div class="rounded-2xl border border-slate-200 bg-white p-3 text-xs space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <p class="font-bold text-[#1e2d3d]">${escapeHtml(hh.groupName)}</p>
-                        <button type="button"
-                                data-delete-hh="${escapeHtml(hh.id)}"
-                                class="delete-hh-btn text-[11px] font-semibold text-rose-500 hover:text-rose-700 cursor-pointer">
-                            Remove
-                        </button>
-                    </div>
-                    <div class="space-y-1">
-                        ${hh.members.map((m) => `
-                            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-600">
-                                <span>${escapeHtml(m.name)} ${m.contact ? `(${escapeHtml(m.contact)})` : ""}</span>
-                                <span class="font-bold uppercase ${m.status === "attending" ? "text-emerald-600" : m.status === "declined" ? "text-rose-600" : "text-amber-600"}">
-                                    ${escapeHtml(m.status)}
-                                </span>
-                            </div>
-                        `).join("")}
-                    </div>
-                </div>
-            `).join("");
-
-            document.querySelectorAll(".delete-hh-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    const id = btn.getAttribute("data-delete-hh");
-                    households = households.filter((item) => item.id !== id);
-                    saveGuestDatabase();
-                    renderAdminDashboard();
-                });
-            });
+        function deleteHousehold(id) {
+            households = households.filter(hh => hh.id !== id);
+            saveHouseholds();
+            renderHostRoster();
         }
 
-        saveVideoUrlBtn.addEventListener("click", () => {
-            const newUrl = adminVideoUrlInput.value.trim();
-            try {
-                localStorage.setItem(VIDEO_URL_STORAGE_KEY, newUrl);
-            } catch (e) {}
-            applyPrenupVideoSource(newUrl);
-            videoSaveFeedback.classList.remove("hidden");
-            setTimeout(() => videoSaveFeedback.classList.add("hidden"), 2500);
-        });
-
-        saveSheetUrlBtn.addEventListener("click", () => {
-            const newSheetUrl = adminSheetUrlInput.value.trim();
-            try {
-                localStorage.setItem(SHEET_URL_STORAGE_KEY, newSheetUrl);
-            } catch (e) {}
-            sheetSaveFeedback.classList.remove("hidden");
-            setTimeout(() => sheetSaveFeedback.classList.add("hidden"), 2500);
-        });
-
-        toggleAppsScriptGuideBtn.addEventListener("click", () => {
-            appsScriptGuideBox.classList.toggle("hidden");
-        });
-
-        copyAppsScriptBtn.addEventListener("click", () => {
-            const tempArea = document.createElement("textarea");
-            tempArea.value = appsScriptCodeBlock.textContent;
-            document.body.appendChild(tempArea);
-            tempArea.select();
-            document.execCommand("copy");
-            document.body.removeChild(tempArea);
-            copyAppsScriptBtn.textContent = "Copied!";
-            setTimeout(() => { copyAppsScriptBtn.textContent = "Copy Apps Script"; }, 2000);
-        });
-
-        addHouseholdForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const groupName = newGroupNameInput.value.trim();
-            const names = newMembersInput.value
-                .split(",")
-                .map((n) => n.trim())
-                .filter(Boolean);
-
-            if (!groupName || names.length === 0) return;
-
-            households.unshift({
-                id: "hh-" + Date.now(),
-                groupName,
-                members: names.map((name) => ({ name, status: "pending", contact: "" })),
-                updatedAt: null
-            });
-
-            saveGuestDatabase();
-            newGroupNameInput.value = "";
-            newMembersInput.value = "";
-            renderAdminDashboard();
-        });
-
-        exportCsvBtn.addEventListener("click", () => {
-            const rows = [["Party / Family", "Guest Name", "Status", "Mobile / Email", "Updated At"]];
-            households.forEach((hh) => {
-                hh.members.forEach((m) => {
-                    rows.push([
-                        hh.groupName,
-                        m.name,
-                        m.status,
-                        m.contact || "",
-                        hh.updatedAt || ""
-                    ]);
+        function exportGuestsCsv() {
+            const rows = [["Party / Family", "Guest Name", "Status", "Mobile / Email"]];
+            households.forEach(hh => {
+                hh.members.forEach(m => {
+                    rows.push([hh.groupName, m.name, m.status, m.contact || ""]);
                 });
             });
-
-            const csvContent = rows
-                .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
-                .join("\n");
-
-            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
             const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = "Adrian_Cristine_Wedding_RSVP.csv";
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "adrian-cristine-wedding-rsvp.csv";
+            a.click();
             URL.revokeObjectURL(url);
-        });
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
 
         // =========================================================================
-        // INITIALIZE APP
+        // EVENT LISTENERS & INITIALIZATION
         // =========================================================================
-        (function initApp() {
-            let savedUrl = "";
-            try {
-                savedUrl = localStorage.getItem(VIDEO_URL_STORAGE_KEY) || "";
-            } catch (e) {
-                savedUrl = "";
+        document.addEventListener("DOMContentLoaded", () => {
+            households = loadHouseholds();
+            lucide.createIcons();
+            initEntrance();
+            applyPrenupVideoSource(getPrenupVideoUrl());
+            syncFromGoogleSheets();
+
+            const modal = document.getElementById("rsvpModal");
+            const guestView = document.getElementById("guestRsvpView");
+            const pinGateView = document.getElementById("hostPinGateView");
+            const hostView = document.getElementById("hostTrackerView");
+
+            function showView(viewName) {
+                guestView.classList.toggle("hidden", viewName !== "guest");
+                pinGateView.classList.toggle("hidden", viewName !== "pin");
+                hostView.classList.toggle("hidden", viewName !== "host");
             }
-            applyPrenupVideoSource(savedUrl);
-            loadGuestDatabase();
-        })();
+
+            document.getElementById("openRsvpModalBtn").addEventListener("click", () => {
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+                showView("guest");
+                setTimeout(() => document.getElementById("guestSearchInput").focus(), 100);
+            });
+
+            document.getElementById("closeRsvpModalBtn").addEventListener("click", () => {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            });
+
+            modal.addEventListener("click", (e) => {
+                if (e.target === modal) {
+                    modal.classList.add("hidden");
+                    modal.classList.remove("flex");
+                }
+            });
+
+            const searchInput = document.getElementById("guestSearchInput");
+            searchInput.addEventListener("input", (e) => {
+                document.getElementById("householdRsvpCard").classList.add("hidden");
+                document.getElementById("rsvpSuccessBanner").classList.add("hidden");
+                renderSearchResults(e.target.value);
+            });
+
+            document.getElementById("clearSearchBtn").addEventListener("click", () => {
+                searchInput.value = "";
+                renderSearchResults("");
+                searchInput.focus();
+            });
+
+            document.getElementById("backToSearchBtn").addEventListener("click", () => {
+                document.getElementById("householdRsvpCard").classList.add("hidden");
+                searchInput.focus();
+            });
+
+            document.getElementById("submitRsvpBtn").addEventListener("click", async () => {
+                const hh = households.find(item => item.id === selectedHouseholdId);
+                if (!hh) return;
+
+                const contactVal = document.getElementById("guestContactInput").value.trim();
+                hh.members.forEach(m => {
+                    m.contact = contactVal;
+                });
+                hh.updatedAt = new Date().toISOString();
+
+                saveHouseholds();
+                await pushRsvpToGoogleSheets(hh, contactVal);
+
+                const attendingNames = hh.members.filter(m => m.status === "attending").map(m => m.name);
+                document.getElementById("householdRsvpCard").classList.add("hidden");
+                const banner = document.getElementById("rsvpSuccessBanner");
+                banner.classList.remove("hidden");
+
+                document.getElementById("rsvpSuccessMessage").textContent = attendingNames.length > 0
+                    ? `We look forward to celebrating with ${attendingNames.join(", ")} on June 19, 2027!`
+                    : `Your response for ${hh.groupName} has been recorded. Thank you for letting us know!`;
+            });
+
+            // Host Admin PIN Gate & Controls
+            document.getElementById("toggleHostViewBtn").addEventListener("click", () => {
+                if (isHostUnlocked) {
+                    renderHostRoster();
+                    showView("host");
+                } else {
+                    document.getElementById("hostPinInput").value = "";
+                    document.getElementById("hostPinError").classList.add("hidden");
+                    showView("pin");
+                    setTimeout(() => document.getElementById("hostPinInput").focus(), 80);
+                }
+            });
+
+            document.getElementById("cancelPinBtn").addEventListener("click", () => showView("guest"));
+            document.getElementById("backToGuestViewBtn").addEventListener("click", () => showView("guest"));
+
+            document.getElementById("hostPinForm").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const entered = document.getElementById("hostPinInput").value.trim();
+                if (entered === HOST_ADMIN_PIN) {
+                    isHostUnlocked = true;
+                    document.getElementById("hostToggleLabel").textContent = "Tracker";
+                    renderHostRoster();
+                    showView("host");
+                } else {
+                    document.getElementById("hostPinError").classList.remove("hidden");
+                }
+            });
+
+            document.getElementById("saveVideoUrlBtn").addEventListener("click", () => {
+                const val = document.getElementById("prenupVideoUrlInput").value.trim();
+                localStorage.setItem(VIDEO_URL_STORAGE_KEY, val);
+                applyPrenupVideoSource(val || DEFAULT_PRENUP_VIDEO_URL);
+                const fb = document.getElementById("videoSavedFeedback");
+                fb.classList.remove("hidden");
+                setTimeout(() => fb.classList.add("hidden"), 3000);
+            });
+
+            document.getElementById("saveWebhookUrlBtn").addEventListener("click", () => {
+                const val = document.getElementById("googleSheetsWebhookInput").value.trim();
+                localStorage.setItem(SHEET_URL_STORAGE_KEY, val);
+                const fb = document.getElementById("webhookSavedFeedback");
+                fb.classList.remove("hidden");
+                setTimeout(() => fb.classList.add("hidden"), 3000);
+                syncFromGoogleSheets();
+            });
+
+            document.getElementById("toggleAppsScriptGuideBtn").addEventListener("click", () => {
+                document.getElementById("appsScriptGuideBox").classList.toggle("hidden");
+            });
+
+            document.getElementById("copyAppsScriptBtn").addEventListener("click", () => {
+                const code = document.getElementById("appsScriptCodeBlock").textContent;
+                navigator.clipboard.writeText(code).then(() => {
+                    const btn = document.getElementById("copyAppsScriptBtn");
+                    btn.textContent = "Copied!";
+                    setTimeout(() => { btn.textContent = "Copy Apps Script"; }, 2000);
+                });
+            });
+
+            document.getElementById("addHouseholdForm").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const label = document.getElementById("newPartyLabelInput").value.trim();
+                const namesRaw = document.getElementById("newPartyMembersInput").value.trim();
+                if (!label || !namesRaw) return;
+
+                const members = namesRaw.split(",").map(n => n.trim()).filter(Boolean).map(name => ({
+                    name,
+                    status: "pending",
+                    contact: ""
+                }));
+
+                households.unshift({
+                    id: "hh-" + Date.now(),
+                    groupName: label,
+                    members,
+                    updatedAt: null
+                });
+                saveHouseholds();
+                renderHostRoster();
+                document.getElementById("newPartyLabelInput").value = "";
+                document.getElementById("newPartyMembersInput").value = "";
+            });
+
+            document.getElementById("exportCsvBtn").addEventListener("click", exportGuestsCsv);
+        });
     </script>
 </body>
 </html>

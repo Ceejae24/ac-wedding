@@ -619,13 +619,6 @@
                                 </button>
                             </div>
 
-                            <!-- Clean Collapsible Optional Details (Plus-One, Contact & Sweet Note) -->
-                            <details id="optionalRsvpDetails" class="group rounded-xl bg-[#FAF7F2] border border-stone-200/80 overflow-hidden">
-                                <summary class="px-3.5 py-2.5 text-[11px] font-semibold text-wedding-navy flex items-center justify-between cursor-pointer select-none">
-                                    <span class="flex items-center gap-1.5">
-                                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-wedding-dusty"></i>
-                                        <span>Add Plus-One, Contact or Note (Optional)</span>
-                                    </span>
                             <!-- Clean Collapsible Optional Details (Contact & Sweet Note Only for Guests) -->
                             <details id="optionalRsvpDetails" class="group rounded-xl bg-[#FAF7F2] border border-stone-200/80 overflow-hidden">
                                 <summary class="px-3.5 py-2.5 text-[11px] font-semibold text-wedding-navy flex items-center justify-between cursor-pointer select-none">
@@ -937,7 +930,7 @@
         </div>
     </div>
 
-    <!-- Application Logic & Complete Guest Roster -->
+    <!-- Application Logic & Cleaned Guest Roster -->
     <script>
         const STORAGE_KEYS = {
             GUESTS: "ac_wedding_2027_guests_v5",
@@ -952,7 +945,114 @@
         const WEDDING_START_ISO = "2027-06-19T14:00:00+08:00";
 
         const DEFAULT_VENUES = {
-// ... existing code ... -->
+            churchName: "Our Lady of Remedios Parish",
+            churchAddress: "Malate Church, 1016 M.H. Del Pilar St, Malate, Manila",
+            churchGoogleMaps: "https://www.google.com/maps/search/?api=1&query=Our+Lady+of+Remedios+Parish+Malate+Church+Manila",
+            churchWaze: "https://waze.com/ul?q=Our%20Lady%20of%20Remedios%20Parish%20Malate%20Church%20Manila&navigate=yes",
+            receptionName: "PCA Complex",
+            receptionAddress: "Plaza Dilao, Canonigo St., Paco, Manila",
+            receptionGoogleMaps: "https://www.google.com/maps/search/?api=1&query=PCA+Complex+Plaza+Dilao+Canonigo+St+Paco+Manila",
+            receptionWaze: "https://waze.com/ul?q=PCA%20Complex%20Plaza%20Dilao%20Canonigo%20St%20Paco%20Manila&navigate=yes"
+        };
+
+        // Cleaned Guest Database (94 Invited Parties)
+        const DEFAULT_HOUSEHOLDS = [
+            { id: "p-001", partyLabel: "The Groom", members: ["Mr. Adrian Agustin"], status: "attending", confirmedMembers: ["Mr. Adrian Agustin"], contact: "", wishes: "" },
+            { id: "p-002", partyLabel: "The Bride", members: ["Ms. Cristine Jhoy Sicson"], status: "attending", confirmedMembers: ["Ms. Cristine Jhoy Sicson"], contact: "", wishes: "" },
+            { id: "p-003", partyLabel: "Mrs. Girlie Agustin & Mr. Arthur Alba", members: ["Mrs. Girlie Agustin", "Mr. Arthur Alba"], status: "pending", confirmedMembers: ["Mrs. Girlie Agustin", "Mr. Arthur Alba"], contact: "", wishes: "" },
+            { id: "p-004", partyLabel: "Mrs. Dormina Sicson & Family", members: ["Mrs. Dormina Sicson", "Ms. Teresa Sicson", "Ms. Demetria Sicson", "Mr. Salvador Sicson Jr."], status: "pending", confirmedMembers: ["Mrs. Dormina Sicson", "Ms. Teresa Sicson", "Ms. Demetria Sicson", "Mr. Salvador Sicson Jr."], contact: "", wishes: "" },
+            { id: "p-005", partyLabel: "Mr. Kyce Shander Tizon", members: ["Mr. Kyce Shander Tizon", "Guest of Kyce Shander Tizon"], status: "pending", confirmedMembers: ["Mr. Kyce Shander Tizon", "Guest of Kyce Shander Tizon"], contact: "", wishes: "" },
+            { id: "p-006", partyLabel: "Ms. Cristina Mae Lu", members: ["Ms. Cristina Mae Lu", "Guest of Cristina Mae Lu"], status: "pending", confirmedMembers: ["Ms. Cristina Mae Lu", "Guest of Cristina Mae Lu"], contact: "", wishes: "" },
+            { id: "p-007", partyLabel: "Ms. Thea Liu", members: ["Ms. Thea Liu", "Guest of Thea Liu"], status: "pending", confirmedMembers: ["Ms. Thea Liu", "Guest of Thea Liu"], contact: "", wishes: "" },
+            { id: "p-008", partyLabel: "Mr. Dan Mojica", members: ["Mr. Dan Mojica", "Guest of Dan Mojica"], status: "pending", confirmedMembers: ["Mr. Dan Mojica", "Guest of Dan Mojica"], contact: "", wishes: "" },
+            { id: "p-009", partyLabel: "Mr. Jabin Perera", members: ["Mr. Jabin Perera", "Guest of Jabin Perera"], status: "pending", confirmedMembers: ["Mr. Jabin Perera", "Guest of Jabin Perera"], contact: "", wishes: "" },
+            { id: "p-010", partyLabel: "Ms. Joyce Ann Tañega", members: ["Ms. Joyce Ann Tañega"], status: "pending", confirmedMembers: ["Ms. Joyce Ann Tañega"], contact: "", wishes: "" },
+            { id: "p-011", partyLabel: "Mr. Ronniel Gamboa", members: ["Mr. Ronniel Gamboa", "Guest of Ronniel Gamboa"], status: "pending", confirmedMembers: ["Mr. Ronniel Gamboa", "Guest of Ronniel Gamboa"], contact: "", wishes: "" },
+            { id: "p-012", partyLabel: "Mr. Samuel Hermosura", members: ["Mr. Samuel Hermosura", "Guest of Samuel Hermosura"], status: "pending", confirmedMembers: ["Mr. Samuel Hermosura", "Guest of Samuel Hermosura"], contact: "", wishes: "" },
+            { id: "p-013", partyLabel: "Mr. Joshua Camangyan", members: ["Mr. Joshua Camangyan", "Guest of Joshua Camangyan"], status: "pending", confirmedMembers: ["Mr. Joshua Camangyan", "Guest of Joshua Camangyan"], contact: "", wishes: "" },
+            { id: "p-014", partyLabel: "Ms. Abigael Ramos", members: ["Ms. Abigael Ramos", "Guest of Abigael Ramos"], status: "pending", confirmedMembers: ["Ms. Abigael Ramos", "Guest of Abigael Ramos"], contact: "", wishes: "" },
+            { id: "p-015", partyLabel: "Ms. Ivy Nichole Sales", members: ["Ms. Ivy Nichole Sales", "Guest of Ivy Nichole Sales"], status: "pending", confirmedMembers: ["Ms. Ivy Nichole Sales", "Guest of Ivy Nichole Sales"], contact: "", wishes: "" },
+            { id: "p-016", partyLabel: "Ms. Abby Ursua", members: ["Ms. Abby Ursua", "Guest of Abby Ursua"], status: "pending", confirmedMembers: ["Ms. Abby Ursua", "Guest of Abby Ursua"], contact: "", wishes: "" },
+            { id: "p-017", partyLabel: "Ms. Eunice Bañares", members: ["Ms. Eunice Bañares", "Guest of Eunice Bañares"], status: "pending", confirmedMembers: ["Ms. Eunice Bañares", "Guest of Eunice Bañares"], contact: "", wishes: "" },
+            { id: "p-018", partyLabel: "Ms. Alecksis Mae Aracan", members: ["Ms. Alecksis Mae Aracan", "Guest of Alecksis Mae Aracan"], status: "pending", confirmedMembers: ["Ms. Alecksis Mae Aracan", "Guest of Alecksis Mae Aracan"], contact: "", wishes: "" },
+            { id: "p-019", partyLabel: "Ms. Andria Rosales", members: ["Ms. Andria Rosales", "Guest of Andria Rosales"], status: "pending", confirmedMembers: ["Ms. Andria Rosales", "Guest of Andria Rosales"], contact: "", wishes: "" },
+            { id: "p-020", partyLabel: "Ms. Mary Grace Llantero", members: ["Ms. Mary Grace Llantero", "Guest of Mary Grace Llantero"], status: "pending", confirmedMembers: ["Ms. Mary Grace Llantero", "Guest of Mary Grace Llantero"], contact: "", wishes: "" },
+            { id: "p-021", partyLabel: "Mr. Fiel Zamesa", members: ["Mr. Fiel Zamesa", "Guest of Fiel Zamesa"], status: "pending", confirmedMembers: ["Mr. Fiel Zamesa", "Guest of Fiel Zamesa"], contact: "", wishes: "" },
+            { id: "p-022", partyLabel: "Mr. Kiel Tañega", members: ["Mr. Kiel Tañega"], status: "pending", confirmedMembers: ["Mr. Kiel Tañega"], contact: "", wishes: "" },
+            { id: "p-023", partyLabel: "Mr. Aki Namador", members: ["Mr. Aki Namador", "Guest of Aki Namador"], status: "pending", confirmedMembers: ["Mr. Aki Namador", "Guest of Aki Namador"], contact: "", wishes: "" },
+            { id: "p-024", partyLabel: "Ms. Prisca Zamesa", members: ["Ms. Prisca Zamesa"], status: "pending", confirmedMembers: ["Ms. Prisca Zamesa"], contact: "", wishes: "" },
+            { id: "p-025", partyLabel: "Mr. Czedrick Bernas", members: ["Mr. Czedrick Bernas", "Guest of Czedrick Bernas"], status: "pending", confirmedMembers: ["Mr. Czedrick Bernas", "Guest of Czedrick Bernas"], contact: "", wishes: "" },
+            { id: "p-026", partyLabel: "Ms. Jay Ann Bonggot", members: ["Ms. Jay Ann Bonggot", "Guest of Jay Ann Bonggot"], status: "pending", confirmedMembers: ["Ms. Jay Ann Bonggot", "Guest of Jay Ann Bonggot"], contact: "", wishes: "" },
+            { id: "p-027", partyLabel: "Mr. Mintherey Sicson", members: ["Mr. Mintherey Sicson"], status: "pending", confirmedMembers: ["Mr. Mintherey Sicson"], contact: "", wishes: "" },
+            { id: "p-028", partyLabel: "Ms. Joveleene Beatingo", members: ["Ms. Joveleene Beatingo", "Guest of Joveleene Beatingo"], status: "pending", confirmedMembers: ["Ms. Joveleene Beatingo", "Guest of Joveleene Beatingo"], contact: "", wishes: "" },
+            { id: "p-029", partyLabel: "Mr. Jhon Salvador Sicson", members: ["Mr. Jhon Salvador Sicson"], status: "pending", confirmedMembers: ["Mr. Jhon Salvador Sicson"], contact: "", wishes: "" },
+            { id: "p-030", partyLabel: "Ms. Azumi Iwai", members: ["Ms. Azumi Iwai"], status: "pending", confirmedMembers: ["Ms. Azumi Iwai"], contact: "", wishes: "" },
+            { id: "p-031", partyLabel: "Mr. Dante Lastrilla & Mrs. Cristy Lastrilla", members: ["Mr. Dante Lastrilla", "Mrs. Cristy Lastrilla"], status: "pending", confirmedMembers: ["Mr. Dante Lastrilla", "Mrs. Cristy Lastrilla"], contact: "", wishes: "" },
+            { id: "p-032", partyLabel: "Mr. Arnold Laudato & Mrs. Linda Laudato", members: ["Mr. Arnold Laudato", "Mrs. Linda Laudato"], status: "pending", confirmedMembers: ["Mr. Arnold Laudato", "Mrs. Linda Laudato"], contact: "", wishes: "" },
+            { id: "p-033", partyLabel: "Mr. Edward Discaliar & Mrs. Razel Discaliar", members: ["Mr. Edward Discaliar", "Mrs. Razel Discaliar"], status: "pending", confirmedMembers: ["Mr. Edward Discaliar", "Mrs. Razel Discaliar"], contact: "", wishes: "" },
+            { id: "p-034", partyLabel: "Mr. Michael Bautista & Mrs. Rachelle Bautista", members: ["Mr. Michael Bautista", "Mrs. Rachelle Bautista"], status: "pending", confirmedMembers: ["Mr. Michael Bautista", "Mrs. Rachelle Bautista"], contact: "", wishes: "" },
+            { id: "p-035", partyLabel: "Mr. George Villaflor & Mrs. Gloria Sumalinog", members: ["Mr. George Villaflor", "Mrs. Gloria Sumalinog"], status: "pending", confirmedMembers: ["Mr. George Villaflor", "Mrs. Gloria Sumalinog"], contact: "", wishes: "" },
+            { id: "p-036", partyLabel: "The Dangan Family", members: ["Mr. Edward Dangan", "Mrs. Jazel Dangan", "Jaden Dangan", "Jana Dangan", "Jairus Dangan"], status: "pending", confirmedMembers: ["Mr. Edward Dangan", "Mrs. Jazel Dangan", "Jaden Dangan", "Jana Dangan", "Jairus Dangan"], contact: "", wishes: "" },
+            { id: "p-037", partyLabel: "Mr. Ranel Posia & Mrs. Sofia Jeffers", members: ["Mr. Ranel Posia", "Mrs. Sofia Jeffers"], status: "pending", confirmedMembers: ["Mr. Ranel Posia", "Mrs. Sofia Jeffers"], contact: "", wishes: "" },
+            { id: "p-038", partyLabel: "Mr. Chris Cometa & Mrs. Luisa Cometa", members: ["Mr. Chris Cometa", "Mrs. Luisa Cometa"], status: "pending", confirmedMembers: ["Mr. Chris Cometa", "Mrs. Luisa Cometa"], contact: "", wishes: "" },
+            { id: "p-039", partyLabel: "Mr. Primo Sarancalao & Ms. Dhell Rosal", members: ["Mr. Primo Sarancalao", "Ms. Dhell Rosal"], status: "pending", confirmedMembers: ["Mr. Primo Sarancalao", "Ms. Dhell Rosal"], contact: "", wishes: "" },
+            { id: "p-040", partyLabel: "Mr. Jerry Relano & Mrs. Nely Relano", members: ["Mr. Jerry Relano", "Mrs. Nely Relano"], status: "pending", confirmedMembers: ["Mr. Jerry Relano", "Mrs. Nely Relano"], contact: "", wishes: "" },
+            { id: "p-041", partyLabel: "Mr. Nelson Silvestre & Mrs. Riza Silvestre", members: ["Mr. Nelson Silvestre", "Mrs. Riza Silvestre"], status: "pending", confirmedMembers: ["Mr. Nelson Silvestre", "Mrs. Riza Silvestre"], contact: "", wishes: "" },
+            { id: "p-042", partyLabel: "Mr. Lee Quitangon & Ms. Alicia Higashi", members: ["Mr. Lee Quitangon", "Ms. Alicia Higashi"], status: "pending", confirmedMembers: ["Mr. Lee Quitangon", "Ms. Alicia Higashi"], contact: "", wishes: "" },
+            { id: "p-043", partyLabel: "Mr. Jesus Biagtan & Ms. Ligaya Biagtan", members: ["Mr. Jesus Biagtan", "Ms. Ligaya Biagtan"], status: "pending", confirmedMembers: ["Mr. Jesus Biagtan", "Ms. Ligaya Biagtan"], contact: "", wishes: "" },
+            { id: "p-044", partyLabel: "Mr. Harley Bagos & Mrs. Nadhine Bagos", members: ["Mr. Harley Bagos", "Mrs. Nadhine Bagos"], status: "pending", confirmedMembers: ["Mr. Harley Bagos", "Mrs. Nadhine Bagos"], contact: "", wishes: "" },
+            { id: "p-045", partyLabel: "Mr. Melchor Nelmida & Mrs. Criselda Nelmida", members: ["Mr. Melchor Nelmida", "Mrs. Criselda Nelmida"], status: "pending", confirmedMembers: ["Mr. Melchor Nelmida", "Mrs. Criselda Nelmida"], contact: "", wishes: "" },
+            { id: "p-046", partyLabel: "The Alba Family", members: ["Michael Alba", "Camille Alba", "Tricia Alba", "Christian Alba"], status: "pending", confirmedMembers: ["Michael Alba", "Camille Alba", "Tricia Alba", "Christian Alba"], contact: "", wishes: "" },
+            { id: "p-047", partyLabel: "The Alba-Bautista Family", members: ["Ryan Alba", "Mary Jane Bautista", "Margaux Alba", "Marcus Alba"], status: "pending", confirmedMembers: ["Ryan Alba", "Mary Jane Bautista", "Margaux Alba", "Marcus Alba"], contact: "", wishes: "" },
+            { id: "p-048", partyLabel: "Gerick Alba", members: ["Gerick Alba", "Guest of Gerick Alba"], status: "pending", confirmedMembers: ["Gerick Alba", "Guest of Gerick Alba"], contact: "", wishes: "" },
+            { id: "p-049", partyLabel: "The Agustin Family", members: ["Liza Agustin", "Alonzo Agustin", "Jaezreel Agustin", "Jeremiah Agustin"], status: "pending", confirmedMembers: ["Liza Agustin", "Alonzo Agustin", "Jaezreel Agustin", "Jeremiah Agustin"], contact: "", wishes: "" },
+            { id: "p-050", partyLabel: "Alona", members: ["Alona", "Guest of Alona"], status: "pending", confirmedMembers: ["Alona", "Guest of Alona"], contact: "", wishes: "" },
+            { id: "p-051", partyLabel: "Joseph Agustin & Family", members: ["Joseph Agustin", "Guest 1 of Joseph Agustin", "Guest 2 of Joseph Agustin"], status: "pending", confirmedMembers: ["Joseph Agustin", "Guest 1 of Joseph Agustin", "Guest 2 of Joseph Agustin"], contact: "", wishes: "" },
+            { id: "p-052", partyLabel: "Lino Agustin & Family", members: ["Lino Agustin", "Guest 1 of Lino Agustin", "Guest 2 of Lino Agustin"], status: "pending", confirmedMembers: ["Lino Agustin", "Guest 1 of Lino Agustin", "Guest 2 of Lino Agustin"], contact: "", wishes: "" },
+            { id: "p-053", partyLabel: "Leilani", members: ["Leilani", "Guest of Leilani"], status: "pending", confirmedMembers: ["Leilani", "Guest of Leilani"], contact: "", wishes: "" },
+            { id: "p-054", partyLabel: "Ramon", members: ["Ramon"], status: "pending", confirmedMembers: ["Ramon"], contact: "", wishes: "" },
+            { id: "p-055", partyLabel: "Nita Agustin", members: ["Nita Agustin"], status: "pending", confirmedMembers: ["Nita Agustin"], contact: "", wishes: "" },
+            { id: "p-056", partyLabel: "Vicky Agustin", members: ["Vicky Agustin", "Guest of Vicky Agustin"], status: "pending", confirmedMembers: ["Vicky Agustin", "Guest of Vicky Agustin"], contact: "", wishes: "" },
+            { id: "p-057", partyLabel: "Leah", members: ["Leah", "Guest of Leah"], status: "pending", confirmedMembers: ["Leah", "Guest of Leah"], contact: "", wishes: "" },
+            { id: "p-058", partyLabel: "Noli", members: ["Noli", "Guest of Noli"], status: "pending", confirmedMembers: ["Noli", "Guest of Noli"], contact: "", wishes: "" },
+            { id: "p-059", partyLabel: "Noel", members: ["Noel", "Guest of Noel"], status: "pending", confirmedMembers: ["Noel", "Guest of Noel"], contact: "", wishes: "" },
+            { id: "p-060", partyLabel: "Tita Lita & Tito Cesar", members: ["Tita Lita", "Tito Cesar"], status: "pending", confirmedMembers: ["Tita Lita", "Tito Cesar"], contact: "", wishes: "" },
+            { id: "p-061", partyLabel: "Karen & Family", members: ["Karen", "Guest 1 of Karen", "Guest 2 of Karen"], status: "pending", confirmedMembers: ["Karen", "Guest 1 of Karen", "Guest 2 of Karen"], contact: "", wishes: "" },
+            { id: "p-062", partyLabel: "Weng & Family", members: ["Weng", "Guest 1 of Weng", "Guest 2 of Weng"], status: "pending", confirmedMembers: ["Weng", "Guest 1 of Weng", "Guest 2 of Weng"], contact: "", wishes: "" },
+            { id: "p-063", partyLabel: "Rosemarie", members: ["Rosemarie", "Guest of Rosemarie"], status: "pending", confirmedMembers: ["Rosemarie", "Guest of Rosemarie"], contact: "", wishes: "" },
+            { id: "p-064", partyLabel: "The Biscocho Family", members: ["Marissa Biscocho", "Robert Biscocho", "Justin Biscocho", "Tricia Biscocho"], status: "pending", confirmedMembers: ["Marissa Biscocho", "Robert Biscocho", "Justin Biscocho", "Tricia Biscocho"], contact: "", wishes: "" },
+            { id: "p-065", partyLabel: "Noemi Dizon", members: ["Noemi Dizon", "Guest of Noemi Dizon"], status: "pending", confirmedMembers: ["Noemi Dizon", "Guest of Noemi Dizon"], contact: "", wishes: "" },
+            { id: "p-066", partyLabel: "Pia Posia", members: ["Pia Posia"], status: "pending", confirmedMembers: ["Pia Posia"], contact: "", wishes: "" },
+            { id: "p-067", partyLabel: "Cherie Dizon", members: ["Cherie Dizon"], status: "pending", confirmedMembers: ["Cherie Dizon"], contact: "", wishes: "" },
+            { id: "p-068", partyLabel: "Angelica Dizon", members: ["Angelica Dizon"], status: "pending", confirmedMembers: ["Angelica Dizon"], contact: "", wishes: "" },
+            { id: "p-069", partyLabel: "Ramonette Posia", members: ["Ramonette Posia"], status: "pending", confirmedMembers: ["Ramonette Posia"], contact: "", wishes: "" },
+            { id: "p-070", partyLabel: "The Tan Family", members: ["Vinz Tan", "Jemima Tan", "Liam Tan", "Lukas Tan"], status: "pending", confirmedMembers: ["Vinz Tan", "Jemima Tan", "Liam Tan", "Lukas Tan"], contact: "", wishes: "" },
+            { id: "p-071", partyLabel: "Dona", members: ["Dona"], status: "pending", confirmedMembers: ["Dona"], contact: "", wishes: "" },
+            { id: "p-072", partyLabel: "Janine", members: ["Janine"], status: "pending", confirmedMembers: ["Janine"], contact: "", wishes: "" },
+            { id: "p-073", partyLabel: "Grace", members: ["Grace"], status: "pending", confirmedMembers: ["Grace"], contact: "", wishes: "" },
+            { id: "p-074", partyLabel: "Joyce", members: ["Joyce"], status: "pending", confirmedMembers: ["Joyce"], contact: "", wishes: "" },
+            { id: "p-075", partyLabel: "Mark", members: ["Mark"], status: "pending", confirmedMembers: ["Mark"], contact: "", wishes: "" },
+            { id: "p-076", partyLabel: "Ria", members: ["Ria"], status: "pending", confirmedMembers: ["Ria"], contact: "", wishes: "" },
+            { id: "p-077", partyLabel: "Rhea", members: ["Rhea"], status: "pending", confirmedMembers: ["Rhea"], contact: "", wishes: "" },
+            { id: "p-078", partyLabel: "Sir Dennis", members: ["Sir Dennis"], status: "pending", confirmedMembers: ["Sir Dennis"], contact: "", wishes: "" },
+            { id: "p-079", partyLabel: "Mam Jane", members: ["Mam Jane"], status: "pending", confirmedMembers: ["Mam Jane"], contact: "", wishes: "" },
+            { id: "p-080", partyLabel: "Che", members: ["Che"], status: "pending", confirmedMembers: ["Che"], contact: "", wishes: "" },
+            { id: "p-081", partyLabel: "Mam Tin", members: ["Mam Tin"], status: "pending", confirmedMembers: ["Mam Tin"], contact: "", wishes: "" },
+            { id: "p-082", partyLabel: "Kuya Arnel & Ate Lyn", members: ["Kuya Arnel", "Ate Lyn"], status: "pending", confirmedMembers: ["Kuya Arnel", "Ate Lyn"], contact: "", wishes: "" },
+            { id: "p-083", partyLabel: "Ate Cathy", members: ["Ate Cathy"], status: "pending", confirmedMembers: ["Ate Cathy"], contact: "", wishes: "" },
+            { id: "p-084", partyLabel: "The Sicson Family", members: ["Ms. Demetria Sicson", "Mr. Salvador Sicson Jr.", "Aisha Sicson"], status: "pending", confirmedMembers: ["Ms. Demetria Sicson", "Mr. Salvador Sicson Jr.", "Aisha Sicson"], contact: "", wishes: "" },
+            { id: "p-085", partyLabel: "The Sicson Party (Mintherey)", members: ["Mr. Mintherey Sicson", "Zairelle Sicson", "Minard Sicson"], status: "pending", confirmedMembers: ["Mr. Mintherey Sicson", "Zairelle Sicson", "Minard Sicson"], contact: "", wishes: "" },
+            { id: "p-086", partyLabel: "Mr. Jhan Salvador Sicson", members: ["Mr. Jhan Salvador Sicson"], status: "pending", confirmedMembers: ["Mr. Jhan Salvador Sicson"], contact: "", wishes: "" },
+            { id: "p-087", partyLabel: "Zeth Sicson", members: ["Zeth Sicson"], status: "pending", confirmedMembers: ["Zeth Sicson"], contact: "", wishes: "" },
+            { id: "p-088", partyLabel: "Elma Sicson", members: ["Elma Sicson"], status: "pending", confirmedMembers: ["Elma Sicson"], contact: "", wishes: "" },
+            { id: "p-089", partyLabel: "Rhea Sicson", members: ["Rhea Sicson"], status: "pending", confirmedMembers: ["Rhea Sicson"], contact: "", wishes: "" },
+            { id: "p-090", partyLabel: "The Sicson Family (Ren)", members: ["Ren Sicson", "Santi Sicson", "Maki Sicson"], status: "pending", confirmedMembers: ["Ren Sicson", "Santi Sicson", "Maki Sicson"], contact: "", wishes: "" },
+            { id: "p-091", partyLabel: "Rechie Sicson", members: ["Rechie Sicson"], status: "pending", confirmedMembers: ["Rechie Sicson"], contact: "", wishes: "" },
+            { id: "p-092", partyLabel: "Rose Sicson", members: ["Rose Sicson"], status: "pending", confirmedMembers: ["Rose Sicson"], contact: "", wishes: "" },
+            { id: "p-093", partyLabel: "Roque Sicson", members: ["Roque Sicson", "Guest of Roque Sicson"], status: "pending", confirmedMembers: ["Roque Sicson", "Guest of Roque Sicson"], contact: "", wishes: "" },
+            { id: "p-094", partyLabel: "Regie Sicson & Family", members: ["Regie Sicson", "Guest 1 of Regie Sicson", "Guest 2 of Regie Sicson"], status: "pending", confirmedMembers: ["Regie Sicson", "Guest 1 of Regie Sicson", "Guest 2 of Regie Sicson"], contact: "", wishes: "" }
+        ];
+
         let households = [];
         let selectedHouseholdId = null;
         let selectedResponseChoice = "attending";
@@ -961,7 +1061,897 @@
         let isHostUnlocked = false;
 
         function loadHouseholds() {
-// ... existing code ... -->
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.GUESTS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        households = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn("Storage unavailable, using default roster.");
+            }
+            households = JSON.parse(JSON.stringify(DEFAULT_HOUSEHOLDS));
+            saveHouseholds();
+        }
+
+        function saveHouseholds() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.GUESTS, JSON.stringify(households));
+            } catch (e) {
+                console.warn("Could not persist guest changes locally.");
+            }
+        }
+
+        function loadVenues() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.VENUES);
+                if (raw) {
+                    return { ...DEFAULT_VENUES, ...JSON.parse(raw) };
+                }
+            } catch (e) {}
+            return { ...DEFAULT_VENUES };
+        }
+
+        function saveVenues(venuesObj) {
+            try {
+                localStorage.setItem(STORAGE_KEYS.VENUES, JSON.stringify(venuesObj));
+            } catch (e) {}
+        }
+
+        function applyVenueLinks() {
+            const v = loadVenues();
+            document.getElementById("displayChurchName").textContent = v.churchName;
+            document.getElementById("displayChurchAddress").textContent = v.churchAddress;
+            document.getElementById("churchGoogleMapsLink").href = v.churchGoogleMaps;
+            document.getElementById("churchWazeLink").href = v.churchWaze;
+
+            document.getElementById("displayReceptionName").textContent = v.receptionName;
+            document.getElementById("displayReceptionAddress").textContent = v.receptionAddress;
+            document.getElementById("receptionGoogleMapsLink").href = v.receptionGoogleMaps;
+            document.getElementById("receptionWazeLink").href = v.receptionWaze;
+
+            const calTitle = encodeURIComponent("Adrian & Cristine Wedding");
+            const calDetails = encodeURIComponent(
+                `Ceremony: ${v.churchName} (${v.churchAddress}) at 2:00 PM.\n` +
+                `Reception: ${v.receptionName} (${v.receptionAddress}) at 5:00 PM.`
+            );
+            const calLoc = encodeURIComponent(`${v.churchName}, Malate, Manila`);
+            document.getElementById("venueGoogleCalLink").href =
+                `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${calTitle}&dates=20270619T060000Z/20270619T140000Z&details=${calDetails}&location=${calLoc}`;
+
+            document.getElementById("churchMapUrlInput").value = v.churchGoogleMaps;
+            document.getElementById("churchWazeUrlInput").value = v.churchWaze;
+            document.getElementById("receptionMapUrlInput").value = v.receptionGoogleMaps;
+            document.getElementById("receptionWazeUrlInput").value = v.receptionWaze;
+        }
+
+        function downloadCalendarInvite() {
+            const v = loadVenues();
+            const icsLines = [
+                "BEGIN:VCALENDAR",
+                "VERSION:2.0",
+                "PRODID:-//Adrian & Cristine Wedding//June 19 2027//EN",
+                "BEGIN:VEVENT",
+                "UID:adrian-cristine-20270619@wedding.local",
+                "DTSTAMP:20261130T000000Z",
+                "DTSTART:20270619T060000Z",
+                "DTEND:20270619T140000Z",
+                "SUMMARY:Adrian & Cristine Wedding",
+                `LOCATION:${v.churchName}, ${v.churchAddress}`,
+                `DESCRIPTION:Ceremony at ${v.churchName} (2:00 PM) followed by Dinner & Dancing at ${v.receptionName} (${v.receptionAddress}) at 5:00 PM.`,
+                "END:VEVENT",
+                "END:VCALENDAR"
+            ].join("\r\n");
+
+            const blob = new Blob([icsLines], { type: "text/calendar;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "Adrian_and_Cristine_Wedding_June19_2027.ics";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("Wedding calendar invite downloaded!", "success");
+        }
+
+        function startCountdownPill() {
+            const targetTime = new Date(WEDDING_START_ISO).getTime();
+            const mainEl = document.getElementById("countdownPillMain");
+
+            function tick() {
+                const now = Date.now();
+                const diff = targetTime - now;
+                if (diff <= 0) {
+                    mainEl.textContent = "Today is Our Wedding Day!";
+                    return;
+                }
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const mins = Math.floor((diff / (1000 * 60)) % 60);
+                mainEl.textContent = `${days}d ${hours}h ${mins}m Until I Do`;
+            }
+
+            tick();
+            setInterval(tick, 30000);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(message, type = "info") {
+            const toast = document.getElementById("modalToast");
+            toast.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border-emerald-200", "bg-rose-50", "text-rose-800", "border-rose-200", "bg-sky-50", "text-wedding-navy", "border-sky-200");
+            toast.classList.add("border");
+
+            if (type === "success") {
+                toast.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200");
+            } else if (type === "error") {
+                toast.classList.add("bg-rose-50", "text-rose-800", "border-rose-200");
+            } else {
+                toast.classList.add("bg-sky-50", "text-wedding-navy", "border-sky-200");
+            }
+
+            toast.innerHTML = `<span class="flex-1">${escapeHtml(message)}</span>`;
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 4200);
+        }
+
+        /* ==================== VIDEO PLAYER CONTROLLER ==================== */
+        let prenupIsPlaying = false;
+        let prenupIsMuted = false;
+
+        function extractYouTubeId(url) {
+            if (!url) return "sdcPIzZUryA";
+            const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : null;
+        }
+
+        function sendYouTubeCommand(funcName) {
+            const iframe = document.getElementById("prenupVideoIframe");
+            if (iframe && iframe.contentWindow) {
+                iframe.contentWindow.postMessage(JSON.stringify({
+                    event: "command",
+                    func: funcName,
+                    args: []
+                }), "*");
+            }
+        }
+
+        function applyPrenupVideo(url, autoplay = false) {
+            const cleanUrl = (url || DEFAULT_PRENUP_VIDEO_URL).trim();
+            const ytId = extractYouTubeId(cleanUrl);
+            const iframe = document.getElementById("prenupVideoIframe");
+            const poster = document.getElementById("prenupPosterOverlay");
+            const bar = document.getElementById("prenupPlaybackBar");
+
+            if (ytId) {
+                const autoParam = autoplay ? "1" : "0";
+                iframe.src = `https://www.youtube.com/embed/${ytId}?enablejsapi=1&autoplay=${autoParam}&rel=0&modestbranding=1&controls=0&iv_load_policy=3&playsinline=1&loop=1&playlist=${ytId}`;
+                document.getElementById("prenupPosterImg").src = `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`;
+            } else {
+                iframe.src = cleanUrl;
+            }
+
+            if (autoplay) {
+                prenupIsPlaying = true;
+                poster.classList.add("opacity-0", "pointer-events-none");
+                bar.classList.remove("hidden");
+            } else {
+                prenupIsPlaying = false;
+                poster.classList.remove("opacity-0", "pointer-events-none");
+                bar.classList.add("hidden");
+            }
+
+            document.getElementById("prenupVideoUrlInput").value = cleanUrl;
+        }
+
+        /* ==================== GUEST SEARCH & INLINE NAME EDITING ==================== */
+        function renderSearchResults(query = "") {
+            const container = document.getElementById("searchResultsContainer");
+            const q = query.trim().toLowerCase();
+
+            if (!q) {
+                container.innerHTML = `
+                    <div class="rounded-xl bg-[#FAF7F2] border border-dashed border-stone-300/90 p-4 text-center">
+                        <p class="text-[11px] text-stone-500">Enter your name or surname above to view your reserved seats.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const matches = households.filter(h => {
+                const inLabel = h.partyLabel.toLowerCase().includes(q);
+                const inMembers = h.members.some(m => m.toLowerCase().includes(q));
+                return inLabel || inMembers;
+            });
+
+            if (matches.length === 0) {
+                container.innerHTML = `
+                    <div class="rounded-xl bg-rose-50/60 border border-rose-200/80 p-4 text-center space-y-1">
+                        <p class="text-xs font-semibold text-rose-900">No exact match found for "${escapeHtml(query)}"</p>
+                        <p class="text-[11px] text-rose-700/80">Try searching with just your surname or first name.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = matches.map(h => {
+                const seatCount = h.members.length;
+                const statusBadge = h.status === "attending"
+                    ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-emerald-100 text-emerald-800">Confirmed (${h.confirmedMembers.length}/${seatCount})</span>`
+                    : h.status === "declined"
+                    ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-rose-100 text-rose-800">Declined</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-100 text-amber-800">${seatCount} ${seatCount === 1 ? "Seat" : "Seats"}</span>`;
+
+                return `
+                    <button type="button"
+                            data-party-id="${escapeHtml(h.id)}"
+                            class="select-party-btn w-full text-left p-3 rounded-xl bg-[#FAF7F2] hover:bg-white border border-stone-200/90 hover:border-wedding-navy shadow-2xs hover:shadow-sm transition flex items-center justify-between gap-2.5 group cursor-pointer">
+                        <div class="min-w-0">
+                            <p class="font-serif text-base font-semibold text-wedding-navy truncate">${escapeHtml(h.partyLabel)}</p>
+                            <p class="text-[11px] text-stone-500 truncate mt-0.5">${escapeHtml(h.members.join(" • "))}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${statusBadge}
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-stone-400 group-hover:text-wedding-navy transition"></i>
+                        </div>
+                    </button>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+            container.querySelectorAll(".select-party-btn").forEach(btn => {
+                btn.addEventListener("click", () => openPartyRsvpCard(btn.dataset.partyId));
+            });
+        }
+
+        function updateSelectedSeatCounter() {
+            const h = households.find(item => item.id === selectedHouseholdId);
+            if (!h) return;
+            const checkedCount = document.querySelectorAll(".member-attend-checkbox:checked").length;
+            const pill = document.getElementById("seatCounterPill");
+            if (pill) {
+                pill.textContent = `${checkedCount} / ${h.members.length} Selected`;
+            }
+        }
+
+        function renderPartyMembersChecklist(h) {
+            const checklist = document.getElementById("partyMembersChecklist");
+            checklist.innerHTML = h.members.map((memberName, idx) => {
+                const isChecked = h.status === "declined" ? false : (h.confirmedMembers || h.members).includes(memberName);
+                const isPlaceholder = /^Guest(\s+\d+)?\s+of\s+/i.test(memberName);
+
+                if (editingMemberIndex === idx) {
+                    return `
+                        <div class="p-2.5 rounded-xl bg-sky-50/70 border border-wedding-dusty/50 flex items-center gap-2">
+                            <input id="inlineEditMemberInput"
+                                   type="text"
+                                   value="${escapeHtml(isPlaceholder ? "" : memberName)}"
+                                   placeholder="Enter Full Name (First & Surname)"
+                                   class="flex-1 px-3 py-1.5 rounded-lg bg-white border border-wedding-navy/40 text-xs font-medium text-wedding-charcoal focus:outline-none focus:border-wedding-navy">
+                            <button type="button"
+                                    data-save-idx="${idx}"
+                                    class="save-member-name-btn px-3 py-1.5 rounded-lg bg-wedding-navy text-white text-[10px] font-semibold uppercase tracking-wider cursor-pointer">
+                                Save
+                            </button>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FAF7F2] border border-stone-200/80 hover:border-wedding-dusty transition">
+                        <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
+                            <input type="checkbox"
+                                   value="${escapeHtml(memberName)}"
+                                   ${isChecked ? "checked" : ""}
+                                   class="member-attend-checkbox w-4 h-4 rounded text-wedding-navy border-stone-300 focus:ring-wedding-navy shrink-0">
+                            <span class="text-xs sm:text-sm font-medium text-wedding-charcoal truncate">${escapeHtml(memberName)}</span>
+                        </label>
+                        <button type="button"
+                                data-edit-idx="${idx}"
+                                title="Edit or enter guest's full name"
+                                class="edit-member-name-btn shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-semibold text-wedding-dusty hover:text-wedding-navy hover:bg-white border border-transparent hover:border-stone-200 flex items-center gap-1 transition cursor-pointer">
+                            <i data-lucide="pencil" class="w-3 h-3"></i>
+                            <span>${isPlaceholder ? "Enter Name" : "Edit"}</span>
+                        </button>
+                    </div>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+
+            checklist.querySelectorAll(".member-attend-checkbox").forEach(cb => {
+                cb.addEventListener("change", updateSelectedSeatCounter);
+            });
+
+            checklist.querySelectorAll(".edit-member-name-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    editingMemberIndex = Number(btn.dataset.editIdx);
+                    renderPartyMembersChecklist(h);
+                    const inp = document.getElementById("inlineEditMemberInput");
+                    if (inp) {
+                        inp.focus();
+                        inp.select();
+                    }
+                });
+            });
+
+            checklist.querySelectorAll(".save-member-name-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const idx = Number(btn.dataset.saveIdx);
+                    const inp = document.getElementById("inlineEditMemberInput");
+                    const updatedName = (inp ? inp.value : "").trim();
+                    if (!updatedName) {
+                        showToast("Please enter a valid full name.", "error");
+                        return;
+                    }
+                    const oldName = h.members[idx];
+                    h.members[idx] = updatedName;
+                    h.confirmedMembers = (h.confirmedMembers || []).map(m => m === oldName ? updatedName : m);
+                    if (!h.confirmedMembers.includes(updatedName)) {
+                        h.confirmedMembers.push(updatedName);
+                    }
+                    if (h.partyLabel === oldName) {
+                        h.partyLabel = updatedName;
+                        document.getElementById("selectedPartyTitle").textContent = updatedName;
+                    }
+                    editingMemberIndex = null;
+                    saveHouseholds();
+                    renderPartyMembersChecklist(h);
+                    updateSelectedSeatCounter();
+                    showToast("Guest name updated.", "success");
+                });
+            });
+        }
+
+        function openPartyRsvpCard(partyId) {
+            const h = households.find(item => item.id === partyId);
+            if (!h) return;
+
+            selectedHouseholdId = partyId;
+            editingMemberIndex = null;
+            selectedResponseChoice = h.status === "declined" ? "declined" : "attending";
+
+            document.getElementById("rsvpSuccessCard").classList.add("hidden");
+            const card = document.getElementById("partyRsvpCard");
+            card.classList.remove("hidden");
+
+            const totalSeats = h.members.length;
+            document.getElementById("partyBadge").textContent = `${totalSeats} ${totalSeats === 1 ? "Reserved Seat" : "Reserved Seats"}`;
+            document.getElementById("selectedPartyTitle").textContent = h.partyLabel;
+
+            renderPartyMembersChecklist(h);
+            updateSelectedSeatCounter();
+
+            document.getElementById("guestContactInput").value = h.contact || "";
+            document.getElementById("guestWishesInput").value = h.wishes || "";
+            setResponseChoiceUI(selectedResponseChoice);
+            card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function setResponseChoiceUI(choice) {
+            selectedResponseChoice = choice;
+            document.querySelectorAll(".response-choice-btn").forEach(btn => {
+                const isSelected = btn.dataset.response === choice;
+                btn.classList.remove("border-wedding-navy", "bg-wedding-navy", "text-white", "border-rose-700", "bg-rose-700", "border-stone-200", "bg-white", "text-stone-600");
+                if (isSelected && choice === "attending") {
+                    btn.classList.add("border-wedding-navy", "bg-wedding-navy", "text-white");
+                } else if (isSelected && choice === "declined") {
+                    btn.classList.add("border-rose-700", "bg-rose-700", "text-white");
+                } else {
+                    btn.classList.add("border-stone-200", "bg-white", "text-stone-600");
+                }
+            });
+        }
+
+        function downloadDigitalSeatPassPng(household) {
+            const canvas = document.createElement("canvas");
+            canvas.width = 1080;
+            canvas.height = 640;
+            const ctx = canvas.getContext("2d");
+
+            const grad = ctx.createLinearGradient(0, 0, 1080, 640);
+            grad.addColorStop(0, "#1E2E45");
+            grad.addColorStop(0.55, "#283E5C");
+            grad.addColorStop(1, "#162336");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 1080, 640);
+
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(36, 36, 1008, 568);
+
+            ctx.fillStyle = "#BAE6FD";
+            ctx.font = "600 20px Montserrat, sans-serif";
+            ctx.fillText("OFFICIAL WEDDING SEAT PASS", 76, 102);
+
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "600 54px Georgia, serif";
+            ctx.fillText("Adrian & Cristine", 76, 166);
+
+            const seats = household.confirmedMembers.length;
+            ctx.fillStyle = "rgba(255,255,255,0.14)";
+            ctx.fillRect(790, 74, 214, 54);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "700 22px Montserrat, sans-serif";
+            ctx.fillText(`${seats} RESERVED ${seats === 1 ? "SEAT" : "SEATS"}`, 812, 108);
+
+            ctx.strokeStyle = "rgba(255,255,255,0.18)";
+            ctx.beginPath();
+            ctx.moveTo(76, 206);
+            ctx.lineTo(1004, 206);
+            ctx.stroke();
+
+            ctx.fillStyle = "#BAE6FD";
+            ctx.font = "600 18px Montserrat, sans-serif";
+            ctx.fillText("CONFIRMED GUEST(S)", 76, 260);
+
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "600 34px Georgia, serif";
+            const namesText = household.confirmedMembers.join("  •  ");
+            const words = namesText.split(" ");
+            let line = "";
+            let y = 312;
+            for (let i = 0; i < words.length; i++) {
+                const testLine = line + words[i] + " ";
+                if (ctx.measureText(testLine).width > 920 && i > 0) {
+                    ctx.fillText(line.trim(), 76, y);
+                    line = words[i] + " ";
+                    y += 44;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line.trim(), 76, y);
+
+            ctx.fillStyle = "rgba(255,255,255,0.82)";
+            ctx.font = "500 21px Montserrat, sans-serif";
+            ctx.fillText("JUNE 19, 2027  •  2:00 PM CEREMONY  •  5:00 PM RECEPTION", 76, 514);
+            ctx.fillStyle = "#BAE6FD";
+            ctx.font = "400 19px Montserrat, sans-serif";
+            ctx.fillText("Our Lady of Remedios Parish (Malate Church)  |  PCA Complex, Paco, Manila", 76, 554);
+
+            canvas.toBlob((blob) => {
+                if (!blob) return;
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `Adrian_Cristine_Seat_Pass_${household.id}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast("Wedding Seat Pass saved to your device!", "success");
+            }, "image/png");
+        }
+
+        async function submitPartyRsvp() {
+            const h = households.find(item => item.id === selectedHouseholdId);
+            if (!h) return;
+
+            const contactVal = document.getElementById("guestContactInput").value.trim();
+            const wishesVal = document.getElementById("guestWishesInput").value.trim();
+
+            const checkedMembers = Array.from(document.querySelectorAll(".member-attend-checkbox:checked")).map(cb => cb.value);
+
+            if (selectedResponseChoice === "attending" && checkedMembers.length === 0) {
+                showToast("Please select at least one guest attending, or choose Regretfully Declines.", "error");
+                return;
+            }
+
+            h.status = selectedResponseChoice;
+            h.confirmedMembers = selectedResponseChoice === "attending" ? checkedMembers : [];
+            h.contact = contactVal;
+            h.wishes = wishesVal;
+            h.updatedAt = new Date().toISOString();
+
+            saveHouseholds();
+            syncToGoogleSheets(h);
+
+            document.getElementById("partyRsvpCard").classList.add("hidden");
+            const successCard = document.getElementById("rsvpSuccessCard");
+            successCard.classList.remove("hidden");
+
+            const passSection = document.getElementById("digitalPassSection");
+
+            if (selectedResponseChoice === "attending") {
+                const count = h.confirmedMembers.length;
+                document.getElementById("successHeading").textContent = "We Cannot Wait to Celebrate With You!";
+                document.getElementById("successSubtext").textContent =
+                    `Thank you, ${h.partyLabel}. ${count} ${count === 1 ? "seat is" : "seats are"} confirmed for June 19, 2027.`;
+
+                passSection.classList.remove("hidden");
+                document.getElementById("passSeatsBadge").textContent = `${count} ${count === 1 ? "Seat" : "Seats"}`;
+                document.getElementById("passGuestNames").textContent = h.confirmedMembers.join(" • ");
+            } else {
+                document.getElementById("successHeading").textContent = "Response Recorded";
+                document.getElementById("successSubtext").textContent =
+                    `Thank you for letting us know, ${h.partyLabel}. We will miss you dearly on our special day.`;
+                passSection.classList.add("hidden");
+            }
+
+            renderSearchResults(document.getElementById("guestSearchInput").value);
+            if (isHostUnlocked) renderHostDashboard();
+            showToast("Your RSVP has been saved!", "success");
+        }
+
+        async function syncToGoogleSheets(household) {
+            const webhookUrl = (localStorage.getItem(STORAGE_KEYS.WEBHOOK_URL) || DEFAULT_WEBHOOK_URL).trim();
+            if (!webhookUrl) return;
+
+            try {
+                await fetch(webhookUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        timestamp: new Date().toISOString(),
+                        partyId: household.id,
+                        partyLabel: household.partyLabel,
+                        primaryGuest: household.members[0] || household.partyLabel,
+                        reservedGuests: household.members.join(", "),
+                        confirmedGuests: household.confirmedMembers.join(", "),
+                        status: household.status,
+                        contact: household.contact || "",
+                        wishes: household.wishes || ""
+                    })
+                });
+            } catch (err) {
+                console.warn("Google Sheets webhook sync skipped:", err);
+            }
+        }
+
+        /* ==================== HOST / ADMIN DASHBOARD ==================== */
+        function renderHostDashboard() {
+            let totalReserved = 0;
+            let totalConfirmed = 0;
+            let totalPending = 0;
+            let totalDeclined = 0;
+
+            households.forEach(h => {
+                const count = h.members.length;
+                totalReserved += count;
+                if (h.status === "attending") {
+                    totalConfirmed += h.confirmedMembers.length;
+                    totalDeclined += Math.max(0, count - h.confirmedMembers.length);
+                } else if (h.status === "declined") {
+                    totalDeclined += count;
+                } else {
+                    totalPending += count;
+                }
+            });
+
+            document.getElementById("statTotalReserved").textContent = totalReserved;
+            document.getElementById("statConfirmed").textContent = totalConfirmed;
+            document.getElementById("statPending").textContent = totalPending;
+            document.getElementById("statDeclined").textContent = totalDeclined;
+
+            const filterQ = (document.getElementById("hostRosterSearchInput")?.value || "").trim().toLowerCase();
+            const filtered = filterQ
+                ? households.filter(h =>
+                    h.partyLabel.toLowerCase().includes(filterQ) ||
+                    h.members.some(m => m.toLowerCase().includes(filterQ)) ||
+                    h.status.toLowerCase().includes(filterQ)
+                )
+                : households;
+
+            const table = document.getElementById("hostGuestTable");
+            table.innerHTML = filtered.map(h => {
+                const badge = h.status === "attending"
+                    ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800">Confirmed (${h.confirmedMembers.length}/${h.members.length})</span>`
+                    : h.status === "declined"
+                    ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-100 text-rose-800">Declined</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-800">Pending (${h.members.length})</span>`;
+
+                if (editingHostPartyId === h.id) {
+                    return `
+                        <div class="p-3 rounded-xl bg-sky-50/70 border border-wedding-navy/35 space-y-2">
+                            <input id="editHostPartyLabelInput"
+                                   type="text"
+                                   value="${escapeHtml(h.partyLabel)}"
+                                   placeholder="Party / Family Label"
+                                   class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-semibold text-wedding-navy">
+                            <textarea id="editHostMembersInput"
+                                      rows="2"
+                                      placeholder="Comma-separated full names"
+                                      class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 text-xs text-wedding-charcoal">${escapeHtml(h.members.join(", "))}</textarea>
+                            <div class="flex justify-end gap-2">
+                                <button type="button" class="cancel-host-edit-btn px-2.5 py-1 rounded-lg text-[10px] font-semibold text-stone-600 hover:bg-stone-200 cursor-pointer">Cancel</button>
+                                <button type="button" data-save-host-id="${escapeHtml(h.id)}" class="save-host-edit-btn px-3 py-1 rounded-lg bg-wedding-navy text-white text-[10px] font-semibold uppercase tracking-wider cursor-pointer">Save Changes</button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="p-2.5 rounded-xl bg-[#FAF7F2] border border-stone-200/80 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold text-wedding-navy truncate">${escapeHtml(h.partyLabel)}</p>
+                            <p class="text-[11px] text-stone-500 truncate">${escapeHtml(h.members.join(", "))}</p>
+                            ${h.wishes ? `<p class="text-[10px] italic text-wedding-slate truncate mt-0.5">"${escapeHtml(h.wishes)}"</p>` : ""}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${badge}
+                            <button type="button" data-edit-host-id="${escapeHtml(h.id)}" title="Edit Guest Names" class="edit-host-party-btn p-1.5 rounded-lg text-wedding-dusty hover:text-wedding-navy hover:bg-white transition cursor-pointer">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" data-delete-id="${escapeHtml(h.id)}" title="Remove Party" class="delete-party-btn p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+
+            table.querySelectorAll(".edit-host-party-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    editingHostPartyId = btn.dataset.editHostId;
+                    renderHostDashboard();
+                });
+            });
+
+            table.querySelectorAll(".cancel-host-edit-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    editingHostPartyId = null;
+                    renderHostDashboard();
+                });
+            });
+
+            table.querySelectorAll(".save-host-edit-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const id = btn.dataset.saveHostId;
+                    const h = households.find(item => item.id === id);
+                    if (!h) return;
+                    const newLabel = document.getElementById("editHostPartyLabelInput").value.trim();
+                    const updatedMembers = document.getElementById("editHostMembersInput").value
+                        .split(",")
+                        .map(m => m.trim())
+                        .filter(Boolean);
+                    if (!updatedMembers.length) {
+                        showToast("Please keep at least one guest name.", "error");
+                        return;
+                    }
+                    h.members = updatedMembers;
+                    h.partyLabel = newLabel || (updatedMembers.length > 1 ? `${updatedMembers[0]} & Guest` : updatedMembers[0]);
+                    if (h.status !== "declined") {
+                        h.confirmedMembers = [...updatedMembers];
+                    }
+                    editingHostPartyId = null;
+                    saveHouseholds();
+                    renderHostDashboard();
+                    showToast("Guest party updated.", "success");
+                });
+            });
+
+            table.querySelectorAll(".delete-party-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const id = btn.dataset.deleteId;
+                    households = households.filter(item => item.id !== id);
+                    saveHouseholds();
+                    renderHostDashboard();
+                    showToast("Party removed from guest list.", "info");
+                });
+            });
+        }
+
+        function exportGuestListCsv() {
+            const headers = ["Party ID", "Party Label", "Primary Guest", "Reserved Guests", "Confirmed Guests", "Reserved Count", "Confirmed Count", "Status", "Contact", "Wishes"];
+            const rows = households.map(h => [
+                h.id,
+                h.partyLabel,
+                h.members[0] || "",
+                h.members.join("; "),
+                h.confirmedMembers.join("; "),
+                h.members.length,
+                h.status === "attending" ? h.confirmedMembers.length : 0,
+                h.status.toUpperCase(),
+                h.contact || "",
+                h.wishes || ""
+            ]);
+
+            const csvContent = [headers, ...rows]
+                .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+                .join("\n");
+
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Adrian_Cristine_Wedding_RSVP_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("RSVP CSV spreadsheet downloaded.", "success");
+        }
+
+        /* ==================== MODAL & EVENT WIRING ==================== */
+        function openRsvpModal() {
+            const modal = document.getElementById("rsvpModal");
+            modal.classList.add("open");
+            document.body.style.overflow = "hidden";
+            setTimeout(() => document.getElementById("guestSearchInput").focus(), 120);
+        }
+
+        function closeRsvpModal() {
+            const modal = document.getElementById("rsvpModal");
+            modal.classList.remove("open");
+            document.body.style.overflow = "";
+        }
+
+        function switchGuestTab(tabName) {
+            const searchBtn = document.getElementById("tabSearchBtn");
+            const venuesBtn = document.getElementById("tabVenuesBtn");
+            const searchContent = document.getElementById("guestSearchTabContent");
+            const venuesContent = document.getElementById("guestVenuesTabContent");
+
+            if (tabName === "venues") {
+                venuesBtn.classList.add("bg-white", "text-wedding-navy", "shadow-sm");
+                venuesBtn.classList.remove("text-wedding-slate");
+                searchBtn.classList.remove("bg-white", "text-wedding-navy", "shadow-sm");
+                searchBtn.classList.add("text-wedding-slate");
+                searchContent.classList.add("hidden");
+                venuesContent.classList.remove("hidden");
+            } else {
+                searchBtn.classList.add("bg-white", "text-wedding-navy", "shadow-sm");
+                searchBtn.classList.remove("text-wedding-slate");
+                venuesBtn.classList.remove("bg-white", "text-wedding-navy", "shadow-sm");
+                venuesBtn.classList.add("text-wedding-slate");
+                venuesContent.classList.add("hidden");
+                searchContent.classList.remove("hidden");
+            }
+        }
+
+        function initEntrance() {
+            const preloader = document.getElementById("weddingPreloader");
+            const bgImg = document.getElementById("canvaDesignImg");
+            let revealed = false;
+
+            const revealInvitation = () => {
+                if (revealed) return;
+                revealed = true;
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        setTimeout(() => {
+                            preloader.classList.add("fade-out");
+                        }, 300);
+                    });
+                });
+            };
+
+            if (bgImg.complete && bgImg.naturalWidth > 0) {
+                revealInvitation();
+            } else {
+                bgImg.addEventListener("load", revealInvitation, { once: true });
+                bgImg.addEventListener("error", revealInvitation, { once: true });
+            }
+
+            // Safety fallback so preloader never hangs
+            setTimeout(revealInvitation, 9000);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            loadHouseholds();
+            applyVenueLinks();
+            startCountdownPill();
+
+            const savedVideo = localStorage.getItem(STORAGE_KEYS.VIDEO_URL) || DEFAULT_PRENUP_VIDEO_URL;
+            applyPrenupVideo(savedVideo, false);
+
+            const savedWebhook = localStorage.getItem(STORAGE_KEYS.WEBHOOK_URL) || DEFAULT_WEBHOOK_URL;
+            document.getElementById("googleSheetsWebhookInput").value = savedWebhook;
+
+            renderSearchResults("");
+            initEntrance();
+
+            // Prenup Video Custom Controls
+            document.getElementById("prenupPosterOverlay").addEventListener("click", () => {
+                const currentUrl = localStorage.getItem(STORAGE_KEYS.VIDEO_URL) || DEFAULT_PRENUP_VIDEO_URL;
+                applyPrenupVideo(currentUrl, true);
+            });
+
+            document.getElementById("prenupTogglePlayBtn").addEventListener("click", () => {
+                const icon = document.getElementById("prenupPlayPauseIcon");
+                if (prenupIsPlaying) {
+                    sendYouTubeCommand("pauseVideo");
+                    prenupIsPlaying = false;
+                    icon.setAttribute("data-lucide", "play");
+                } else {
+                    sendYouTubeCommand("playVideo");
+                    prenupIsPlaying = true;
+                    icon.setAttribute("data-lucide", "pause");
+                }
+                lucide.createIcons();
+            });
+
+            document.getElementById("prenupToggleMuteBtn").addEventListener("click", () => {
+                const icon = document.getElementById("prenupMuteIcon");
+                if (prenupIsMuted) {
+                    sendYouTubeCommand("unMute");
+                    prenupIsMuted = false;
+                    icon.setAttribute("data-lucide", "volume-2");
+                } else {
+                    sendYouTubeCommand("mute");
+                    prenupIsMuted = true;
+                    icon.setAttribute("data-lucide", "volume-x");
+                }
+                lucide.createIcons();
+            });
+
+            // Modal Triggers
+            document.getElementById("openRsvpBtn").addEventListener("click", openRsvpModal);
+            document.getElementById("floatingCountdownPill").addEventListener("click", openRsvpModal);
+            document.getElementById("closeRsvpModalBtn").addEventListener("click", closeRsvpModal);
+            document.getElementById("rsvpModal").addEventListener("click", (e) => {
+                if (e.target.id === "rsvpModal") closeRsvpModal();
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") closeRsvpModal();
+            });
+
+            // Guest Tabs
+            document.getElementById("tabSearchBtn").addEventListener("click", () => switchGuestTab("search"));
+            document.getElementById("tabVenuesBtn").addEventListener("click", () => switchGuestTab("venues"));
+            document.getElementById("successViewVenuesBtn").addEventListener("click", () => switchGuestTab("venues"));
+
+            // Calendar & Digital Pass Downloads
+            document.getElementById("venueDownloadIcsBtn").addEventListener("click", downloadCalendarInvite);
+            document.getElementById("successDownloadIcsBtn").addEventListener("click", downloadCalendarInvite);
+            document.getElementById("downloadPassPngBtn").addEventListener("click", () => {
+                const h = households.find(item => item.id === selectedHouseholdId);
+                if (h) downloadDigitalSeatPassPng(h);
+            });
+
+            // Search Input
+            const searchInput = document.getElementById("guestSearchInput");
+            const clearBtn = document.getElementById("clearSearchBtn");
+            searchInput.addEventListener("input", (e) => {
+                const val = e.target.value;
+                clearBtn.classList.toggle("hidden", !val);
+                document.getElementById("partyRsvpCard").classList.add("hidden");
+                document.getElementById("rsvpSuccessCard").classList.add("hidden");
+                renderSearchResults(val);
+            });
+
+            clearBtn.addEventListener("click", () => {
+                searchInput.value = "";
+                clearBtn.classList.add("hidden");
+                document.getElementById("partyRsvpCard").classList.add("hidden");
+                document.getElementById("rsvpSuccessCard").classList.add("hidden");
+                renderSearchResults("");
+                searchInput.focus();
+            });
+
+            document.getElementById("backToSearchBtn").addEventListener("click", () => {
+                document.getElementById("partyRsvpCard").classList.add("hidden");
+                searchInput.focus();
+            });
+
+            document.querySelectorAll(".response-choice-btn").forEach(btn => {
+                btn.addEventListener("click", () => setResponseChoiceUI(btn.dataset.response));
+            });
+
+            document.getElementById("submitRsvpBtn").addEventListener("click", submitPartyRsvp);
+            document.getElementById("editConfirmedRsvpBtn").addEventListener("click", () => {
+                if (selectedHouseholdId) openPartyRsvpCard(selectedHouseholdId);
+            });
+
+            // Discreet Monogram Trigger for Private Access (Code: 06202016)
             document.getElementById("secretMonogramTrigger").addEventListener("click", () => {
                 const guestView = document.getElementById("guestRsvpView");
                 const hostView = document.getElementById("hostAdminView");
@@ -1006,4 +1996,107 @@
             });
 
             document.getElementById("hostRosterSearchInput").addEventListener("input", renderHostDashboard);
-// ... existing code ... -->
+
+            // Dynamic "+ Add Family Member" Button in Host Admin
+            document.getElementById("addExtraMemberFieldBtn").addEventListener("click", () => {
+                const container = document.getElementById("extraFamilyMembersContainer");
+                const row = document.createElement("div");
+                row.className = "extra-family-row grid grid-cols-2 gap-2 items-center";
+                row.innerHTML = `
+                    <input type="text" placeholder="Family Member First Name" class="extra-first-input px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                    <div class="flex items-center gap-1.5">
+                        <input type="text" placeholder="Surname (Optional)" class="extra-last-input flex-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                        <button type="button" title="Remove" class="remove-extra-row-btn p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(row);
+                lucide.createIcons();
+                row.querySelector(".remove-extra-row-btn").addEventListener("click", () => row.remove());
+            });
+
+            // Host Add New Party
+            document.getElementById("addPartyBtn").addEventListener("click", () => {
+                const primaryFirst = document.getElementById("newPrimaryFirstInput").value.trim();
+                const primaryLast = document.getElementById("newPrimaryLastInput").value.trim();
+                const plusOne = document.getElementById("newPlusOneInput").value.trim();
+                const customLabel = document.getElementById("newPartyLabelInput").value.trim();
+
+                const primaryFull = [primaryFirst, primaryLast].filter(Boolean).join(" ");
+                if (!primaryFull) {
+                    showToast("Please enter the primary guest's name.", "error");
+                    return;
+                }
+
+                const members = [primaryFull];
+                if (plusOne) members.push(plusOne);
+
+                document.querySelectorAll(".extra-family-row").forEach(row => {
+                    const f = row.querySelector(".extra-first-input").value.trim();
+                    const l = row.querySelector(".extra-last-input").value.trim();
+                    const fullExtra = [f, l || primaryLast].filter(Boolean).join(" ");
+                    if (f && fullExtra) members.push(fullExtra);
+                });
+
+                const partyLabel = customLabel || (members.length > 2 && primaryLast
+                    ? `The ${primaryLast} Family`
+                    : members.length === 2
+                    ? `${primaryFull} & ${members[1]}`
+                    : primaryFull);
+
+                const newParty = {
+                    id: "p-" + Date.now(),
+                    partyLabel,
+                    members,
+                    status: "pending",
+                    confirmedMembers: [...members],
+                    contact: "",
+                    wishes: ""
+                };
+
+                households.unshift(newParty);
+                saveHouseholds();
+                renderHostDashboard();
+
+                document.getElementById("newPrimaryFirstInput").value = "";
+                document.getElementById("newPrimaryLastInput").value = "";
+                document.getElementById("newPlusOneInput").value = "";
+                document.getElementById("newPartyLabelInput").value = "";
+                document.getElementById("extraFamilyMembersContainer").innerHTML = "";
+                showToast(`Added "${partyLabel}" (${members.length} ${members.length === 1 ? "seat" : "seats"})!`, "success");
+            });
+
+            document.getElementById("exportCsvBtn").addEventListener("click", exportGuestListCsv);
+
+            document.getElementById("saveVideoUrlBtn").addEventListener("click", () => {
+                const url = document.getElementById("prenupVideoUrlInput").value.trim();
+                if (!url) {
+                    showToast("Please enter a valid video link.", "error");
+                    return;
+                }
+                localStorage.setItem(STORAGE_KEYS.VIDEO_URL, url);
+                applyPrenupVideo(url, false);
+                showToast("Prenup video updated!", "success");
+            });
+
+            document.getElementById("saveVenuesBtn").addEventListener("click", () => {
+                const current = loadVenues();
+                current.churchGoogleMaps = document.getElementById("churchMapUrlInput").value.trim() || current.churchGoogleMaps;
+                current.churchWaze = document.getElementById("churchWazeUrlInput").value.trim() || current.churchWaze;
+                current.receptionGoogleMaps = document.getElementById("receptionMapUrlInput").value.trim() || current.receptionGoogleMaps;
+                current.receptionWaze = document.getElementById("receptionWazeUrlInput").value.trim() || current.receptionWaze;
+                saveVenues(current);
+                applyVenueLinks();
+                showToast("Venue Google Maps & Waze pins updated!", "success");
+            });
+
+            document.getElementById("saveWebhookBtn").addEventListener("click", () => {
+                const url = document.getElementById("googleSheetsWebhookInput").value.trim();
+                localStorage.setItem(STORAGE_KEYS.WEBHOOK_URL, url);
+                showToast(url ? "Google Sheets sync connected!" : "Webhook URL cleared.", "success");
+            });
+        });
+    </script>
+</body>
+</html>

@@ -904,11 +904,16 @@
 
         const DEFAULT_VENUES = {
             ceremonyName: "Holy Mass & Exchange of Vows",
-            ceremonyAddress: "Manila, Philippines (Arrive 30 mins early)",
             ceremonyMapUrl: "https://www.google.com/maps/search/?api=1&query=Manila+Cathedral+Intramuros+Manila",
             receptionName: "Dinner & Evening Celebration",
-            receptionAddress: "Manila, Philippines • Formal Attire",
             receptionMapUrl: "https://www.google.com/maps/search/?api=1&query=Manila+Philippines"
+        };
+
+        const STORAGE_KEYS = {
+            ROSTER: "ac_wedding_roster_v6",
+            WEBHOOK: "ac_wedding_webhook_v3",
+            VIDEO: "ac_wedding_video_v3",
+            VENUES: "ac_wedding_venues_v2"
         };
 
         const STORAGE_KEYS = {
@@ -1084,11 +1089,10 @@
             const receptionMap = v.receptionMapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.receptionName)}`;
 
             container.innerHTML = `
-                <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200/80 flex flex-col justify-between gap-3">
+                <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200/80 flex flex-col justify-between gap-3.5">
                     <div>
                         <span class="text-[10px] font-bold uppercase tracking-widest text-wedding-dusty">2:00 PM • Ceremony</span>
                         <h4 class="font-serif text-xl font-semibold text-wedding-navy mt-1">${escapeHtml(v.ceremonyName)}</h4>
-                        <p class="text-xs text-stone-600 mt-1 leading-relaxed">${escapeHtml(v.ceremonyAddress)}</p>
                     </div>
                     <a href="${escapeHtml(ceremonyMap)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-wedding-navy text-wedding-navy hover:text-white border border-stone-300 text-[11px] font-bold uppercase tracking-wider transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1098,11 +1102,10 @@
                         <span>Open Google Maps</span>
                     </a>
                 </div>
-                <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200/80 flex flex-col justify-between gap-3">
+                <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200/80 flex flex-col justify-between gap-3.5">
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-wedding-dusty">4:30 PM • Cocktails &amp; Reception</span>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-wedding-dusty">4:30 PM • Reception</span>
                         <h4 class="font-serif text-xl font-semibold text-wedding-navy mt-1">${escapeHtml(v.receptionName)}</h4>
-                        <p class="text-xs text-stone-600 mt-1 leading-relaxed">${escapeHtml(v.receptionAddress)}</p>
                     </div>
                     <a href="${escapeHtml(receptionMap)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-wedding-navy text-wedding-navy hover:text-white border border-stone-300 text-[11px] font-bold uppercase tracking-wider transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2150,10 +2153,8 @@
             document.getElementById("saveVenuesBtn").addEventListener("click", () => {
                 const updated = {
                     ceremonyName: document.getElementById("hostCeremonyNameInput").value.trim() || DEFAULT_VENUES.ceremonyName,
-                    ceremonyAddress: "Arrive 30 minutes prior to the processional.",
                     ceremonyMapUrl: document.getElementById("hostCeremonyMapInput").value.trim(),
                     receptionName: document.getElementById("hostReceptionNameInput").value.trim() || DEFAULT_VENUES.receptionName,
-                    receptionAddress: "Formal evening attire in shades of blue & grey.",
                     receptionMapUrl: document.getElementById("hostReceptionMapInput").value.trim()
                 };
                 localStorage.setItem(STORAGE_KEYS.VENUES, JSON.stringify(updated));

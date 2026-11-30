@@ -286,18 +286,18 @@
         .video-overlay-zone {
             position: absolute;
             left: 50%;
-            top: 89.25%;
+            top: 90.35%;
             transform: translate(-50%, -50%);
-            width: 93.8%;
-            height: 15.5%;
+            width: 89.2%;
+            height: 11.6%;
             z-index: 20;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            padding: 1.25% 1.8% 1.45%;
+            padding: 0.8% 1.4% 1%;
             background: transparent;
-            border-radius: 18px;
+            border-radius: 16px;
         }
 
         .video-showcase-header {
@@ -887,37 +887,185 @@
         const DEFAULT_PRENUP_VIDEO = "https://youtu.be/sdcPIzZUryA";
 
         const STORAGE_KEYS = {
-            ROSTER: "ac_wedding_roster_v3",
+            ROSTER: "ac_wedding_roster_v4",
             WEBHOOK: "ac_wedding_webhook_v3",
             VIDEO: "ac_wedding_video_v3"
         };
 
         const DEFAULT_PARTIES = [
-            { id: "p-001", label: "Parents of the Groom", guests: ["Mrs. Girlie Agustin", "Mr. Arthur Alba"], tableTag: "VIP Table", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-002", label: "Parents of the Bride", guests: ["Ms. Dormina Sicson", "Ms. Teresa Sicson", "Ms. Demetria Sicson", "Mr. Salvador Sicson Jr."], tableTag: "VIP Table", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-003", label: "Best Man & Maid of Honor", guests: ["Mr. Kyce Shander Tizon", "Ms. Cristina Mae Lu"], tableTag: "VIP Table", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-004", label: "Secondary Sponsors — Candle", guests: ["Mr. Czedrick Bernas", "Ms. Jay Ann Bonggot"], tableTag: "Table 1", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-005", label: "Secondary Sponsors — Veil", guests: ["Mr. Mintherey Sicson", "Ms. Joveleene Beatingo"], tableTag: "Table 1", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-006", label: "Secondary Sponsors — Cord", guests: ["Mr. Jhon Salvador Sicson", "Ms. Azumi Iwai"], tableTag: "Table 1", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-007", label: "Groomsmen & Bridesmaids (Set A)", guests: ["Ms. Thea Liu", "Ms. Abigael Ramos", "Mr. Dan Mojica", "Ms. Ivy Nichole Sales"], tableTag: "Table 2", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-008", label: "Groomsmen & Bridesmaids (Set B)", guests: ["Mr. Jabin Ferera", "Ms. Abby Ursua", "Ms. Joyce Ann Tañega", "Ms. Eunice Bañares"], tableTag: "Table 2", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-009", label: "Groomsmen & Bridesmaids (Set C)", guests: ["Mr. Ronniel Gamboa", "Ms. Alecksis Mae Aracan", "Mr. Samuel Hermosura", "Ms. Andria Rosales", "Mr. Joshua Camangyan", "Ms. Mary Grace Llantero"], tableTag: "Table 3", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-010", label: "Bearers & Flower Girl", guests: ["Mr. Fiel Zamesa", "Mr. Kiel Tañega", "Mr. Aki Namador", "Ms. Prisca Zamesa"], tableTag: "Table 3", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-011", label: "Lastrilla Principal Sponsors", guests: ["Mr. Dante Lastrilla", "Mrs. Cristy Lastrilla"], tableTag: "Principal Table A", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-012", label: "Laudato Principal Sponsors", guests: ["Mr. Arnold Laudato", "Mrs. Linda Laudato"], tableTag: "Principal Table A", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-013", label: "Discaliar Principal Sponsors", guests: ["Mr. Edward Discaliar", "Mrs. Razel Discaliar"], tableTag: "Principal Table A", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-014", label: "Bautista Principal Sponsors", guests: ["Mr. Michael Bautista", "Mrs. Rachelle Bautista"], tableTag: "Principal Table A", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-015", label: "Villaflor & Sumalinog Sponsors", guests: ["Mr. George Villaflor", "Mrs. Gloria Sumalinog"], tableTag: "Principal Table B", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-016", label: "Dangan Principal Sponsors", guests: ["Mr. Edward Dangan", "Mrs. Jazel Dangan"], tableTag: "Principal Table B", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-017", label: "Posia & Jeffers Sponsors", guests: ["Mr. Ranel Posia", "Mrs. Sofia Jeffers"], tableTag: "Principal Table B", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-018", label: "Cometa Principal Sponsors", guests: ["Mr. Chris Cometa", "Ms. Luisa Cometa"], tableTag: "Principal Table B", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-019", label: "Sarancalao & Rosal Sponsors", guests: ["Mr. Primo Sarancalao", "Ms. Dhell Rosal"], tableTag: "Principal Table C", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-020", label: "Relano Principal Sponsors", guests: ["Mr. Jerry Relano", "Mrs. Nely Relano"], tableTag: "Principal Table C", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-021", label: "Silvestre Principal Sponsors", guests: ["Mr. Nelson Silvestre", "Mrs. Riza Silvestre"], tableTag: "Principal Table C", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-022", label: "Quitangon & Higashi Sponsors", guests: ["Mr. Lee Quitangon", "Ms. Alicia Higashi"], tableTag: "Principal Table C", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-023", label: "Biagtan Principal Sponsors", guests: ["Mr. Jesus Biagtan", "Ms. Ligaya Biagtan"], tableTag: "Principal Table D", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-024", label: "Bagos Principal Sponsors", guests: ["Mr. Harley Bagos", "Mrs. Nadhine Bagos"], tableTag: "Principal Table D", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
-            { id: "p-025", label: "Nelmida Principal Sponsors", guests: ["Mr. Melchor Nelmida", "Mrs. Criselda Nelmida"], tableTag: "Principal Table D", status: "pending", confirmedGuests: [], contact: "", wishes: "" }
+            // ================= CJ SIDE =================
+            {
+                id: "cj-vip-1",
+                label: "CJ Side — VIP 1",
+                guests: ["Arnold", "Linda", "Michael", "Rachalle", "Edward", "Razel", "Harley", "Nhadine", "Bianca", "Earl", "Ben", "Jim"],
+                tableTag: "VIP 1 (CJ Side)",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+            {
+                id: "cj-vip-2",
+                label: "CJ Side — VIP 2",
+                guests: ["Nerissa Sarangay", "Gerry Sumalinog", "George", "Sofia", "Mina", "Thery", "Azumi", "Jim", "Maecee", "Maecee 1", "Czed", "Kate"],
+                tableTag: "VIP 2 (CJ Side)",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+            {
+                id: "cj-table-1",
+                label: "CJ Side — Table 1",
+                guests: ["Jhun", "Jlyn", "Tom", "Kimari", "Issabela", "Makena", "Ate Ailene", "Ella", "Jhon", "Maki", "Lyle"],
+                tableTag: "TABLE 1",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+            {
+                id: "cj-table-2",
+                label: "CJ Side — Table 2",
+                guests: ["Tere", "Boy", "Anna", "Edgar", "Tony", "Tony 1", "Michelle", "Lito", "Eya", "Nanding", "Rose"],
+                tableTag: "TABLE 2",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+            {
+                id: "cj-table-3",
+                label: "CJ Side — Table 3",
+                guests: ["Badeth", "Reymel", "Bim", "Jay Ann", "Jann", "Ina", "Chim", "Alma", "Jovy", "Mj"],
+                tableTag: "TABLE 3",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+            {
+                id: "cj-table-4",
+                label: "CJ Side — Table 4",
+                guests: ["Joana", "Ian", "Brandon", "Nichole", "Arjie", "Mg", "Michael", "Abby", "Cha", "Paul"],
+                tableTag: "TABLE 4",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+            {
+                id: "cj-table-5",
+                label: "CJ Side — Table 5",
+                guests: ["Abi", "Ejay", "Alecks", "Jovee", "Ron", "Lyka", "Jayman", "Raffy", "Eunice"],
+                tableTag: "TABLE 5",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+            {
+                id: "cj-table-6",
+                label: "CJ Side — Table 6",
+                guests: ["Dan", "Kim", "Pach", "Jen", "Dalimit", "Mananes", "Edgar", "Cams", "Ady", "Arnessa"],
+                tableTag: "TABLE 6",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+
+            // ================= ADRIAN SIDE =================
+            {
+                id: "ad-vip-3",
+                label: "Adrian Side — VIP 3",
+                guests: ["Dante", "Cristy", "Nelson", "Rizza", "Jerry", "Nely", "Chris", "Luisa", "Jesus", "Ligaya"],
+                tableTag: "VIP 3 (Adrian Side)",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+            {
+                id: "ad-vip-4",
+                label: "Adrian Side — VIP 4",
+                guests: ["Alice", "Alice 1", "Primo", "Dhel", "Sel", "Choi", "Girlie", "Arthur", "Narsal", "Marlene"],
+                tableTag: "VIP 4 (Adrian Side)",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+            {
+                id: "ad-table-7",
+                label: "Adrian Side — Table 7",
+                guests: ["Edward", "Jacel", "Ethan", "Evan", "Je 3", "Teacher Jhena Morato", "Teacher Nerlyn Lazara", "Ate Isay", "Timothy"],
+                tableTag: "TABLE 7",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+            {
+                id: "ad-table-8",
+                label: "Adrian Side — Table 8",
+                guests: ["Virgie", "Ranel", "Gelyn", "Ligaya", "Imelda", "Jennifer", "Nikko", "Aki", "Club Manager - Punch", "Chief Accountant - Ace"],
+                tableTag: "TABLE 8",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+            {
+                id: "ad-table-9",
+                label: "Adrian Side — Table 9",
+                guests: ["Carina", "Borsi", "Borsia", "Fiel", "Prisca", "Gem", "Diana", "Allan Mike", "Iking", "Kath"],
+                tableTag: "TABLE 9",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+            {
+                id: "ad-table-10",
+                label: "Adrian Side — Table 10",
+                guests: ["Joyce", "Leila", "Jason", "Kiel", "Chito", "Buknoy", "Myra", "Ronnie", "Kagawad", "Tina"],
+                tableTag: "TABLE 10",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+            {
+                id: "ad-table-11",
+                label: "Adrian Side — Table 11",
+                guests: ["Caroline", "Homer", "Tita Jas", "Toots", "Ronniel", "Jomari", "MJ", "Samboy", "Jotong", "Beth"],
+                tableTag: "TABLE 11",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+            {
+                id: "ad-table-12",
+                label: "Adrian Side — Table 12",
+                guests: ["Jheck", "Clariben", "Thea", "Camille", "Joshua", "Ruel", "Atty Pao", "Jabin", "Chrisatna", "Kyce"],
+                tableTag: "TABLE 12",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            },
+            {
+                id: "ad-table-13",
+                label: "Adrian Side — Table 13",
+                guests: ["Ami", "Del", "Gen", "Jenny", "Nanay Leleng", "Arnold", "Leah"],
+                tableTag: "TABLE 13",
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            }
         ];
 
         let partiesState = [];

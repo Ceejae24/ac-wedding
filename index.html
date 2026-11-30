@@ -118,12 +118,12 @@
         }
 
         /* =========================================================
-           RSVP CARD OVERLAY ZONE (MAXIMIZED ON WHITE STATIONERY CARD)
+           RSVP CARD OVERLAY ZONE (CENTERED ON WHITE STATIONERY CARD)
         ========================================================= */
         .rsvp-overlay-zone {
             position: absolute;
-            left: 34.65%;
-            top: 54.4%;
+            left: 34.45%;
+            top: 56.15%;
             width: 64.3%;
             height: 11.4%;
             transform: translate(-50%, -50%);
@@ -1088,22 +1088,16 @@
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                 if (!audioCtx) audioCtx = new AudioContextClass();
 
-                const launch = () => {
-                    if (isMusicPlaying || userManuallyPausedMusic) return;
-                    isMusicPlaying = true;
-                    const btn = document.getElementById("ambientMusicBtn");
-                    if (btn) btn.classList.add("music-playing");
-                    scheduleNextPianoStep();
-                    if (!silent) showToast("Playing: Can't Help Falling in Love (Piano)");
-                };
-
                 if (audioCtx.state === "suspended") {
-                    audioCtx.resume().then(() => {
-                        if (audioCtx.state === "running") launch();
-                    }).catch(() => {});
-                } else if (audioCtx.state === "running") {
-                    launch();
+                    audioCtx.resume();
                 }
+
+                // Start scheduler immediately; Web Audio queues notes cleanly as soon as context unlocks
+                isMusicPlaying = true;
+                const btn = document.getElementById("ambientMusicBtn");
+                if (btn) btn.classList.add("music-playing");
+                scheduleNextPianoStep();
+                if (!silent) showToast("Playing: Can't Help Falling in Love (Piano)");
             } catch (e) {}
         }
 
@@ -1116,29 +1110,37 @@
         }
 
         function toggleAmbientMusic() {
-            if (!isMusicPlaying) {
+            if (!isMusicPlaying || (audioCtx && audioCtx.state === "suspended")) {
                 userManuallyPausedMusic = false;
-                startCantHelpPiano(false);
+                if (isMusicPlaying && audioCtx && audioCtx.state === "suspended") {
+                    audioCtx.resume();
+                    showToast("Playing: Can't Help Falling in Love (Piano)");
+                } else {
+                    startCantHelpPiano(false);
+                }
             } else {
                 stopCantHelpPiano(true);
                 showToast("Piano paused");
             }
         }
 
-        // Auto-unlock audio immediately on page load or first touch/scroll/click
+        // Auto-unlock audio immediately on load and on any user gesture
         function setupAutoPianoListeners() {
             startCantHelpPiano(true);
 
-            const unlockEvents = ["pointerdown", "touchstart", "keydown", "scroll", "click"];
+            const unlockEvents = ["pointerdown", "touchstart", "mousedown", "keydown", "click"];
             const onFirstGesture = () => {
-                if (!userManuallyPausedMusic && !isMusicPlaying) {
+                if (userManuallyPausedMusic) return;
+                if (!isMusicPlaying) {
                     startCantHelpPiano(true);
+                } else if (audioCtx && audioCtx.state === "suspended") {
+                    audioCtx.resume();
                 }
-                if (isMusicPlaying) {
-                    unlockEvents.forEach(evt => window.removeEventListener(evt, onFirstGesture, { passive: true }));
+                if (audioCtx && audioCtx.state === "running") {
+                    unlockEvents.forEach(evt => window.removeEventListener(evt, onFirstGesture));
                 }
             };
-            unlockEvents.forEach(evt => window.addEventListener(evt, onFirstGesture, { passive: true }));
+            unlockEvents.forEach(evt => window.addEventListener(evt, onFirstGesture));
         }
 
         /* ---------------------------------------------------------

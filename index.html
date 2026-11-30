@@ -308,7 +308,6 @@
             height: 136%;
             transform: translate(-50%, -50%);
             border: 0;
-            pointer-events: none;
         }
 
         /* Clean high-res poster cover before playback (zero YouTube branding on iOS & Desktop) */
@@ -877,6 +876,18 @@
                     </div>
                 </div>
 
+                <!-- Prenup Film Source Updater -->
+                <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                    <div class="shrink-0">
+                        <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Prenup Film Link</h4>
+                        <p class="text-[11px] text-[#5C6573]">Paste any YouTube URL or .mp4 file</p>
+                    </div>
+                    <input type="text" id="prenupVideoUrlInput" placeholder="https://youtu.be/... or prenup.mp4" class="flex-1 px-3.5 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
+                    <button type="button" onclick="savePrenupVideoSetting()" class="px-4 py-2 rounded-xl bg-[#1E3250] text-white text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
+                        Update Film
+                    </button>
+                </div>
+
                 <!-- Add New Party + Export / Print Controls -->
                 <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1205,10 +1216,28 @@
         /* ---------------------------------------------------------
            6. PRENUP FILM PLAYER (RELIABLE iOS & DESKTOP EMBED)
         --------------------------------------------------------- */
+        function extractYoutubeId(input) {
+            if (!input) return "";
+            const trimmed = input.trim();
+            if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+            const match = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/))([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : "";
+        }
+
+        function buildEmbedSrc(autoplay = false) {
+            const vidId = videoConfig.youtubeId || "7qL63g3J2Q4";
+            return `https://www.youtube.com/embed/${vidId}?${autoplay ? "autoplay=1&" : ""}rel=0&modestbranding=1&playsinline=1&iv_load_policy=3`;
+        }
+
         function initPrenupPlayer() {
             const stage = document.getElementById("ytCropStage");
             const posterImg = document.getElementById("ytPosterImg");
             if (!stage) return;
+
+            if (videoConfig.type === "mp4" && videoConfig.mp4Url) {
+                stage.innerHTML = `<video id="mp4DirectVideo" src="${escapeHtml(videoConfig.mp4Url)}" playsinline loop></video>`;
+                return;
+            }
 
             const vidId = videoConfig.youtubeId || "7qL63g3J2Q4";
             if (posterImg) {
@@ -1219,7 +1248,7 @@
                 };
             }
 
-            stage.innerHTML = `<iframe id="ytDirectFrame" src="https://www.youtube.com/embed/${vidId}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&enablejsapi=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+            stage.innerHTML = `<iframe id="ytDirectFrame" src="${buildEmbedSrc(false)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
         }
 
         function setVideoUiPlaying(playing) {
@@ -1237,31 +1266,47 @@
 
         function togglePrenupPlayback() {
             const stage = document.getElementById("ytCropStage");
-            const vidId = videoConfig.youtubeId || "7qL63g3J2Q4";
             if (!stage) return;
 
+            if (videoConfig.type === "mp4" && videoConfig.mp4Url) {
+                const vid = document.getElementById("mp4DirectVideo");
+                if (!vid) return;
+                if (vid.paused) {
+                    vid.play();
+                    setVideoUiPlaying(true);
+                } else {
+                    vid.pause();
+                    setVideoUiPlaying(false);
+                }
+                return;
+            }
+
             if (!isVideoPlaying) {
-                stage.innerHTML = `<iframe id="ytDirectFrame" src="https://www.youtube.com/embed/${vidId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&enablejsapi=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+                stage.innerHTML = `<iframe id="ytDirectFrame" src="${buildEmbedSrc(true)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
                 setVideoUiPlaying(true);
             } else {
-                stage.innerHTML = `<iframe id="ytDirectFrame" src="https://www.youtube.com/embed/${vidId}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&enablejsapi=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+                stage.innerHTML = `<iframe id="ytDirectFrame" src="${buildEmbedSrc(false)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
                 setVideoUiPlaying(false);
             }
         }
 
         function togglePrenupMute() {
-            const frame = document.getElementById("ytDirectFrame");
             const label = document.getElementById("ytMuteLabel");
-            if (!frame || !frame.contentWindow) return;
+            if (videoConfig.type === "mp4" && videoConfig.mp4Url) {
+                const vid = document.getElementById("mp4DirectVideo");
+                if (!vid) return;
+                vid.muted = !vid.muted;
+                isVideoMuted = vid.muted;
+                if (label) label.textContent = isVideoMuted ? "Muted" : "Sound On";
+                return;
+            }
 
-            if (isVideoMuted) {
-                frame.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}', '*');
-                isVideoMuted = false;
-                if (label) label.textContent = "Sound On";
-            } else {
-                frame.contentWindow.postMessage('{"event":"command","func":"mute","args":""}', '*');
-                isVideoMuted = true;
-                if (label) label.textContent = "Muted";
+            const stage = document.getElementById("ytCropStage");
+            if (!stage) return;
+            isVideoMuted = !isVideoMuted;
+            if (label) label.textContent = isVideoMuted ? "Muted" : "Sound On";
+            if (isVideoPlaying) {
+                stage.innerHTML = `<iframe id="ytDirectFrame" src="${buildEmbedSrc(true)}&mute=${isVideoMuted ? 1 : 0}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
             }
         }
 
@@ -1680,11 +1725,29 @@
                 document.getElementById("ceremonyUrlInput").value = venueConfig.ceremonyUrl || "";
                 document.getElementById("receptionNameInput").value = venueConfig.receptionName || "";
                 document.getElementById("receptionUrlInput").value = venueConfig.receptionUrl || "";
+                document.getElementById("prenupVideoUrlInput").value = videoConfig.type === "mp4"
+                    ? (videoConfig.mp4Url || "")
+                    : `https://youtu.be/${videoConfig.youtubeId || "7qL63g3J2Q4"}`;
 
                 refreshHostDashboard();
             } else {
                 document.getElementById("hostPasscodeError").classList.remove("hidden");
             }
+        }
+
+        function savePrenupVideoSetting() {
+            const raw = (document.getElementById("prenupVideoUrlInput")?.value || "").trim();
+            if (!raw) return;
+            const ytId = extractYoutubeId(raw);
+            if (ytId) {
+                videoConfig = { type: "youtube", youtubeId: ytId, mp4Url: "" };
+            } else {
+                videoConfig = { type: "mp4", youtubeId: "", mp4Url: raw };
+            }
+            localStorage.setItem(STORAGE_KEYS.VIDEO, JSON.stringify(videoConfig));
+            setVideoUiPlaying(false);
+            initPrenupPlayer();
+            showToast("Prenup film source updated");
         }
 
         function refreshHostDashboard() {

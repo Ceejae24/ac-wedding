@@ -586,15 +586,10 @@
         </div>
         <p class="font-serif-editorial text-2xl sm:text-3xl text-[#1E3250] tracking-wide">Adrian &amp; Cristine</p>
         <p class="text-[11px] uppercase tracking-[0.26em] text-[#5C6573] mt-1.5">06.19.2027 &bull; Manila</p>
+        <div class="w-28 h-[2px] bg-[#1E3250]/12 rounded-full overflow-hidden mt-5">
+            <div class="h-full w-1/2 bg-[#1E3250]/65 rounded-full animate-pulse"></div>
+        </div>
     </div>
-
-    <!-- Immediate safety fallback so preloader always dismisses smoothly -->
-    <script>
-        setTimeout(function () {
-            var el = document.getElementById("weddingPreloader");
-            if (el) el.classList.add("fade-out");
-        }, 650);
-    </script>
 
     <!-- Non-Blocking Toast Feedback -->
     <div id="toastBanner" role="status" aria-live="polite">
@@ -606,7 +601,7 @@
          MAIN EDITORIAL FLAT-LAY INVITATION STAGE
     ========================================================= -->
     <main class="invitation-stage" id="invitationStage">
-        <img src="background.png" alt="Adrian and Cristine Wedding Invitation Flat-lay" class="invitation-bg-img">
+        <img id="invitationBgImg" src="background.png" alt="Adrian and Cristine Wedding Invitation Flat-lay" class="invitation-bg-img" fetchpriority="high" decoding="sync">
 
         <!-- Interactive RSVP Overlay Card (Centered on White Stationery Card) -->
         <section class="rsvp-overlay-zone" aria-label="RSVP Invitation Card">
@@ -2147,15 +2142,21 @@
                 showToast("Paste your Google Apps Script URL first");
                 return;
             }
-            showToast(`Sending ${rosterState.length} rows to Google Sheets...`);
+            const chunkSize = 25;
+            const total = rosterState.length;
             try {
-                await fetch(url, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({ bulk: true, rows: rosterState })
-                });
-                showToast("All guest rows pushed! Refresh your Google Sheet.");
+                for (let i = 0; i < total; i += chunkSize) {
+                    const batch = rosterState.slice(i, i + chunkSize);
+                    const done = Math.min(i + chunkSize, total);
+                    showToast(`Pushing ${done}/${total} rows to Google Sheets...`);
+                    await fetch(url, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({ bulk: true, rows: batch })
+                    });
+                }
+                showToast(`All ${total} rows pushed! Check RSVP_Responses tab.`);
             } catch (e) {
                 showToast("Could not push rows to Google Sheet");
             }
@@ -2193,8 +2194,24 @@
         }
 
         function copyAppsScriptCode() {
-            const code = `function doGet(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+            const code = `function getTargetSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("RSVP_Responses") || ss.getActiveSheet();
+  var expectedHeaders = ["id", "partyLabel", "tableTag", "status", "attendingGuests", "contact", "message", "updatedAt"];
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(expectedHeaders);
+  } else {
+    var firstCell = String(sheet.getRange(1, 1).getValue() || "").trim();
+    if (firstCell !== "id") {
+      sheet.clearContents();
+      sheet.appendRow(expectedHeaders);
+    }
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  var sheet = getTargetSheet();
   var data = sheet.getDataRange().getValues();
   if (data.length <= 1) {
     return ContentService.createTextOutput(JSON.stringify([])).setMimeType(ContentService.MimeType.JSON);
@@ -2217,13 +2234,10 @@
 }
 
 function upsertPartyRow(sheet, payload) {
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["id", "partyLabel", "tableTag", "status", "attendingGuests", "contact", "message", "updatedAt"]);
-  }
   var data = sheet.getDataRange().getValues();
   var rowIndex = -1;
   for (var i = 1; i < data.length; i++) {
-    if (data[i][0] === payload.id) { rowIndex = i + 1; break; }
+    if (String(data[i][0]) === String(payload.id)) { rowIndex = i + 1; break; }
   }
   var rowValues = [
     payload.id,
@@ -2243,7 +2257,7 @@ function upsertPartyRow(sheet, payload) {
 }
 
 function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var sheet = getTargetSheet();
   var payload = JSON.parse(e.postData.contents);
   if (payload.bulk && Array.isArray(payload.rows)) {
     for (var k = 0; k < payload.rows.length; k++) {
@@ -2330,6 +2344,45 @@ function doPost(e) {
         /* ---------------------------------------------------------
            11. BOOTSTRAP ON LOAD
         --------------------------------------------------------- */
+        function dismissWeddingPreloader() {
+            const preloader = document.getElementById("weddingPreloader");
+            if (preloader && !preloader.classList.contains("fade-out")) {
+                preloader.classList.add("fade-out");
+            }
+        }
+
+        function waitForBackgroundAndReveal() {
+            const bgImg = document.getElementById("invitationBgImg");
+            // Safety fallback so slow connections never stay stuck indefinitely
+            const safetyTimer = setTimeout(dismissWeddingPreloader, 8000);
+
+            const revealWhenDecoded = () => {
+                if (bgImg && typeof bgImg.decode === "function") {
+                    bgImg.decode()
+                        .catch(() => {})
+                        .finally(() => {
+                            clearTimeout(safetyTimer);
+                            requestAnimationFrame(dismissWeddingPreloader);
+                        });
+                } else {
+                    clearTimeout(safetyTimer);
+                    requestAnimationFrame(dismissWeddingPreloader);
+                }
+            };
+
+            if (!bgImg) {
+                revealWhenDecoded();
+                return;
+            }
+
+            if (bgImg.complete && bgImg.naturalWidth > 0) {
+                revealWhenDecoded();
+            } else {
+                bgImg.addEventListener("load", revealWhenDecoded, { once: true });
+                bgImg.addEventListener("error", revealWhenDecoded, { once: true });
+            }
+        }
+
         document.addEventListener("DOMContentLoaded", () => {
             loadState();
             updateCountdown();
@@ -2337,6 +2390,9 @@ function doPost(e) {
             initPrenupPlayer();
             setupAutoPianoListeners();
             if (window.lucide) lucide.createIcons();
+
+            // Keep preloader animating continuously until background.png finishes downloading & decoding
+            waitForBackgroundAndReveal();
 
             // Automatically sync latest RSVPs from Google Sheets in the background
             pullLiveGoogleSheetRsvps(false);
@@ -2347,12 +2403,6 @@ function doPost(e) {
             if (guestParam) {
                 openRsvpModal("search", guestParam);
             }
-
-            // Dismiss preloader cleanly
-            setTimeout(() => {
-                const preloader = document.getElementById("weddingPreloader");
-                if (preloader) preloader.classList.add("fade-out");
-            }, 550);
         });
     </script>
 </body>

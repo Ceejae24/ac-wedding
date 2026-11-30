@@ -2196,7 +2196,10 @@
         function copyAppsScriptCode() {
             const code = `function getTargetSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName("RSVP_Responses") || ss.getActiveSheet();
+  var sheet = ss.getSheetByName("RSVP_Responses");
+  if (!sheet) {
+    sheet = ss.insertSheet("RSVP_Responses");
+  }
   var expectedHeaders = ["id", "partyLabel", "tableTag", "status", "attendingGuests", "contact", "message", "updatedAt"];
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(expectedHeaders);

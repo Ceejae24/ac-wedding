@@ -140,15 +140,16 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
+            gap: clamp(3px, 0.45vw, 8px);
             text-align: center;
-            padding: 1.15% 4.2%;
+            padding: 1.6% 4.5%;
         }
 
         .rsvp-stationery-border {
             position: absolute;
-            inset: 5.5% 3.2%;
-            border: 1px solid rgba(46, 67, 96, 0.18);
+            inset: 3.2% 2.4%;
+            border: 1px solid rgba(46, 67, 96, 0.22);
             pointer-events: none;
         }
 
@@ -156,16 +157,7 @@
             content: '';
             position: absolute;
             inset: 3px;
-            border: 1px solid rgba(95, 126, 155, 0.12);
-        }
-
-        .rsvp-crest {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: clamp(0.62rem, 1.25vw, 1.18rem);
-            font-weight: 600;
-            letter-spacing: 0.24em;
-            color: #5F7E9B;
-            line-height: 1;
+            border: 1px solid rgba(95, 126, 155, 0.14);
         }
 
         .rsvp-kicker {
@@ -181,7 +173,7 @@
 
         .rsvp-heading {
             font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: clamp(0.84rem, 2.3vw, 2.2rem);
+            font-size: clamp(0.84rem, 2.35vw, 2.25rem);
             font-weight: 600;
             letter-spacing: 0.08em;
             color: #1E2E45;
@@ -196,7 +188,7 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            width: 46%;
+            width: 44%;
             margin: 0 auto;
         }
 
@@ -215,18 +207,18 @@
 
         .rsvp-body-copy {
             font-family: 'Montserrat', sans-serif;
-            font-size: clamp(0.43rem, 0.85vw, 0.82rem);
+            font-size: clamp(0.43rem, 0.86vw, 0.84rem);
             font-weight: 400;
-            line-height: 1.4;
+            line-height: 1.42;
             color: #3E4856;
-            max-width: 94%;
+            max-width: 92%;
             margin: 0 auto;
         }
 
         .rsvp-deadline-copy {
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-style: italic;
-            font-size: clamp(0.54rem, 1.08vw, 1.04rem);
+            font-size: clamp(0.54rem, 1.1vw, 1.06rem);
             font-weight: 600;
             color: #1E2E45;
             margin: 0 auto;
@@ -238,7 +230,8 @@
             align-items: center;
             justify-content: center;
             gap: clamp(4px, 0.55vw, 9px);
-            padding: clamp(5px, 0.7vw, 11px) clamp(15px, 2.25vw, 36px);
+            margin-top: clamp(1px, 0.25vw, 5px);
+            padding: clamp(5px, 0.72vw, 12px) clamp(15px, 2.3vw, 38px);
             border-radius: 9999px;
             background: linear-gradient(135deg, #243752 0%, #344E72 100%);
             color: #FFFFFF;
@@ -269,32 +262,34 @@
                 top: 56.15%;
                 width: 63.2%;
                 height: 6.15%;
-                padding: 1.2% 3%;
+                padding: 1.4% 3.5%;
+                gap: 2.5px;
             }
-            .rsvp-crest {
-                font-size: 0.52rem;
+            .rsvp-stationery-border {
+                inset: 3.5% 2.6%;
             }
             .rsvp-kicker {
                 font-size: 0.41rem;
-                letter-spacing: 0.22em;
+                letter-spacing: 0.24em;
             }
             .rsvp-heading {
                 font-size: 0.78rem;
                 letter-spacing: 0.05em;
             }
             .rsvp-divider {
-                width: 40%;
+                width: 38%;
             }
             .rsvp-body-copy {
-                font-size: 0.41rem;
-                line-height: 1.26;
+                font-size: 0.40rem;
+                line-height: 1.25;
             }
             .rsvp-deadline-copy {
                 font-size: 0.48rem;
             }
             .rsvp-cta-btn {
+                margin-top: 1px;
                 padding: 4px 13px;
-                font-size: 0.43rem;
+                font-size: 0.42rem;
                 letter-spacing: 0.14em;
             }
         }
@@ -468,7 +463,6 @@
         <!-- Stationery-Matched White RSVP Card Overlay -->
         <section class="rsvp-overlay-zone" aria-label="RSVP Section">
             <div class="rsvp-stationery-border" aria-hidden="true"></div>
-            <span class="rsvp-crest">A &amp; C</span>
             <p class="rsvp-kicker">Kindly Respond</p>
             <h1 class="rsvp-heading">We Reserve Seats For You</h1>
             <div class="rsvp-divider" aria-hidden="true">

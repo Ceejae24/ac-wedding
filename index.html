@@ -492,6 +492,103 @@
             pointer-events: auto;
         }
 
+        /* Zero-Overlay Custom Cinema Controls for YouTube Embed */
+        .yt-clean-wrapper {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0d131f;
+        }
+
+        .yt-clean-wrapper iframe {
+            position: absolute;
+            top: -14%;
+            left: -2%;
+            width: 104%;
+            height: 128%;
+            border: 0;
+            pointer-events: none !important;
+        }
+
+        .yt-cinema-surface {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.08) 0%, rgba(15, 23, 42, 0.42) 100%);
+            transition: opacity 0.3s ease, background 0.3s ease;
+            cursor: pointer;
+        }
+
+        .yt-cinema-surface.is-playing {
+            background: transparent;
+        }
+
+        .yt-center-play-btn {
+            width: clamp(46px, 5.5vw, 68px);
+            height: clamp(46px, 5.5vw, 68px);
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.92);
+            color: #1E2E45;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            transition: transform 0.22s ease, opacity 0.25s ease;
+        }
+
+        .yt-cinema-surface:hover .yt-center-play-btn {
+            transform: scale(1.08);
+        }
+
+        .yt-cinema-surface.is-playing .yt-center-play-btn {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .yt-bottom-bar {
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            bottom: 10px;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .yt-ctrl-pill {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .yt-ctrl-pill:hover {
+            background: rgba(30, 46, 69, 0.92);
+            transform: translateY(-1px);
+        }
+
         /* Invisible Tap-to-Open Venue Hotspots on Main Booklet */
         .venue-hotspot {
             position: absolute;
@@ -1470,6 +1567,30 @@
         }
 
         /* ==================== MOBILE & DESKTOP VIDEO PLAYER ==================== */
+        let ytCinemaPlayer = null;
+        let ytApiReadyPromise = null;
+
+        function ensureYouTubeIframeApi() {
+            if (window.YT && window.YT.Player) {
+                return Promise.resolve(window.YT);
+            }
+            if (ytApiReadyPromise) return ytApiReadyPromise;
+
+            ytApiReadyPromise = new Promise((resolve) => {
+                const prevCallback = window.onYouTubeIframeAPIReady;
+                window.onYouTubeIframeAPIReady = function () {
+                    if (typeof prevCallback === "function") prevCallback();
+                    resolve(window.YT);
+                };
+                if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+                    const tag = document.createElement("script");
+                    tag.src = "https://www.youtube.com/iframe_api";
+                    document.head.appendChild(tag);
+                }
+            });
+            return ytApiReadyPromise;
+        }
+
         function extractYouTubeId(url) {
             if (!url) return "sdcPIzZUryA";
             const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
@@ -1481,7 +1602,12 @@
             const shell = document.querySelector(".video-frame-shell");
             if (!shell) return;
 
-            // If user provides a direct local or hosted .mp4/.webm/.mov file, render a clean native player with ZERO YouTube overlay
+            if (ytCinemaPlayer && typeof ytCinemaPlayer.destroy === "function") {
+                try { ytCinemaPlayer.destroy(); } catch (e) {}
+                ytCinemaPlayer = null;
+            }
+
+            // Direct .mp4/.webm/.mov file support
             if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(cleanUrl)) {
                 shell.innerHTML = `
                     <video id="prenupNativeVideo"
@@ -1493,19 +1619,124 @@
                            class="w-full h-full object-contain bg-black"></video>
                 `;
             } else {
-                const ytId = extractYouTubeId(cleanUrl);
-                const autoParam = autoplay ? "1" : "0";
-                const embedSrc = ytId
-                    ? `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=${autoParam}&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1&controls=1`
-                    : cleanUrl;
-
+                const ytId = extractYouTubeId(cleanUrl) || "sdcPIzZUryA";
                 shell.innerHTML = `
-                    <iframe id="prenupVideoIframe"
-                            src="${escapeHtml(embedSrc)}"
-                            title="Adrian & Cristine Prenup Film"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            allowfullscreen></iframe>
+                    <div class="yt-clean-wrapper" id="ytCleanWrapper">
+                        <div id="ytPlayerMount"></div>
+                        <div id="ytCinemaSurface" class="yt-cinema-surface" role="button" tabindex="0" aria-label="Play or Pause Prenup Film">
+                            <div class="yt-center-play-btn">
+                                <svg class="w-6 h-6 ml-0.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </div>
+                        </div>
+                        <div class="yt-bottom-bar">
+                            <button id="ytTogglePlayBtn" type="button" class="yt-ctrl-pill">
+                                <span id="ytPlayLabel">Play Film</span>
+                            </button>
+                            <div class="flex items-center gap-1.5">
+                                <button id="ytToggleMuteBtn" type="button" class="yt-ctrl-pill" title="Mute / Unmute">
+                                    <span id="ytMuteLabel">Sound On</span>
+                                </button>
+                                <button id="ytFullscreenBtn" type="button" class="yt-ctrl-pill" title="Fullscreen">
+                                    <span>Full</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 `;
+
+                const surface = document.getElementById("ytCinemaSurface");
+                const playBtn = document.getElementById("ytTogglePlayBtn");
+                const playLabel = document.getElementById("ytPlayLabel");
+                const muteBtn = document.getElementById("ytToggleMuteBtn");
+                const muteLabel = document.getElementById("ytMuteLabel");
+                const fsBtn = document.getElementById("ytFullscreenBtn");
+                const wrapper = document.getElementById("ytCleanWrapper");
+
+                const syncPlayStateUI = (playing) => {
+                    if (playing) {
+                        surface.classList.add("is-playing");
+                        playLabel.textContent = "Pause";
+                        ambientPiano.stop();
+                    } else {
+                        surface.classList.remove("is-playing");
+                        playLabel.textContent = "Play Film";
+                    }
+                };
+
+                ensureYouTubeIframeApi().then((YT) => {
+                    ytCinemaPlayer = new YT.Player("ytPlayerMount", {
+                        videoId: ytId,
+                        playerVars: {
+                            autoplay: autoplay ? 1 : 0,
+                            controls: 0,
+                            disablekb: 1,
+                            fs: 0,
+                            iv_load_policy: 3,
+                            modestbranding: 1,
+                            playsinline: 1,
+                            rel: 0,
+                            showinfo: 0,
+                            origin: window.location.origin
+                        },
+                        events: {
+                            onReady: (event) => {
+                                const iframeEl = event.target.getIframe();
+                                if (iframeEl) {
+                                    iframeEl.id = "prenupVideoIframe";
+                                    iframeEl.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
+                                }
+                                if (autoplay) {
+                                    event.target.playVideo();
+                                }
+                            },
+                            onStateChange: (event) => {
+                                if (event.data === YT.PlayerState.PLAYING) {
+                                    syncPlayStateUI(true);
+                                } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+                                    syncPlayStateUI(false);
+                                }
+                            }
+                        }
+                    });
+                });
+
+                const togglePlayback = () => {
+                    if (!ytCinemaPlayer || typeof ytCinemaPlayer.getPlayerState !== "function") return;
+                    const state = ytCinemaPlayer.getPlayerState();
+                    if (state === 1) {
+                        ytCinemaPlayer.pauseVideo();
+                    } else {
+                        ytCinemaPlayer.playVideo();
+                    }
+                };
+
+                surface.addEventListener("click", togglePlayback);
+                playBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    togglePlayback();
+                });
+
+                muteBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (!ytCinemaPlayer || typeof ytCinemaPlayer.isMuted !== "function") return;
+                    if (ytCinemaPlayer.isMuted()) {
+                        ytCinemaPlayer.unMute();
+                        muteLabel.textContent = "Sound On";
+                    } else {
+                        ytCinemaPlayer.mute();
+                        muteLabel.textContent = "Muted";
+                    }
+                });
+
+                fsBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (!document.fullscreenElement) {
+                        if (wrapper.requestFullscreen) wrapper.requestFullscreen();
+                        else if (wrapper.webkitRequestFullscreen) wrapper.webkitRequestFullscreen();
+                    } else {
+                        if (document.exitFullscreen) document.exitFullscreen();
+                    }
+                });
             }
 
             const urlInp = document.getElementById("prenupVideoUrlInput");

@@ -524,6 +524,7 @@
     <main id="invitationMain" class="canva-artboard-wrapper">
         <!-- Main Invitation Background Image (preloaded cleanly before fading out curtain) -->
         <img id="canvaDesignImg"
+             src="background.png"
              alt="Adrian and Cristine Wedding Invitation — June 19, 2027"
              class="invitation-bg-img">
 
@@ -1165,123 +1166,127 @@ function doPost(e) {
          ===================================================================== -->
     <script>
         // =========================================================================
-        // CONFIGURATION & FULL WEDDING GUEST LIST (112 HOUSEHOLDS / 169 SEATS)
+        // PRELOADER & SMOOTH FULL-IMAGE REVEAL (NEVER GETS STUCK)
         // =========================================================================
-        const HOST_ADMIN_PIN = "06202016";
-        const STORAGE_KEY = "adrian_cristine_rsvp_db_v4";
-        const VIDEO_URL_STORAGE_KEY = "adrian_cristine_prenup_video_v3";
-        const SHEET_URL_STORAGE_KEY = "adrian_cristine_sheets_webhook_v3";
-        const VENUE_STORAGE_KEY = "adrian_cristine_venue_settings_v2";
-        const DEFAULT_GOOGLE_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyC9BI_RsSBPtatfFjSMJx7-5Kh3_zBbU4JI1EBW-A00YhsQJaqHvIkQ8antf2U_s1C/exec";
-        const DEFAULT_PRENUP_VIDEO_URL = "https://www.youtube.com/watch?v=sdcPIzZUryA";
-        const DEFAULT_VENUE_SETTINGS = {
-            ceremonyVenue: "Our Lady of Remedios Parish (Malate Church), Manila",
-            receptionVenue: "PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila",
-            googleMapsUrl: "",
-            wazeUrl: ""
-        };
-        // Wedding Date: June 19, 2027 at 2:00 PM Philippine Standard Time (UTC+8)
-        const WEDDING_START_ISO = "2027-06-19T14:00:00+08:00";
-// ... existing code ... -->
-        function getVenueSettings() {
-            try {
-                const raw = localStorage.getItem(VENUE_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    return {
-                        ceremonyVenue: parsed.ceremonyVenue || DEFAULT_VENUE_SETTINGS.ceremonyVenue,
-                        receptionVenue: parsed.receptionVenue || DEFAULT_VENUE_SETTINGS.receptionVenue,
-                        googleMapsUrl: parsed.googleMapsUrl || "",
-                        wazeUrl: parsed.wazeUrl || ""
-                    };
+        function initEntrance() {
+            const preloader = document.getElementById("preloaderOverlay");
+            const mainWrap = document.getElementById("invitationMain");
+            const bgImg = document.getElementById("canvaDesignImg");
+            const fallback = document.getElementById("missingImageFallback");
+            let revealed = false;
+
+            function revealPage(showMissingNotice = false) {
+                if (revealed) return;
+                revealed = true;
+                if (showMissingNotice && fallback) {
+                    bgImg.classList.add("hidden");
+                    fallback.classList.remove("hidden");
                 }
-            } catch (e) {
-                console.warn("Could not read venue settings:", e);
+                mainWrap.classList.add("is-ready");
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        preloader.classList.add("fade-out");
+                    });
+                });
             }
-            return { ...DEFAULT_VENUE_SETTINGS };
+
+            // Try fast optimized image first (background.webp -> background.jpg -> background.png)
+            const candidates = ["background.webp", "background.jpg", "background.png"];
+            let idx = 0;
+
+            function tryNextCandidate() {
+                if (idx >= candidates.length) {
+                    revealPage(true);
+                    return;
+                }
+                const candidateUrl = candidates[idx++];
+                const loader = new Image();
+                loader.onload = () => {
+                    bgImg.src = candidateUrl;
+                    if (typeof bgImg.decode === "function") {
+                        bgImg.decode().then(() => revealPage(false)).catch(() => revealPage(false));
+                    } else {
+                        revealPage(false);
+                    }
+                };
+                loader.onerror = () => {
+                    tryNextCandidate();
+                };
+                loader.src = candidateUrl;
+            }
+
+            tryNextCandidate();
+
+            // Safety fallback: never leave any guest stuck on the preloader
+            setTimeout(() => {
+                revealPage(false);
+            }, 5000);
         }
 
-        function applyVenueLinks() {
-            const settings = getVenueSettings();
-            const encodedCeremony = encodeURIComponent(settings.ceremonyVenue);
-            const encodedReception = encodeURIComponent(settings.receptionVenue);
+        // =========================================================================
+        // LIVE COUNTDOWN PILL
+        // =========================================================================
+        function startCountdownPill() {
+            const headline = document.getElementById("countdownHeadline");
+            if (!headline) return;
+            const target = new Date(WEDDING_START_ISO).getTime();
 
-            const ceremonyGmaps = `https://maps.google.com/?q=${encodedCeremony}`;
-            const ceremonyWaze = `https://waze.com/ul?q=${encodedCeremony}&navigate=yes`;
-            const receptionGmaps = settings.googleMapsUrl.trim() || `https://maps.google.com/?q=${encodedReception}`;
-            const receptionWaze = settings.wazeUrl.trim() || `https://waze.com/ul?q=${encodedReception}&navigate=yes`;
+            function update() {
+                const diff = target - Date.now();
+                if (diff <= 0) {
+                    headline.textContent = "Today is the Day! • 2:00 PM";
+                    return;
+                }
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const mins = Math.floor((diff / (1000 * 60)) % 60);
+                headline.textContent = `${days}d ${hours}h ${mins}m Until I Do`;
+            }
 
-            const gCalTitle = encodeURIComponent("Adrian & Cristine Wedding");
-            const gCalDetails = encodeURIComponent(
-                `Formal, adults-only wedding celebration of Adrian Agustin & Cristine Sicson.\n\n` +
-                `Ceremony (2:00 PM): ${settings.ceremonyVenue}\n` +
-                `Reception (5:00 PM): ${settings.receptionVenue}`
-            );
-            const gCalLocation = encodeURIComponent(`${settings.ceremonyVenue} / ${settings.receptionVenue}`);
-            // June 19, 2027 2:00 PM - 10:00 PM PHT (UTC+8 => 06:00Z - 14:00Z)
-            const gCalHref = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${gCalTitle}&dates=20270619T060000Z/20270619T140000Z&details=${gCalDetails}&location=${gCalLocation}`;
-
-            const quickCeremonyLabel = document.getElementById("quickCeremonyLabel");
-            const quickReceptionLabel = document.getElementById("quickReceptionLabel");
-            if (quickCeremonyLabel) quickCeremonyLabel.textContent = settings.ceremonyVenue;
-            if (quickReceptionLabel) quickReceptionLabel.textContent = settings.receptionVenue;
-
-            ["quickCeremonyMapsLink", "confirmCeremonyMapsLink"].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.href = ceremonyGmaps;
-            });
-            ["quickCeremonyWazeLink", "confirmCeremonyWazeLink"].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.href = ceremonyWaze;
-            });
-            ["quickReceptionMapsLink", "confirmReceptionMapsLink"].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.href = receptionGmaps;
-            });
-            ["quickReceptionWazeLink", "confirmReceptionWazeLink"].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.href = receptionWaze;
-            });
-
-            const confirmGcal = document.getElementById("confirmGoogleCalendarLink");
-            if (confirmGcal) confirmGcal.href = gCalHref;
+            update();
+            setInterval(update, 30000);
         }
 
-        function downloadWeddingIcs() {
-            const settings = getVenueSettings();
-            const cleanLocation = `${settings.ceremonyVenue} / ${settings.receptionVenue}`.replace(/[\r\n,]+/g, " ");
-            const icsLines = [
-                "BEGIN:VCALENDAR",
-                "VERSION:2.0",
-                "PRODID:-//Adrian & Cristine Wedding//06.19.2027//EN",
-                "CALSCALE:GREGORIAN",
-                "METHOD:PUBLISH",
-                "BEGIN:VEVENT",
-                "UID:adrian-cristine-wedding-20270619@ac-wedding",
-                "DTSTAMP:20261130T000000Z",
-                "DTSTART:20270619T060000Z",
-                "DTEND:20270619T140000Z",
-                "SUMMARY:Adrian & Cristine Wedding",
-                `LOCATION:${cleanLocation}`,
-                `DESCRIPTION:Formal, adults-only wedding celebration of Adrian Agustin & Cristine Sicson. Ceremony at 2:00 PM (${settings.ceremonyVenue}), Cocktails at 4:30 PM, Reception at 5:00 PM (${settings.receptionVenue}).`,
-                "STATUS:CONFIRMED",
-                "BEGIN:VALARM",
-                "TRIGGER:-P1D",
-                "ACTION:DISPLAY",
-                "DESCRIPTION:Reminder: Adrian & Cristine Wedding Tomorrow at 2:00 PM (Malate Church)",
-                "END:VALARM",
-                "END:VEVENT",
-                "END:VCALENDAR"
-            ];
-            const blob = new Blob([icsLines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "Adrian-and-Cristine-Wedding-06-19-2027.ics";
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-// ... existing code ... -->
+        // =========================================================================
+        // INITIALIZATION
+        // =========================================================================
+        document.addEventListener("DOMContentLoaded", () => {
+            if (window.lucide) lucide.createIcons();
+            initEntrance();
+            startCountdownPill();
+            applyVenueLinks();
+            applyPrenupVideoSource(getPrenupVideoUrl());
+            if (typeof syncFromGoogleSheets === "function") {
+                syncFromGoogleSheets();
+            }
+
+            const modal = document.getElementById("rsvpModal");
+            const openBtn = document.getElementById("openRsvpModalBtn");
+            const pillBtn = document.getElementById("floatingCountdownPill");
+            const closeBtn = document.getElementById("closeRsvpModalBtn");
+
+            function openModal() {
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+                document.body.style.overflow = "hidden";
+            }
+
+            function closeModal() {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+                document.body.style.overflow = "";
+            }
+
+            if (openBtn) openBtn.addEventListener("click", openModal);
+            if (pillBtn) pillBtn.addEventListener("click", openModal);
+            if (closeBtn) closeBtn.addEventListener("click", closeModal);
+            modal.addEventListener("click", (e) => {
+                if (e.target === modal) closeModal();
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && !modal.classList.contains("hidden")) closeModal();
+            });
+
             const venue = getVenueSettings();
             document.getElementById("ceremonyVenueInput").value = venue.ceremonyVenue;
             document.getElementById("receptionVenueInput").value = venue.receptionVenue;

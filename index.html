@@ -512,29 +512,30 @@
         <!-- Prenup Video Player inside Bottom Frosted Card -->
         <section class="video-overlay-zone" aria-label="Adrian & Cristine Prenup Film">
             <div class="video-frame-shell">
-                <iframe id="prenupVideoIframe"
-                        title="Adrian & Cristine Prenup Video"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        referrerpolicy="strict-origin-when-cross-origin"
-                        allowfullscreen>
-                </iframe>
-            </div>
-        </section>
-    </main>
+    <!-- Floating Live Countdown & Ambient Piano Pill (Bottom-Right Corner) -->
+    <div class="fixed bottom-4 right-4 z-40 flex items-center gap-2">
+        <button id="ambientMusicToggleBtn"
+                type="button"
+                aria-label="Toggle Can't Help Falling in Love Piano Music"
+                title="Play / Pause Piano: Can't Help Falling in Love"
+                class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white backdrop-blur-md text-wedding-navy shadow-xl border border-wedding-navy/15 flex items-center justify-center transition transform hover:-translate-y-0.5 cursor-pointer relative">
+            <i id="musicPlayIcon" data-lucide="music" class="w-4 h-4 text-wedding-navy"></i>
+            <span id="musicEqualizerDot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+        </button>
 
-    <!-- Floating Live Countdown Pill (Bottom-Right Corner) -->
-    <button id="floatingCountdownPill"
-            type="button"
-            aria-label="Open RSVP and Wedding Countdown"
-            class="fixed bottom-4 right-4 z-40 flex items-center gap-2.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-white/90 hover:bg-white backdrop-blur-md text-wedding-navy shadow-xl border border-wedding-navy/15 transition transform hover:-translate-y-0.5 cursor-pointer">
-        <span class="w-6 h-6 rounded-full bg-wedding-navy text-white flex items-center justify-center shrink-0">
-            <i data-lucide="heart" class="w-3 h-3 fill-current"></i>
-        </span>
-        <div class="text-left leading-tight">
-            <p id="countdownPillMain" class="text-[11px] sm:text-xs font-bold tracking-wide text-wedding-navy">Loading countdown...</p>
-            <p class="text-[9px] sm:text-[10px] font-medium tracking-wider uppercase text-wedding-slate">06.19.2027 &bull; Tap to RSVP</p>
-        </div>
-    </button>
+        <button id="floatingCountdownPill"
+                type="button"
+                aria-label="Open RSVP and Wedding Countdown"
+                class="flex items-center gap-2.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-white/90 hover:bg-white backdrop-blur-md text-wedding-navy shadow-xl border border-wedding-navy/15 transition transform hover:-translate-y-0.5 cursor-pointer">
+            <span class="w-6 h-6 rounded-full bg-wedding-navy text-white flex items-center justify-center shrink-0">
+                <i data-lucide="heart" class="w-3 h-3 fill-current"></i>
+            </span>
+            <div class="text-left leading-tight">
+                <p id="countdownPillMain" class="text-[11px] sm:text-xs font-bold tracking-wide text-wedding-navy">Loading countdown...</p>
+                <p class="text-[9px] sm:text-[10px] font-medium tracking-wider uppercase text-wedding-slate">06.19.2027 &bull; Tap to RSVP</p>
+            </div>
+        </button>
+    </div>
 
     <!-- Sleek RSVP & Guest Management Modal -->
     <div id="rsvpModal"
@@ -909,18 +910,9 @@
                             <div class="grid grid-cols-2 gap-2">
                                 <input id="newPlusOneInput" type="text" placeholder="Partner / Spouse (Optional)" class="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
                                 <input id="newPartyLabelInput" type="text" placeholder="Party Label (Optional)" class="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
-                            </div>
-                            <div id="extraFamilyMembersContainer" class="space-y-2"></div>
-                            <button id="addPartyBtn"
-                                    type="button"
-                                    class="w-full py-2.5 rounded-xl bg-wedding-navy hover:bg-wedding-slate text-white text-xs font-semibold tracking-wider uppercase transition cursor-pointer">
-                                + Add Reserved Party
-                            </button>
-                        </div>
-
-                        <!-- Invited Roster with Search, Wishes Filter, Edit & CSV Export -->
+                        <!-- Invited Roster with Search, Wishes Filter, Live Sync & CSV Export -->
                         <div class="bg-white rounded-2xl p-4 border border-stone-200/80 space-y-2.5">
-                            <div class="flex items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex items-center gap-1.5 bg-stone-100 p-1 rounded-xl">
                                     <button id="hostFilterAllBtn"
                                             type="button"
@@ -934,12 +926,21 @@
                                         <span>Wishes &amp; Songs</span>
                                     </button>
                                 </div>
-                                <button id="exportCsvBtn"
-                                        type="button"
-                                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold tracking-wider uppercase flex items-center gap-1 transition cursor-pointer">
-                                    <i data-lucide="download" class="w-3 h-3"></i>
-                                    <span>Export CSV</span>
-                                </button>
+                                <div class="flex items-center gap-1.5">
+                                    <button id="liveSyncNowBtn"
+                                            type="button"
+                                            title="Pull latest RSVPs from Google Sheet"
+                                            class="px-2.5 py-1.5 rounded-lg bg-wedding-cream hover:bg-stone-200/80 text-wedding-navy border border-stone-200 text-[10px] font-semibold tracking-wider uppercase flex items-center gap-1 transition cursor-pointer">
+                                        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                                        <span>Sync Sheet</span>
+                                    </button>
+                                    <button id="exportCsvBtn"
+                                            type="button"
+                                            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold tracking-wider uppercase flex items-center gap-1 transition cursor-pointer">
+                                        <i data-lucide="download" class="w-3 h-3"></i>
+                                        <span>Export CSV</span>
+                                    </button>
+                                </div>
                             </div>
                             <div class="relative">
                                 <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -1675,6 +1676,190 @@
             }
         }
 
+        /* ==================== REAL-TIME GOOGLE SHEETS LIVE SYNC ==================== */
+        async function pullLiveGoogleSheetRsvps(silent = true) {
+            const webhookUrl = (localStorage.getItem(STORAGE_KEYS.WEBHOOK_URL) || DEFAULT_WEBHOOK_URL).trim();
+            if (!webhookUrl) return;
+
+            const badge = document.getElementById("webhookStatusBadge");
+            try {
+                const response = await fetch(`${webhookUrl}${webhookUrl.includes("?") ? "&" : "?"}action=read&t=${Date.now()}`, {
+                    method: "GET",
+                    redirect: "follow"
+                });
+                if (!response.ok) return;
+                const payload = await response.json();
+                const rows = Array.isArray(payload) ? payload : (Array.isArray(payload.rows) ? payload.rows : (Array.isArray(payload.data) ? payload.data : []));
+                if (!rows.length) {
+                    if (!silent) showToast("Google Sheet checked — roster is up to date.", "info");
+                    return;
+                }
+
+                let updatedCount = 0;
+                rows.forEach(row => {
+                    const pId = String(row.partyId || row["Party ID"] || "").trim();
+                    const pLabel = String(row.partyLabel || row["Party Label"] || "").trim().toLowerCase();
+                    const statusRaw = String(row.status || row["Status"] || "").trim().toLowerCase();
+                    if (!statusRaw || statusRaw === "pending") return;
+
+                    const target = households.find(h =>
+                        (pId && h.id === pId) ||
+                        (pLabel && h.partyLabel.toLowerCase() === pLabel)
+                    );
+                    if (!target) return;
+
+                    const confirmedRaw = String(row.confirmedGuests || row["Confirmed Guests"] || "").trim();
+                    const confirmedList = confirmedRaw
+                        ? confirmedRaw.split(/[,;]/).map(s => s.trim()).filter(Boolean)
+                        : (statusRaw === "attending" ? [...target.members] : []);
+
+                    target.status = statusRaw === "declined" ? "declined" : "attending";
+                    target.confirmedMembers = target.status === "attending" ? confirmedList : [];
+                    if (row.contact || row["Contact"]) target.contact = String(row.contact || row["Contact"]).trim();
+                    if (row.wishes || row["Wishes"]) target.wishes = String(row.wishes || row["Wishes"]).trim();
+                    updatedCount++;
+                });
+
+                if (updatedCount > 0) {
+                    saveHouseholds();
+                    renderSearchResults(document.getElementById("guestSearchInput")?.value || "");
+                    if (isHostUnlocked) renderHostDashboard();
+                }
+
+                if (badge) {
+                    const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span><span>Live synced with Google Sheets (${timeStr})</span>`;
+                }
+                if (!silent) {
+                    showToast(`Synced ${updatedCount} response(s) from Google Sheet!`, "success");
+                }
+            } catch (err) {
+                if (!silent) {
+                    showToast("Using local roster cache (deploy Apps Script doGet for two-way read).", "info");
+                }
+            }
+        }
+
+        /* ==================== AMBIENT PIANO: CAN'T HELP FALLING IN LOVE ==================== */
+        const ambientPiano = (() => {
+            let audioCtx = null;
+            let isPlaying = false;
+            let stepTimer = null;
+            let noteIndex = 0;
+
+            // Gentle 6/8 warm piano melody & bass accompaniment ("Can't Help Falling in Love")
+            const melodySequence = [
+                // "Wise men say..."
+                { f: 261.63, b: 130.81, d: 1.35 }, // C4 + C3
+                { f: 392.00, b: null,   d: 1.35 }, // G4
+                { f: 261.63, b: 164.81, d: 1.35 }, // C4 + E3
+                { f: 293.66, b: null,   d: 0.45 }, // D4
+                { f: 329.63, b: null,   d: 0.45 }, // E4
+                { f: 349.23, b: 174.61, d: 1.35 }, // F4 + F3
+                { f: 329.63, b: null,   d: 1.35 }, // E4
+                { f: 293.66, b: 196.00, d: 1.80 }, // D4 + G3
+                // "only fools rush in..."
+                { f: 196.00, b: 130.81, d: 1.35 }, // G3 + C3
+                { f: 220.00, b: 146.83, d: 1.35 }, // A3 + D3
+                { f: 246.94, b: 164.81, d: 1.35 }, // B3 + E3
+                { f: 261.63, b: 174.61, d: 0.90 }, // C4 + F3
+                { f: 293.66, b: null,   d: 0.45 }, // D4
+                { f: 329.63, b: 196.00, d: 0.90 }, // E4 + G3
+                { f: 293.66, b: null,   d: 0.90 }, // D4
+                { f: 261.63, b: 130.81, d: 2.10 }  // C4 + C3
+            ];
+
+            function triggerPianoTone(freq, durationSec, peakGain = 0.055) {
+                if (!audioCtx || !freq) return;
+                const now = audioCtx.currentTime;
+
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const filter = audioCtx.createBiquadFilter();
+                const gainNode = audioCtx.createGain();
+
+                osc1.type = "sine";
+                osc2.type = "triangle";
+                osc1.frequency.setValueAtTime(freq, now);
+                osc2.frequency.setValueAtTime(freq * 2, now);
+
+                filter.type = "lowpass";
+                filter.frequency.setValueAtTime(1150, now);
+                filter.frequency.exponentialRampToValueAtTime(360, now + durationSec + 0.8);
+
+                gainNode.gain.setValueAtTime(0.0001, now);
+                gainNode.gain.linearRampToValueAtTime(peakGain, now + 0.045);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, now + durationSec + 1.1);
+
+                const harmonicGain = audioCtx.createGain();
+                harmonicGain.gain.setValueAtTime(0.18, now);
+
+                osc1.connect(filter);
+                osc2.connect(harmonicGain);
+                harmonicGain.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + durationSec + 1.15);
+                osc2.stop(now + durationSec + 1.15);
+            }
+
+            function scheduleNext() {
+                if (!isPlaying) return;
+                const step = melodySequence[noteIndex % melodySequence.length];
+                triggerPianoTone(step.f, step.d, 0.055);
+                if (step.b) {
+                    triggerPianoTone(step.b, step.d * 1.4, 0.038);
+                }
+                noteIndex++;
+                stepTimer = setTimeout(scheduleNext, step.d * 620);
+            }
+
+            function updateButtonUI() {
+                const btn = document.getElementById("ambientMusicToggleBtn");
+                const dot = document.getElementById("musicEqualizerDot");
+                if (!btn || !dot) return;
+                if (isPlaying) {
+                    btn.classList.add("ring-2", "ring-wedding-dusty/50");
+                    dot.classList.remove("hidden");
+                } else {
+                    btn.classList.remove("ring-2", "ring-wedding-dusty/50");
+                    dot.classList.add("hidden");
+                }
+            }
+
+            function toggle() {
+                if (isPlaying) {
+                    isPlaying = false;
+                    clearTimeout(stepTimer);
+                    updateButtonUI();
+                    return;
+                }
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) {
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === "suspended") {
+                    audioCtx.resume();
+                }
+                isPlaying = true;
+                updateButtonUI();
+                scheduleNext();
+            }
+
+            function stop() {
+                if (!isPlaying) return;
+                isPlaying = false;
+                clearTimeout(stepTimer);
+                updateButtonUI();
+            }
+
+            return { toggle, stop };
+        })();
+
         /* ==================== HOST / ADMIN DASHBOARD ==================== */
         function renderHostDashboard() {
             let totalReserved = 0;
@@ -1761,6 +1946,9 @@
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             ${badge}
+                            <button type="button" data-copy-link-id="${escapeHtml(h.id)}" data-copy-link-label="${escapeHtml(h.partyLabel)}" title="Copy Personal RSVP Link" class="copy-guest-link-btn p-1.5 rounded-lg text-wedding-slate hover:text-wedding-navy hover:bg-white transition cursor-pointer">
+                                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                            </button>
                             <button type="button" data-edit-host-id="${escapeHtml(h.id)}" title="Edit Guest Names" class="edit-host-party-btn p-1.5 rounded-lg text-wedding-dusty hover:text-wedding-navy hover:bg-white transition cursor-pointer">
                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                             </button>
@@ -1773,6 +1961,12 @@
             }).join("");
 
             lucide.createIcons();
+
+            table.querySelectorAll(".copy-guest-link-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    copyPersonalGuestLink(btn.dataset.copyLinkId, btn.dataset.copyLinkLabel);
+                });
+            });
 
             table.querySelectorAll(".edit-host-party-btn").forEach(btn => {
                 btn.addEventListener("click", () => {
@@ -1934,8 +2128,27 @@
 
             renderSearchResults("");
             initEntrance();
+            pullLiveGoogleSheetRsvps(true);
+
+            // Ambient Piano Toggle ("Can't Help Falling in Love")
+            document.getElementById("ambientMusicToggleBtn").addEventListener("click", () => {
+                ambientPiano.toggle();
+            });
+
+            // Pause ambient piano automatically if guest taps the prenup video
+            window.addEventListener("blur", () => {
+                if (document.activeElement && document.activeElement.id === "prenupVideoIframe") {
+                    ambientPiano.stop();
+                }
+            });
 
             // Modal Triggers
+                    renderSearchResults(deepGuestParam);
+                }
+            }
+
+            // Ambient Music & Modal Triggers
+            document.getElementById("ambientMusicToggleBtn").addEventListener("click", toggleAmbientMusic);
             document.getElementById("openRsvpBtn").addEventListener("click", openRsvpModal);
             document.getElementById("floatingCountdownPill").addEventListener("click", openRsvpModal);
             document.getElementById("closeRsvpModalBtn").addEventListener("click", closeRsvpModal);
@@ -2029,6 +2242,7 @@
                     document.getElementById("hostLockScreen").classList.add("hidden");
                     document.getElementById("hostDashboardContent").classList.remove("hidden");
                     renderHostDashboard();
+                    pullLiveGoogleSheetRsvps(true);
                 } else {
                     document.getElementById("hostLockScreen").classList.remove("hidden");
                     document.getElementById("hostDashboardContent").classList.add("hidden");
@@ -2052,11 +2266,16 @@
                     document.getElementById("hostLockScreen").classList.add("hidden");
                     document.getElementById("hostDashboardContent").classList.remove("hidden");
                     renderHostDashboard();
+                    pullLiveGoogleSheetRsvps(true);
                     showToast("Private dashboard unlocked.", "success");
                 } else {
                     document.getElementById("hostPinInput").value = "";
                     showToast("Invalid access code.", "error");
                 }
+            });
+
+            document.getElementById("liveSyncNowBtn").addEventListener("click", () => {
+                pullLiveGoogleSheetRsvps(false);
             });
 
             document.getElementById("hostRosterSearchInput").addEventListener("input", renderHostDashboard);

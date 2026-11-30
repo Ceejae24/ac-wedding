@@ -1,41 +1,150 @@
-<!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Adrian & Cristine — June 19, 2027 | Official Wedding Invitation</title>
-    <meta name="description" content="Official Wedding Invitation & RSVP Portal for Adrian Agustin & Cristine Jhoy Sicson — June 19, 2027.">
+/* Elegant Wax-Seal Envelope Opening Curtain */
+        #weddingPreloader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: visibility 1.2s ease;
+        }
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+        #weddingPreloader.fade-out {
+            visibility: hidden;
+            pointer-events: none;
+        }
 
-    <!-- Editorial Google Fonts matching the Invitation Stationery -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        .envelope-flap-top,
+        .envelope-flap-bottom {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 50.5%;
+            background: radial-gradient(circle at 50% 50%, #FCF9F4 0%, #EFE8DC 100%);
+            transition: transform 1.15s cubic-bezier(0.65, 0, 0.35, 1), opacity 1.05s ease;
+            will-change: transform;
+        }
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+        .envelope-flap-top {
+            top: 0;
+            border-bottom: 1px solid rgba(30, 46, 69, 0.14);
+            box-shadow: 0 12px 40px rgba(30, 46, 69, 0.08);
+        }
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-                        sans: ['"Montserrat"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-                    },
-                    colors: {
-                        wedding: {
-                            navy: '#1E2E45',
-                            slate: '#2E4360',
-                            dusty: '#5F7E9B',
-                            sky: '#88ABC7',
-                            cream: '#F8F4EE',
-                            linen: '#EFE9DF',
-                            charcoal: '#242933',
-                            taupe: '#6D655E',
-                        }
+        .envelope-flap-bottom {
+            bottom: 0;
+            border-top: 1px solid rgba(30, 46, 69, 0.14);
+            box-shadow: 0 -12px 40px rgba(30, 46, 69, 0.08);
+        }
+
+        #weddingPreloader.fade-out .envelope-flap-top {
+            transform: translateY(-102%);
+        }
+
+        #weddingPreloader.fade-out .envelope-flap-bottom {
+            transform: translateY(102%);
+        }
+
+        .preloader-center-crest {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+        }
+
+        #weddingPreloader.fade-out .preloader-center-crest {
+            transform: scale(0.88);
+            opacity: 0;
+        }
+
+        .wax-seal-badge {
+            width: 118px;
+            height: 118px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 35% 30%, #2E4668 0%, #19273C 75%, #121D2D 100%);
+            border: 2px solid rgba(255, 255, 255, 0.28);
+            box-shadow:
+                0 16px 36px rgba(25, 39, 60, 0.32),
+                inset 0 2px 6px rgba(255, 255, 255, 0.25),
+                inset 0 -4px 10px rgba(0, 0, 0, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: sealFloat 2.8s ease-in-out infinite;
+        }
+
+        .wax-seal-badge::before {
+            content: '';
+            position: absolute;
+            inset: 7px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+        }
+
+        .wax-seal-badge::after {
+            content: '';
+            position: absolute;
+            inset: -10px;
+            border-radius: 9999px;
+            border: 1px dashed rgba(95, 126, 155, 0.45);
+            animation: spinSlow 24s linear infinite;
+        }
+
+        @keyframes sealFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-4px) scale(1.025); }
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .preloader-progress-bar {
+            width: 140px;
+            height: 2px;
+            background: rgba(30, 46, 69, 0.12);
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-top: 16px;
+        }
+
+        .preloader-progress-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #5F7E9B, #1E2E45);
+            transform-origin: left;
+            animation: fillProgress 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes fillProgress {
+            0% { transform: scaleX(0.08); }
+            100% { transform: scaleX(1); }
+        }
+
+        /* Master Responsive Invitation Canvas */
+        .invitation-stage {
+            position: relative;
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            background-color: #2b211a;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.65);
+            overflow: hidden;
+            opacity: 0;
+            transform: scale(1.015);
+            transition: opacity 1s ease, transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .invitation-stage.revealed {
+            opacity: 1;
+            transform: scale(1);
+        }
                     }
                 }
             }
@@ -436,14 +545,23 @@
 </head>
 <body>
 
-    <!-- Opening Monogram Curtain -->
+    <!-- Wax-Seal Envelope Opening Curtain -->
     <div id="weddingPreloader" aria-label="Loading Invitation">
-        <div class="monogram-ring">
-            <img src="logo1.png" alt="Adrian & Cristine Monogram" class="w-20 h-20 object-contain" onerror="this.style.display='none'; document.getElementById('fallbackMonogram').classList.remove('hidden');">
-            <span id="fallbackMonogram" class="hidden font-serif text-3xl font-semibold tracking-wider text-wedding-navy">A &amp; C</span>
+        <div class="envelope-flap-top" aria-hidden="true"></div>
+        <div class="envelope-flap-bottom" aria-hidden="true"></div>
+
+        <div class="preloader-center-crest">
+            <div class="wax-seal-badge">
+                <img src="logo1.png" alt="Adrian & Cristine Monogram" class="w-16 h-16 object-contain brightness-0 invert" onerror="this.style.display='none'; document.getElementById('fallbackMonogram').classList.remove('hidden');">
+                <span id="fallbackMonogram" class="hidden font-serif text-3xl font-semibold tracking-wider text-white">A &amp; C</span>
+            </div>
+            <p class="mt-6 font-serif text-xl sm:text-2xl tracking-[0.24em] text-wedding-navy uppercase font-semibold">Adrian &amp; Cristine</p>
+            <p class="mt-1 text-[10px] font-semibold tracking-[0.28em] text-wedding-slate uppercase">June 19, 2027 &bull; Manila</p>
+            <div class="preloader-progress-bar" aria-hidden="true">
+                <div class="preloader-progress-fill"></div>
+            </div>
+            <p class="mt-3 text-[9px] font-medium tracking-[0.22em] text-wedding-dusty uppercase">Unsealing Your Invitation...</p>
         </div>
-        <p class="mt-6 font-serif text-lg tracking-[0.22em] text-wedding-navy uppercase">Adrian &amp; Cristine</p>
-        <p class="mt-1.5 text-[10px] font-semibold tracking-[0.26em] text-wedding-slate uppercase text-center px-4">Account Status: Active &bull; Irrevocable &bull; Eternal</p>
     </div>
 
     <!-- Main Seamless Invitation Stage -->
@@ -512,6 +630,15 @@
         <!-- Prenup Video Player inside Bottom Frosted Card -->
         <section class="video-overlay-zone" aria-label="Adrian & Cristine Prenup Film">
             <div class="video-frame-shell">
+                <iframe id="prenupVideoIframe"
+                        src="https://www.youtube.com/embed/sdcPIzZUryA?autoplay=0&rel=0&modestbranding=1&playsinline=1&controls=1"
+                        title="Adrian & Cristine Prenup Film"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen></iframe>
+            </div>
+        </section>
+    </main>
+
     <!-- Floating Live Countdown & Ambient Piano Pill (Bottom-Right Corner) -->
     <div class="fixed bottom-4 right-4 z-40 flex items-center gap-2">
         <button id="ambientMusicToggleBtn"
@@ -731,9 +858,14 @@
                                             <p class="text-[9px] tracking-[0.24em] uppercase text-sky-200/80">Official Wedding Pass</p>
                                             <p class="font-serif text-lg font-semibold tracking-wide">Adrian &amp; Cristine</p>
                                         </div>
-                                        <span id="passSeatsBadge" class="px-2.5 py-1 rounded-full bg-white/15 text-[10px] font-bold tracking-wider uppercase">
-                                            1 Seat
-                                        </span>
+                                        <div class="flex items-center gap-1.5">
+                                            <span id="passTableBadge" class="hidden px-2.5 py-1 rounded-full bg-amber-300/20 text-amber-200 border border-amber-200/30 text-[10px] font-bold tracking-wider uppercase">
+                                                Table —
+                                            </span>
+                                            <span id="passSeatsBadge" class="px-2.5 py-1 rounded-full bg-white/15 text-[10px] font-bold tracking-wider uppercase">
+                                                1 Seat
+                                            </span>
+                                        </div>
                                     </div>
                                     <div class="py-3 space-y-1">
                                         <p class="text-[9px] uppercase tracking-widest text-sky-200/70">Reserved For</p>
@@ -910,7 +1042,19 @@
                             <div class="grid grid-cols-2 gap-2">
                                 <input id="newPlusOneInput" type="text" placeholder="Partner / Spouse (Optional)" class="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
                                 <input id="newPartyLabelInput" type="text" placeholder="Party Label (Optional)" class="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                            </div>
+                            <div id="extraFamilyMembersContainer" class="space-y-2"></div>
+                            <button id="addPartyBtn"
+                                    type="button"
+                                    class="w-full py-2.5 rounded-xl bg-wedding-navy hover:bg-wedding-slate text-white text-xs font-semibold tracking-wider uppercase transition cursor-pointer">
+                                + Add to Guest List
+                            </button>
+                        </div>
+
                         <!-- Invited Roster with Search, Wishes Filter, Live Sync & CSV Export -->
+                        </div>
+
+                        <!-- Invited Roster with Search, Wishes Filter, Table Tag, Print & CSV Export -->
                         <div class="bg-white rounded-2xl p-4 border border-stone-200/80 space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex items-center gap-1.5 bg-stone-100 p-1 rounded-xl">
@@ -926,13 +1070,20 @@
                                         <span>Wishes &amp; Songs</span>
                                     </button>
                                 </div>
-                                <div class="flex items-center gap-1.5">
+                                <div class="flex flex-wrap items-center gap-1.5">
                                     <button id="liveSyncNowBtn"
                                             type="button"
                                             title="Pull latest RSVPs from Google Sheet"
                                             class="px-2.5 py-1.5 rounded-lg bg-wedding-cream hover:bg-stone-200/80 text-wedding-navy border border-stone-200 text-[10px] font-semibold tracking-wider uppercase flex items-center gap-1 transition cursor-pointer">
                                         <i data-lucide="refresh-cw" class="w-3 h-3"></i>
                                         <span>Sync Sheet</span>
+                                    </button>
+                                    <button id="printGuestListBtn"
+                                            type="button"
+                                            title="Print or Save Printable Guest & Table Seating Sheet"
+                                            class="px-2.5 py-1.5 rounded-lg bg-wedding-navy hover:bg-wedding-slate text-white text-[10px] font-semibold tracking-wider uppercase flex items-center gap-1 transition cursor-pointer">
+                                        <i data-lucide="printer" class="w-3 h-3"></i>
+                                        <span>Print List</span>
                                     </button>
                                     <button id="exportCsvBtn"
                                             type="button"
@@ -946,10 +1097,10 @@
                                 <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                                 <input id="hostRosterSearchInput"
                                        type="text"
-                                       placeholder="Filter roster by name, surname, or status..."
+                                       placeholder="Filter roster by name, table #, or status..."
                                        class="w-full pl-8 pr-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
                             </div>
-                            <div id="hostGuestTable" class="space-y-2 max-h-60 overflow-y-auto custom-scroll pr-1"></div>
+                            <div id="hostGuestTable" class="space-y-2 max-h-64 overflow-y-auto custom-scroll pr-1"></div>
                         </div>
 
                         <!-- Prenup Video & Venue Pins Configuration -->
@@ -1032,118 +1183,118 @@
         };
 
         const DEFAULT_HOUSEHOLDS = [
-            { id: "p-001", partyLabel: "Girlie Agustin", members: ["Girlie Agustin"], status: "pending", confirmedMembers: ["Girlie Agustin"], contact: "", wishes: "" },
-            { id: "p-002", partyLabel: "Ms. Ami Alba & Mr. Del Alba", members: ["Ms. Ami Alba", "Mr. Del Alba"], status: "pending", confirmedMembers: ["Ms. Ami Alba", "Mr. Del Alba"], contact: "", wishes: "" },
-            { id: "p-003", partyLabel: "Mr. Arnold Alba", members: ["Mr. Arnold Alba"], status: "pending", confirmedMembers: ["Mr. Arnold Alba"], contact: "", wishes: "" },
-            { id: "p-004", partyLabel: "Arthur Alba", members: ["Arthur Alba"], status: "pending", confirmedMembers: ["Arthur Alba"], contact: "", wishes: "" },
-            { id: "p-005", partyLabel: "Mrs. Gen Alba", members: ["Mrs. Gen Alba"], status: "pending", confirmedMembers: ["Mrs. Gen Alba"], contact: "", wishes: "" },
-            { id: "p-006", partyLabel: "Mrs. Jenny Alba", members: ["Mrs. Jenny Alba"], status: "pending", confirmedMembers: ["Mrs. Jenny Alba"], contact: "", wishes: "" },
-            { id: "p-007", partyLabel: "Mrs. Leleng Alba", members: ["Mrs. Leleng Alba"], status: "pending", confirmedMembers: ["Mrs. Leleng Alba"], contact: "", wishes: "" },
-            { id: "p-008", partyLabel: "Ms. Wilma Amerna & Mr. Marlon Amerna", members: ["Ms. Wilma Amerna", "Mr. Marlon Amerna"], status: "pending", confirmedMembers: ["Ms. Wilma Amerna", "Mr. Marlon Amerna"], contact: "", wishes: "" },
-            { id: "p-009", partyLabel: "Ian Andrew", members: ["Ian Andrew"], status: "pending", confirmedMembers: ["Ian Andrew"], contact: "", wishes: "" },
-            { id: "p-010", partyLabel: "Reymel Aquino", members: ["Reymel Aquino"], status: "pending", confirmedMembers: ["Reymel Aquino"], contact: "", wishes: "" },
-            { id: "p-011", partyLabel: "Alecks Aracan", members: ["Alecks Aracan"], status: "pending", confirmedMembers: ["Alecks Aracan"], contact: "", wishes: "" },
-            { id: "p-012", partyLabel: "Ruel Austerio", members: ["Ruel Austerio"], status: "pending", confirmedMembers: ["Ruel Austerio"], contact: "", wishes: "" },
-            { id: "p-013", partyLabel: "Harley Bagos & Nhadine Bagos", members: ["Harley Bagos", "Nhadine Bagos"], status: "pending", confirmedMembers: ["Harley Bagos", "Nhadine Bagos"], contact: "", wishes: "" },
-            { id: "p-014", partyLabel: "Kate Baladad", members: ["Kate Baladad"], status: "pending", confirmedMembers: ["Kate Baladad"], contact: "", wishes: "" },
-            { id: "p-015", partyLabel: "Brandon Balbada", members: ["Brandon Balbada"], status: "pending", confirmedMembers: ["Brandon Balbada"], contact: "", wishes: "" },
-            { id: "p-016", partyLabel: "Mrs. Teresita Balbuena & Mr. Fernando Valbuena", members: ["Mrs. Teresita Balbuena", "Mr. Fernando Valbuena"], status: "pending", confirmedMembers: ["Mrs. Teresita Balbuena", "Mr. Fernando Valbuena"], contact: "", wishes: "" },
-            { id: "p-017", partyLabel: "Ina Balilla", members: ["Ina Balilla"], status: "pending", confirmedMembers: ["Ina Balilla"], contact: "", wishes: "" },
-            { id: "p-018", partyLabel: "Eunice Banares", members: ["Eunice Banares"], status: "pending", confirmedMembers: ["Eunice Banares"], contact: "", wishes: "" },
-            { id: "p-019", partyLabel: "Michael Bautista & Rachel Bautista", members: ["Michael Bautista", "Rachel Bautista"], status: "pending", confirmedMembers: ["Michael Bautista", "Rachel Bautista"], contact: "", wishes: "" },
-            { id: "p-020", partyLabel: "Jovelleene Beatingo & Ron Briones", members: ["Jovelleene Beatingo", "Ron Briones"], status: "pending", confirmedMembers: ["Jovelleene Beatingo", "Ron Briones"], contact: "", wishes: "" },
-            { id: "p-021", partyLabel: "Mr. Narsal Belarmino", members: ["Mr. Narsal Belarmino", "Guest of Narsal Belarmino"], status: "pending", confirmedMembers: ["Mr. Narsal Belarmino", "Guest of Narsal Belarmino"], contact: "", wishes: "" },
-            { id: "p-022", partyLabel: "Jayman Bernal", members: ["Jayman Bernal"], status: "pending", confirmedMembers: ["Jayman Bernal"], contact: "", wishes: "" },
-            { id: "p-023", partyLabel: "Jesus Biagtan & Ligaya Biagtan", members: ["Jesus Biagtan", "Ligaya Biagtan"], status: "pending", confirmedMembers: ["Jesus Biagtan", "Ligaya Biagtan"], contact: "", wishes: "" },
-            { id: "p-024", partyLabel: "Jay Ann Bonggot & Jann Dela Paz", members: ["Jay Ann Bonggot", "Jann Dela Paz"], status: "pending", confirmedMembers: ["Jay Ann Bonggot", "Jann Dela Paz"], contact: "", wishes: "" },
-            { id: "p-025", partyLabel: "Mathew Bueno", members: ["Mathew Bueno"], status: "pending", confirmedMembers: ["Mathew Bueno"], contact: "", wishes: "" },
-            { id: "p-026", partyLabel: "Jennifer Capati & Family", members: ["Jennifer Capati", "Guest of Jennifer Capati", "Aki Mamador"], status: "pending", confirmedMembers: ["Jennifer Capati", "Guest of Jennifer Capati", "Aki Mamador"], contact: "", wishes: "" },
-            { id: "p-027", partyLabel: "Atty. Pao Casim", members: ["Atty. Pao Casim"], status: "pending", confirmedMembers: ["Atty. Pao Casim"], contact: "", wishes: "" },
-            { id: "p-028", partyLabel: "Chris Cometa & Luisa Cometa", members: ["Chris Cometa", "Luisa Cometa"], status: "pending", confirmedMembers: ["Chris Cometa", "Luisa Cometa"], contact: "", wishes: "" },
-            { id: "p-029", partyLabel: "Mr. Christian Cruz", members: ["Mr. Christian Cruz"], status: "pending", confirmedMembers: ["Mr. Christian Cruz"], contact: "", wishes: "" },
-            { id: "p-030", partyLabel: "Kimberly Daiz", members: ["Kimberly Daiz"], status: "pending", confirmedMembers: ["Kimberly Daiz"], contact: "", wishes: "" },
-            { id: "p-031", partyLabel: "Clarabelle Dalimit", members: ["Clarabelle Dalimit"], status: "pending", confirmedMembers: ["Clarabelle Dalimit"], contact: "", wishes: "" },
-            { id: "p-032", partyLabel: "The Dangan Family", members: ["Mr. Edward Dangan", "Mrs. Jazel Dangan", "Ethan Dangan", "Evan Dangan", "Ellie Dangan"], status: "pending", confirmedMembers: ["Mr. Edward Dangan", "Mrs. Jazel Dangan", "Ethan Dangan", "Evan Dangan", "Ellie Dangan"], contact: "", wishes: "" },
-            { id: "p-033", partyLabel: "Isay De Guzman & Timothy De Guzman", members: ["Isay De Guzman", "Timothy De Guzman"], status: "pending", confirmedMembers: ["Isay De Guzman", "Timothy De Guzman"], contact: "", wishes: "" },
-            { id: "p-034", partyLabel: "Virginia Del Rosario", members: ["Virginia Del Rosario"], status: "pending", confirmedMembers: ["Virginia Del Rosario"], contact: "", wishes: "" },
-            { id: "p-035", partyLabel: "Edward Discaliar & Razel Discaliar", members: ["Edward Discaliar", "Razel Discaliar"], status: "pending", confirmedMembers: ["Edward Discaliar", "Razel Discaliar"], contact: "", wishes: "" },
-            { id: "p-036", partyLabel: "Maribeth Doroin", members: ["Maribeth Doroin"], status: "pending", confirmedMembers: ["Maribeth Doroin"], contact: "", wishes: "" },
-            { id: "p-037", partyLabel: "Mr. Jabin Ferrera", members: ["Mr. Jabin Ferrera"], status: "pending", confirmedMembers: ["Mr. Jabin Ferrera"], contact: "", wishes: "" },
-            { id: "p-038", partyLabel: "Edgar Francisco", members: ["Edgar Francisco"], status: "pending", confirmedMembers: ["Edgar Francisco"], contact: "", wishes: "" },
-            { id: "p-039", partyLabel: "Ronniel Gamboa", members: ["Ronniel Gamboa"], status: "pending", confirmedMembers: ["Ronniel Gamboa"], contact: "", wishes: "" },
-            { id: "p-040", partyLabel: "Alma Gerarcas", members: ["Alma Gerarcas"], status: "pending", confirmedMembers: ["Alma Gerarcas"], contact: "", wishes: "" },
-            { id: "p-041", partyLabel: "Mr. Antonio Geromiano", members: ["Mr. Antonio Geromiano", "Guest of Antonio Geromiano"], status: "pending", confirmedMembers: ["Mr. Antonio Geromiano", "Guest of Antonio Geromiano"], contact: "", wishes: "" },
-            { id: "p-042", partyLabel: "Mr. Edgar Geromiano & Mrs. Annaliza Geromiano", members: ["Mr. Edgar Geromiano", "Mrs. Annaliza Geromiano"], status: "pending", confirmedMembers: ["Mr. Edgar Geromiano", "Mrs. Annaliza Geromiano"], contact: "", wishes: "" },
-            { id: "p-043", partyLabel: "Mrs. Michelle Gobot & Mr. Lito Gobot", members: ["Mrs. Michelle Gobot", "Mr. Lito Gobot"], status: "pending", confirmedMembers: ["Mrs. Michelle Gobot", "Mr. Lito Gobot"], contact: "", wishes: "" },
-            { id: "p-044", partyLabel: "Joana Grospe", members: ["Joana Grospe"], status: "pending", confirmedMembers: ["Joana Grospe"], contact: "", wishes: "" },
-            { id: "p-045", partyLabel: "Jomari Gulayao", members: ["Jomari Gulayao", "Guest of Jomari Gulayao"], status: "pending", confirmedMembers: ["Jomari Gulayao", "Guest of Jomari Gulayao"], contact: "", wishes: "" },
-            { id: "p-046", partyLabel: "Samuel Hermosura", members: ["Samuel Hermosura"], status: "pending", confirmedMembers: ["Samuel Hermosura"], contact: "", wishes: "" },
-            { id: "p-047", partyLabel: "Alicia Higashi & Mr. Lee Quintangon", members: ["Alicia Higashi", "Mr. Lee Quintangon"], status: "pending", confirmedMembers: ["Alicia Higashi", "Mr. Lee Quintangon"], contact: "", wishes: "" },
-            { id: "p-048", partyLabel: "Mrs. Myra Ignacio & Mr. Ronnie Salvador", members: ["Mrs. Myra Ignacio", "Mr. Ronnie Salvador"], status: "pending", confirmedMembers: ["Mrs. Myra Ignacio", "Mr. Ronnie Salvador"], contact: "", wishes: "" },
-            { id: "p-049", partyLabel: "Azumi Iwai & Jim Aquino", members: ["Azumi Iwai", "Jim Aquino"], status: "pending", confirmedMembers: ["Azumi Iwai", "Jim Aquino"], contact: "", wishes: "" },
-            { id: "p-050", partyLabel: "Sofia Jeffers & Family", members: ["Sofia Jeffers", "Guest of Sofia Jeffers", "Miguel Jeffers"], status: "pending", confirmedMembers: ["Sofia Jeffers", "Guest of Sofia Jeffers", "Miguel Jeffers"], contact: "", wishes: "" },
-            { id: "p-051", partyLabel: "The Johnson Family", members: ["Mrs. Jlyn Michelle Johnson", "Mr. Tom Johnson", "Makena Johnson", "Kimari Johnson", "Issabela Johnson"], status: "pending", confirmedMembers: ["Mrs. Jlyn Michelle Johnson", "Mr. Tom Johnson", "Makena Johnson", "Kimari Johnson", "Issabela Johnson"], contact: "", wishes: "" },
-            { id: "p-052", partyLabel: "Imelda Lacdao", members: ["Imelda Lacdao"], status: "pending", confirmedMembers: ["Imelda Lacdao"], contact: "", wishes: "" },
-            { id: "p-053", partyLabel: "Dante Lastrilla & Christy Lastrilla", members: ["Dante Lastrilla", "Christy Lastrilla"], status: "pending", confirmedMembers: ["Dante Lastrilla", "Christy Lastrilla"], contact: "", wishes: "" },
-            { id: "p-054", partyLabel: "The Laudato Family", members: ["Arnold Laudato", "Linda Laudato", "Ben Laudato"], status: "pending", confirmedMembers: ["Arnold Laudato", "Linda Laudato", "Ben Laudato"], contact: "", wishes: "" },
-            { id: "p-055", partyLabel: "Althea Liu", members: ["Althea Liu"], status: "pending", confirmedMembers: ["Althea Liu"], contact: "", wishes: "" },
-            { id: "p-056", partyLabel: "Mary Grace Llantero & Michael Porcincula", members: ["Mary Grace Llantero", "Michael Porcincula"], status: "pending", confirmedMembers: ["Mary Grace Llantero", "Michael Porcincula"], contact: "", wishes: "" },
-            { id: "p-057", partyLabel: "Angelica Lozada", members: ["Angelica Lozada"], status: "pending", confirmedMembers: ["Angelica Lozada"], contact: "", wishes: "" },
-            { id: "p-058", partyLabel: "Maecee Lu", members: ["Maecee Lu", "Guest of Maecee Lu"], status: "pending", confirmedMembers: ["Maecee Lu", "Guest of Maecee Lu"], contact: "", wishes: "" },
-            { id: "p-059", partyLabel: "Clariben Magnayon", members: ["Clariben Magnayon"], status: "pending", confirmedMembers: ["Clariben Magnayon"], contact: "", wishes: "" },
-            { id: "p-060", partyLabel: "Eya Manabat", members: ["Eya Manabat"], status: "pending", confirmedMembers: ["Eya Manabat"], contact: "", wishes: "" },
-            { id: "p-061", partyLabel: "Nanding Manabat", members: ["Nanding Manabat"], status: "pending", confirmedMembers: ["Nanding Manabat"], contact: "", wishes: "" },
-            { id: "p-062", partyLabel: "Jonathan Mananes", members: ["Jonathan Mananes"], status: "pending", confirmedMembers: ["Jonathan Mananes"], contact: "", wishes: "" },
-            { id: "p-063", partyLabel: "Raffy Mangubat", members: ["Raffy Mangubat"], status: "pending", confirmedMembers: ["Raffy Mangubat"], contact: "", wishes: "" },
-            { id: "p-064", partyLabel: "Ms. Jheck Modales", members: ["Ms. Jheck Modales"], status: "pending", confirmedMembers: ["Ms. Jheck Modales"], contact: "", wishes: "" },
-            { id: "p-065", partyLabel: "Mr. Danilo Mojica & Ms. Kimberly Dais", members: ["Mr. Danilo Mojica", "Ms. Kimberly Dais"], status: "pending", confirmedMembers: ["Mr. Danilo Mojica", "Ms. Kimberly Dais"], contact: "", wishes: "" },
-            { id: "p-066", partyLabel: "Mrs. Jhena Morato", members: ["Mrs. Jhena Morato"], status: "pending", confirmedMembers: ["Mrs. Jhena Morato"], contact: "", wishes: "" },
-            { id: "p-067", partyLabel: "Allan Mike Natividad", members: ["Allan Mike Natividad"], status: "pending", confirmedMembers: ["Allan Mike Natividad"], contact: "", wishes: "" },
-            { id: "p-068", partyLabel: "Diana Natividad", members: ["Diana Natividad"], status: "pending", confirmedMembers: ["Diana Natividad"], contact: "", wishes: "" },
-            { id: "p-069", partyLabel: "Gem Natividad", members: ["Gem Natividad"], status: "pending", confirmedMembers: ["Gem Natividad"], contact: "", wishes: "" },
-            { id: "p-070", partyLabel: "Iking Natividad & Jane Natividad", members: ["Iking Natividad", "Jane Natividad"], status: "pending", confirmedMembers: ["Iking Natividad", "Jane Natividad"], contact: "", wishes: "" },
-            { id: "p-071", partyLabel: "Katherine Natividad", members: ["Katherine Natividad"], status: "pending", confirmedMembers: ["Katherine Natividad"], contact: "", wishes: "" },
-            { id: "p-072", partyLabel: "Marlene Natividad", members: ["Marlene Natividad"], status: "pending", confirmedMembers: ["Marlene Natividad"], contact: "", wishes: "" },
-            { id: "p-073", partyLabel: "Tina Natividad & Kagawad", members: ["Tina Natividad", "Kagawad"], status: "pending", confirmedMembers: ["Tina Natividad", "Kagawad"], contact: "", wishes: "" },
-            { id: "p-074", partyLabel: "Melchor Nelmida & Criselda Nelmida", members: ["Melchor Nelmida", "Criselda Nelmida"], status: "pending", confirmedMembers: ["Melchor Nelmida", "Criselda Nelmida"], contact: "", wishes: "" },
-            { id: "p-075", partyLabel: "Bianca Oruga & Earl Oruga", members: ["Bianca Oruga", "Earl Oruga"], status: "pending", confirmedMembers: ["Bianca Oruga", "Earl Oruga"], contact: "", wishes: "" },
-            { id: "p-076", partyLabel: "Andrei Pacheco", members: ["Andrei Pacheco"], status: "pending", confirmedMembers: ["Andrei Pacheco"], contact: "", wishes: "" },
-            { id: "p-077", partyLabel: "Ms. Cha Parra", members: ["Ms. Cha Parra"], status: "pending", confirmedMembers: ["Ms. Cha Parra"], contact: "", wishes: "" },
-            { id: "p-078", partyLabel: "Mr. Ranel Posia", members: ["Mr. Ranel Posia"], status: "pending", confirmedMembers: ["Mr. Ranel Posia"], contact: "", wishes: "" },
-            { id: "p-079", partyLabel: "Matthew Quirante", members: ["Matthew Quirante"], status: "pending", confirmedMembers: ["Matthew Quirante"], contact: "", wishes: "" },
-            { id: "p-080", partyLabel: "Abi Ramos & Ejay Pega", members: ["Abi Ramos", "Ejay Pega"], status: "pending", confirmedMembers: ["Abi Ramos", "Ejay Pega"], contact: "", wishes: "" },
-            { id: "p-081", partyLabel: "Jerry Relano & Nelly Relano", members: ["Jerry Relano", "Nelly Relano"], status: "pending", confirmedMembers: ["Jerry Relano", "Nelly Relano"], contact: "", wishes: "" },
-            { id: "p-082", partyLabel: "Bianca Rellora", members: ["Bianca Rellora"], status: "pending", confirmedMembers: ["Bianca Rellora"], contact: "", wishes: "" },
-            { id: "p-083", partyLabel: "Arnessa Resueno", members: ["Arnessa Resueno"], status: "pending", confirmedMembers: ["Arnessa Resueno"], contact: "", wishes: "" },
-            { id: "p-084", partyLabel: "Dhell Rosal", members: ["Dhell Rosal"], status: "pending", confirmedMembers: ["Dhell Rosal"], contact: "", wishes: "" },
-            { id: "p-085", partyLabel: "Andria Rosales", members: ["Andria Rosales"], status: "pending", confirmedMembers: ["Andria Rosales"], contact: "", wishes: "" },
-            { id: "p-086", partyLabel: "Nichole Sales & Arjie Duma", members: ["Nichole Sales", "Arjie Duma"], status: "pending", confirmedMembers: ["Nichole Sales", "Arjie Duma"], contact: "", wishes: "" },
-            { id: "p-087", partyLabel: "Primo Sarancalao", members: ["Primo Sarancalao"], status: "pending", confirmedMembers: ["Primo Sarancalao"], contact: "", wishes: "" },
-            { id: "p-088", partyLabel: "Mrs. Rose Sargan", members: ["Mrs. Rose Sargan", "Guest of Rose Sargan"], status: "pending", confirmedMembers: ["Mrs. Rose Sargan", "Guest of Rose Sargan"], contact: "", wishes: "" },
-            { id: "p-089", partyLabel: "Jim Siaron", members: ["Jim Siaron"], status: "pending", confirmedMembers: ["Jim Siaron"], contact: "", wishes: "" },
-            { id: "p-090", partyLabel: "Cristine Sicson & Adrian Agustin", members: ["Cristine Sicson", "Adrian Agustin"], status: "attending", confirmedMembers: ["Cristine Sicson", "Adrian Agustin"], contact: "adrianagustin1920@gmail.com", wishes: "" },
-            { id: "p-091", partyLabel: "Czedrick Sicson", members: ["Czedrick Sicson"], status: "pending", confirmedMembers: ["Czedrick Sicson"], contact: "", wishes: "" },
-            { id: "p-092", partyLabel: "Ella Sicson", members: ["Ella Sicson"], status: "pending", confirmedMembers: ["Ella Sicson"], contact: "", wishes: "" },
-            { id: "p-093", partyLabel: "Jhun Sicson", members: ["Jhun Sicson"], status: "pending", confirmedMembers: ["Jhun Sicson"], contact: "", wishes: "" },
-            { id: "p-094", partyLabel: "Mina Sicson", members: ["Mina Sicson"], status: "pending", confirmedMembers: ["Mina Sicson"], contact: "", wishes: "" },
-            { id: "p-095", partyLabel: "Mr. Mintherey Sicson", members: ["Mr. Mintherey Sicson"], status: "pending", confirmedMembers: ["Mr. Mintherey Sicson"], contact: "", wishes: "" },
-            { id: "p-096", partyLabel: "Thery Sicson", members: ["Thery Sicson"], status: "pending", confirmedMembers: ["Thery Sicson"], contact: "", wishes: "" },
-            { id: "p-097", partyLabel: "Mr. Gerry Sumalinog & Ms. Nerissa Sarangay", members: ["Mr. Gerry Sumalinog", "Ms. Nerissa Sarangay"], status: "pending", confirmedMembers: ["Mr. Gerry Sumalinog", "Ms. Nerissa Sarangay"], contact: "", wishes: "" },
-            { id: "p-098", partyLabel: "Ms. Ailene Tabagan", members: ["Ms. Ailene Tabagan"], status: "pending", confirmedMembers: ["Ms. Ailene Tabagan"], contact: "", wishes: "" },
-            { id: "p-099", partyLabel: "Chito Tanega", members: ["Chito Tanega"], status: "pending", confirmedMembers: ["Chito Tanega"], contact: "", wishes: "" },
-            { id: "p-100", partyLabel: "Joyce Ann Tanega", members: ["Joyce Ann Tanega"], status: "pending", confirmedMembers: ["Joyce Ann Tanega"], contact: "", wishes: "" },
-            { id: "p-101", partyLabel: "The Tanega Family", members: ["Lyla Tanega", "Jason Tanega", "Kiel Tanega"], status: "pending", confirmedMembers: ["Lyla Tanega", "Jason Tanega", "Kiel Tanega"], contact: "", wishes: "" },
-            { id: "p-102", partyLabel: "Jennifer Tiburcio", members: ["Jennifer Tiburcio"], status: "pending", confirmedMembers: ["Jennifer Tiburcio"], contact: "", wishes: "" },
-            { id: "p-103", partyLabel: "Mrs. Jas Tizon", members: ["Mrs. Jas Tizon", "Guest of Jas Tizon"], status: "pending", confirmedMembers: ["Mrs. Jas Tizon", "Guest of Jas Tizon"], contact: "", wishes: "" },
-            { id: "p-104", partyLabel: "Kyce Tizon & Chrisanta Valencia", members: ["Kyce Tizon", "Chrisanta Valencia"], status: "pending", confirmedMembers: ["Kyce Tizon", "Chrisanta Valencia"], contact: "", wishes: "" },
-            { id: "p-105", partyLabel: "Ms. Camille Triumpo & Mr. Joshua Camangyan", members: ["Ms. Camille Triumpo", "Mr. Joshua Camangyan"], status: "pending", confirmedMembers: ["Ms. Camille Triumpo", "Mr. Joshua Camangyan"], contact: "", wishes: "" },
-            { id: "p-106", partyLabel: "Abby Ursua", members: ["Abby Ursua"], status: "pending", confirmedMembers: ["Abby Ursua"], contact: "", wishes: "" },
-            { id: "p-107", partyLabel: "Ms. Maki Van Eker & Mr. Lyle Fontelo", members: ["Ms. Maki Van Eker", "Mr. Lyle Fontelo"], status: "pending", confirmedMembers: ["Ms. Maki Van Eker", "Mr. Lyle Fontelo"], contact: "", wishes: "" },
-            { id: "p-108", partyLabel: "George Villaflor", members: ["George Villaflor"], status: "pending", confirmedMembers: ["George Villaflor"], contact: "", wishes: "" },
-            { id: "p-109", partyLabel: "Badeth Villanueva", members: ["Badeth Villanueva"], status: "pending", confirmedMembers: ["Badeth Villanueva"], contact: "", wishes: "" },
-            { id: "p-110", partyLabel: "Angeline Villaruel", members: ["Angeline Villaruel", "Guest of Angeline Villaruel"], status: "pending", confirmedMembers: ["Angeline Villaruel", "Guest of Angeline Villaruel"], contact: "", wishes: "" },
-            { id: "p-111", partyLabel: "Mr. Jovenal Ylarde", members: ["Mr. Jovenal Ylarde"], status: "pending", confirmedMembers: ["Mr. Jovenal Ylarde"], contact: "", wishes: "" },
-            { id: "p-112", partyLabel: "The Zamesa Family", members: ["Carina Zamesa", "Borsi Zamesa", "Borsia Zamesa", "Fiel Zamesa", "Prisca Zamesa"], status: "pending", confirmedMembers: ["Carina Zamesa", "Borsi Zamesa", "Borsia Zamesa", "Fiel Zamesa", "Prisca Zamesa"], contact: "", wishes: "" }
+            { id: "p-001", partyLabel: "Girlie Agustin", members: ["Girlie Agustin"], status: "pending", confirmedMembers: ["Girlie Agustin"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-002", partyLabel: "Ms. Ami Alba & Mr. Del Alba", members: ["Ms. Ami Alba", "Mr. Del Alba"], status: "pending", confirmedMembers: ["Ms. Ami Alba", "Mr. Del Alba"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-003", partyLabel: "Mr. Arnold Alba", members: ["Mr. Arnold Alba"], status: "pending", confirmedMembers: ["Mr. Arnold Alba"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-004", partyLabel: "Arthur Alba", members: ["Arthur Alba"], status: "pending", confirmedMembers: ["Arthur Alba"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-005", partyLabel: "Mrs. Gen Alba", members: ["Mrs. Gen Alba"], status: "pending", confirmedMembers: ["Mrs. Gen Alba"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-006", partyLabel: "Mrs. Jenny Alba", members: ["Mrs. Jenny Alba"], status: "pending", confirmedMembers: ["Mrs. Jenny Alba"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-007", partyLabel: "Mrs. Leleng Alba", members: ["Mrs. Leleng Alba"], status: "pending", confirmedMembers: ["Mrs. Leleng Alba"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-008", partyLabel: "Ms. Wilma Amerna & Mr. Marlon Amerna", members: ["Ms. Wilma Amerna", "Mr. Marlon Amerna"], status: "pending", confirmedMembers: ["Ms. Wilma Amerna", "Mr. Marlon Amerna"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-009", partyLabel: "Ian Andrew", members: ["Ian Andrew"], status: "pending", confirmedMembers: ["Ian Andrew"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-010", partyLabel: "Reymel Aquino", members: ["Reymel Aquino"], status: "pending", confirmedMembers: ["Reymel Aquino"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-011", partyLabel: "Alecks Aracan", members: ["Alecks Aracan"], status: "pending", confirmedMembers: ["Alecks Aracan"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-012", partyLabel: "Ruel Austerio", members: ["Ruel Austerio"], status: "pending", confirmedMembers: ["Ruel Austerio"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-013", partyLabel: "Harley Bagos & Nhadine Bagos", members: ["Harley Bagos", "Nhadine Bagos"], status: "pending", confirmedMembers: ["Harley Bagos", "Nhadine Bagos"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-014", partyLabel: "Kate Baladad", members: ["Kate Baladad"], status: "pending", confirmedMembers: ["Kate Baladad"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-015", partyLabel: "Brandon Balbada", members: ["Brandon Balbada"], status: "pending", confirmedMembers: ["Brandon Balbada"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-016", partyLabel: "Mrs. Teresita Balbuena & Mr. Fernando Valbuena", members: ["Mrs. Teresita Balbuena", "Mr. Fernando Valbuena"], status: "pending", confirmedMembers: ["Mrs. Teresita Balbuena", "Mr. Fernando Valbuena"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-017", partyLabel: "Ina Balilla", members: ["Ina Balilla"], status: "pending", confirmedMembers: ["Ina Balilla"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-018", partyLabel: "Eunice Banares", members: ["Eunice Banares"], status: "pending", confirmedMembers: ["Eunice Banares"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-019", partyLabel: "Michael Bautista & Rachel Bautista", members: ["Michael Bautista", "Rachel Bautista"], status: "pending", confirmedMembers: ["Michael Bautista", "Rachel Bautista"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-020", partyLabel: "Jovelleene Beatingo & Ron Briones", members: ["Jovelleene Beatingo", "Ron Briones"], status: "pending", confirmedMembers: ["Jovelleene Beatingo", "Ron Briones"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-021", partyLabel: "Mr. Narsal Belarmino", members: ["Mr. Narsal Belarmino", "Guest of Narsal Belarmino"], status: "pending", confirmedMembers: ["Mr. Narsal Belarmino", "Guest of Narsal Belarmino"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-022", partyLabel: "Jayman Bernal", members: ["Jayman Bernal"], status: "pending", confirmedMembers: ["Jayman Bernal"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-023", partyLabel: "Jesus Biagtan & Ligaya Biagtan", members: ["Jesus Biagtan", "Ligaya Biagtan"], status: "pending", confirmedMembers: ["Jesus Biagtan", "Ligaya Biagtan"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-024", partyLabel: "Jay Ann Bonggot & Jann Dela Paz", members: ["Jay Ann Bonggot", "Jann Dela Paz"], status: "pending", confirmedMembers: ["Jay Ann Bonggot", "Jann Dela Paz"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-025", partyLabel: "Mathew Bueno", members: ["Mathew Bueno"], status: "pending", confirmedMembers: ["Mathew Bueno"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-026", partyLabel: "Jennifer Capati & Family", members: ["Jennifer Capati", "Guest of Jennifer Capati", "Aki Mamador"], status: "pending", confirmedMembers: ["Jennifer Capati", "Guest of Jennifer Capati", "Aki Mamador"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-027", partyLabel: "Atty. Pao Casim", members: ["Atty. Pao Casim"], status: "pending", confirmedMembers: ["Atty. Pao Casim"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-028", partyLabel: "Chris Cometa & Luisa Cometa", members: ["Chris Cometa", "Luisa Cometa"], status: "pending", confirmedMembers: ["Chris Cometa", "Luisa Cometa"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-029", partyLabel: "Mr. Christian Cruz", members: ["Mr. Christian Cruz"], status: "pending", confirmedMembers: ["Mr. Christian Cruz"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-030", partyLabel: "Kimberly Daiz", members: ["Kimberly Daiz"], status: "pending", confirmedMembers: ["Kimberly Daiz"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-031", partyLabel: "Clarabelle Dalimit", members: ["Clarabelle Dalimit"], status: "pending", confirmedMembers: ["Clarabelle Dalimit"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-032", partyLabel: "The Dangan Family", members: ["Mr. Edward Dangan", "Mrs. Jazel Dangan", "Ethan Dangan", "Evan Dangan", "Ellie Dangan"], status: "pending", confirmedMembers: ["Mr. Edward Dangan", "Mrs. Jazel Dangan", "Ethan Dangan", "Evan Dangan", "Ellie Dangan"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-033", partyLabel: "Isay De Guzman & Timothy De Guzman", members: ["Isay De Guzman", "Timothy De Guzman"], status: "pending", confirmedMembers: ["Isay De Guzman", "Timothy De Guzman"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-034", partyLabel: "Virginia Del Rosario", members: ["Virginia Del Rosario"], status: "pending", confirmedMembers: ["Virginia Del Rosario"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-035", partyLabel: "Edward Discaliar & Razel Discaliar", members: ["Edward Discaliar", "Razel Discaliar"], status: "pending", confirmedMembers: ["Edward Discaliar", "Razel Discaliar"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-036", partyLabel: "Maribeth Doroin", members: ["Maribeth Doroin"], status: "pending", confirmedMembers: ["Maribeth Doroin"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-037", partyLabel: "Mr. Jabin Ferrera", members: ["Mr. Jabin Ferrera"], status: "pending", confirmedMembers: ["Mr. Jabin Ferrera"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-038", partyLabel: "Edgar Francisco", members: ["Edgar Francisco"], status: "pending", confirmedMembers: ["Edgar Francisco"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-039", partyLabel: "Ronniel Gamboa", members: ["Ronniel Gamboa"], status: "pending", confirmedMembers: ["Ronniel Gamboa"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-040", partyLabel: "Alma Gerarcas", members: ["Alma Gerarcas"], status: "pending", confirmedMembers: ["Alma Gerarcas"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-041", partyLabel: "Mr. Antonio Geromiano", members: ["Mr. Antonio Geromiano", "Guest of Antonio Geromiano"], status: "pending", confirmedMembers: ["Mr. Antonio Geromiano", "Guest of Antonio Geromiano"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-042", partyLabel: "Mr. Edgar Geromiano & Mrs. Annaliza Geromiano", members: ["Mr. Edgar Geromiano", "Mrs. Annaliza Geromiano"], status: "pending", confirmedMembers: ["Mr. Edgar Geromiano", "Mrs. Annaliza Geromiano"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-043", partyLabel: "Mrs. Michelle Gobot & Mr. Lito Gobot", members: ["Mrs. Michelle Gobot", "Mr. Lito Gobot"], status: "pending", confirmedMembers: ["Mrs. Michelle Gobot", "Mr. Lito Gobot"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-044", partyLabel: "Joana Grospe", members: ["Joana Grospe"], status: "pending", confirmedMembers: ["Joana Grospe"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-045", partyLabel: "Jomari Gulayao", members: ["Jomari Gulayao", "Guest of Jomari Gulayao"], status: "pending", confirmedMembers: ["Jomari Gulayao", "Guest of Jomari Gulayao"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-046", partyLabel: "Samuel Hermosura", members: ["Samuel Hermosura"], status: "pending", confirmedMembers: ["Samuel Hermosura"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-047", partyLabel: "Alicia Higashi & Mr. Lee Quintangon", members: ["Alicia Higashi", "Mr. Lee Quintangon"], status: "pending", confirmedMembers: ["Alicia Higashi", "Mr. Lee Quintangon"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-048", partyLabel: "Mrs. Myra Ignacio & Mr. Ronnie Salvador", members: ["Mrs. Myra Ignacio", "Mr. Ronnie Salvador"], status: "pending", confirmedMembers: ["Mrs. Myra Ignacio", "Mr. Ronnie Salvador"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-049", partyLabel: "Azumi Iwai & Jim Aquino", members: ["Azumi Iwai", "Jim Aquino"], status: "pending", confirmedMembers: ["Azumi Iwai", "Jim Aquino"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-050", partyLabel: "Sofia Jeffers & Family", members: ["Sofia Jeffers", "Guest of Sofia Jeffers", "Miguel Jeffers"], status: "pending", confirmedMembers: ["Sofia Jeffers", "Guest of Sofia Jeffers", "Miguel Jeffers"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-051", partyLabel: "The Johnson Family", members: ["Mrs. Jlyn Michelle Johnson", "Mr. Tom Johnson", "Makena Johnson", "Kimari Johnson", "Issabela Johnson"], status: "pending", confirmedMembers: ["Mrs. Jlyn Michelle Johnson", "Mr. Tom Johnson", "Makena Johnson", "Kimari Johnson", "Issabela Johnson"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-052", partyLabel: "Imelda Lacdao", members: ["Imelda Lacdao"], status: "pending", confirmedMembers: ["Imelda Lacdao"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-053", partyLabel: "Dante Lastrilla & Christy Lastrilla", members: ["Dante Lastrilla", "Christy Lastrilla"], status: "pending", confirmedMembers: ["Dante Lastrilla", "Christy Lastrilla"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-054", partyLabel: "The Laudato Family", members: ["Arnold Laudato", "Linda Laudato", "Ben Laudato"], status: "pending", confirmedMembers: ["Arnold Laudato", "Linda Laudato", "Ben Laudato"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-055", partyLabel: "Althea Liu", members: ["Althea Liu"], status: "pending", confirmedMembers: ["Althea Liu"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-056", partyLabel: "Mary Grace Llantero & Michael Porcincula", members: ["Mary Grace Llantero", "Michael Porcincula"], status: "pending", confirmedMembers: ["Mary Grace Llantero", "Michael Porcincula"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-057", partyLabel: "Angelica Lozada", members: ["Angelica Lozada"], status: "pending", confirmedMembers: ["Angelica Lozada"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-058", partyLabel: "Maecee Lu", members: ["Maecee Lu", "Guest of Maecee Lu"], status: "pending", confirmedMembers: ["Maecee Lu", "Guest of Maecee Lu"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-059", partyLabel: "Clariben Magnayon", members: ["Clariben Magnayon"], status: "pending", confirmedMembers: ["Clariben Magnayon"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-060", partyLabel: "Eya Manabat", members: ["Eya Manabat"], status: "pending", confirmedMembers: ["Eya Manabat"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-061", partyLabel: "Nanding Manabat", members: ["Nanding Manabat"], status: "pending", confirmedMembers: ["Nanding Manabat"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-062", partyLabel: "Jonathan Mananes", members: ["Jonathan Mananes"], status: "pending", confirmedMembers: ["Jonathan Mananes"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-063", partyLabel: "Raffy Mangubat", members: ["Raffy Mangubat"], status: "pending", confirmedMembers: ["Raffy Mangubat"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-064", partyLabel: "Ms. Jheck Modales", members: ["Ms. Jheck Modales"], status: "pending", confirmedMembers: ["Ms. Jheck Modales"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-065", partyLabel: "Mr. Danilo Mojica & Ms. Kimberly Dais", members: ["Mr. Danilo Mojica", "Ms. Kimberly Dais"], status: "pending", confirmedMembers: ["Mr. Danilo Mojica", "Ms. Kimberly Dais"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-066", partyLabel: "Mrs. Jhena Morato", members: ["Mrs. Jhena Morato"], status: "pending", confirmedMembers: ["Mrs. Jhena Morato"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-067", partyLabel: "Allan Mike Natividad", members: ["Allan Mike Natividad"], status: "pending", confirmedMembers: ["Allan Mike Natividad"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-068", partyLabel: "Diana Natividad", members: ["Diana Natividad"], status: "pending", confirmedMembers: ["Diana Natividad"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-069", partyLabel: "Gem Natividad", members: ["Gem Natividad"], status: "pending", confirmedMembers: ["Gem Natividad"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-070", partyLabel: "Iking Natividad & Jane Natividad", members: ["Iking Natividad", "Jane Natividad"], status: "pending", confirmedMembers: ["Iking Natividad", "Jane Natividad"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-071", partyLabel: "Katherine Natividad", members: ["Katherine Natividad"], status: "pending", confirmedMembers: ["Katherine Natividad"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-072", partyLabel: "Marlene Natividad", members: ["Marlene Natividad"], status: "pending", confirmedMembers: ["Marlene Natividad"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-073", partyLabel: "Tina Natividad & Kagawad", members: ["Tina Natividad", "Kagawad"], status: "pending", confirmedMembers: ["Tina Natividad", "Kagawad"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-074", partyLabel: "Melchor Nelmida & Criselda Nelmida", members: ["Melchor Nelmida", "Criselda Nelmida"], status: "pending", confirmedMembers: ["Melchor Nelmida", "Criselda Nelmida"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-075", partyLabel: "Bianca Oruga & Earl Oruga", members: ["Bianca Oruga", "Earl Oruga"], status: "pending", confirmedMembers: ["Bianca Oruga", "Earl Oruga"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-076", partyLabel: "Andrei Pacheco", members: ["Andrei Pacheco"], status: "pending", confirmedMembers: ["Andrei Pacheco"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-077", partyLabel: "Ms. Cha Parra", members: ["Ms. Cha Parra"], status: "pending", confirmedMembers: ["Ms. Cha Parra"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-078", partyLabel: "Mr. Ranel Posia", members: ["Mr. Ranel Posia"], status: "pending", confirmedMembers: ["Mr. Ranel Posia"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-079", partyLabel: "Matthew Quirante", members: ["Matthew Quirante"], status: "pending", confirmedMembers: ["Matthew Quirante"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-080", partyLabel: "Abi Ramos & Ejay Pega", members: ["Abi Ramos", "Ejay Pega"], status: "pending", confirmedMembers: ["Abi Ramos", "Ejay Pega"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-081", partyLabel: "Jerry Relano & Nelly Relano", members: ["Jerry Relano", "Nelly Relano"], status: "pending", confirmedMembers: ["Jerry Relano", "Nelly Relano"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-082", partyLabel: "Bianca Rellora", members: ["Bianca Rellora"], status: "pending", confirmedMembers: ["Bianca Rellora"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-083", partyLabel: "Arnessa Resueno", members: ["Arnessa Resueno"], status: "pending", confirmedMembers: ["Arnessa Resueno"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-084", partyLabel: "Dhell Rosal", members: ["Dhell Rosal"], status: "pending", confirmedMembers: ["Dhell Rosal"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-085", partyLabel: "Andria Rosales", members: ["Andria Rosales"], status: "pending", confirmedMembers: ["Andria Rosales"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-086", partyLabel: "Nichole Sales & Arjie Duma", members: ["Nichole Sales", "Arjie Duma"], status: "pending", confirmedMembers: ["Nichole Sales", "Arjie Duma"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-087", partyLabel: "Primo Sarancalao", members: ["Primo Sarancalao"], status: "pending", confirmedMembers: ["Primo Sarancalao"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-088", partyLabel: "Mrs. Rose Sargan", members: ["Mrs. Rose Sargan", "Guest of Rose Sargan"], status: "pending", confirmedMembers: ["Mrs. Rose Sargan", "Guest of Rose Sargan"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-089", partyLabel: "Jim Siaron", members: ["Jim Siaron"], status: "pending", confirmedMembers: ["Jim Siaron"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-090", partyLabel: "Cristine Sicson & Adrian Agustin", members: ["Cristine Sicson", "Adrian Agustin"], status: "attending", confirmedMembers: ["Cristine Sicson", "Adrian Agustin"], tableTag: "VIP Table", contact: "adrianagustin1920@gmail.com", wishes: "" },
+            { id: "p-091", partyLabel: "Czedrick Sicson", members: ["Czedrick Sicson"], status: "pending", confirmedMembers: ["Czedrick Sicson"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-092", partyLabel: "Ella Sicson", members: ["Ella Sicson"], status: "pending", confirmedMembers: ["Ella Sicson"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-093", partyLabel: "Jhun Sicson", members: ["Jhun Sicson"], status: "pending", confirmedMembers: ["Jhun Sicson"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-094", partyLabel: "Mina Sicson", members: ["Mina Sicson"], status: "pending", confirmedMembers: ["Mina Sicson"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-095", partyLabel: "Mr. Mintherey Sicson", members: ["Mr. Mintherey Sicson"], status: "pending", confirmedMembers: ["Mr. Mintherey Sicson"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-096", partyLabel: "Thery Sicson", members: ["Thery Sicson"], status: "pending", confirmedMembers: ["Thery Sicson"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-097", partyLabel: "Mr. Gerry Sumalinog & Ms. Nerissa Sarangay", members: ["Mr. Gerry Sumalinog", "Ms. Nerissa Sarangay"], status: "pending", confirmedMembers: ["Mr. Gerry Sumalinog", "Ms. Nerissa Sarangay"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-098", partyLabel: "Ms. Ailene Tabagan", members: ["Ms. Ailene Tabagan"], status: "pending", confirmedMembers: ["Ms. Ailene Tabagan"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-099", partyLabel: "Chito Tanega", members: ["Chito Tanega"], status: "pending", confirmedMembers: ["Chito Tanega"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-100", partyLabel: "Joyce Ann Tanega", members: ["Joyce Ann Tanega"], status: "pending", confirmedMembers: ["Joyce Ann Tanega"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-101", partyLabel: "The Tanega Family", members: ["Lyla Tanega", "Jason Tanega", "Kiel Tanega"], status: "pending", confirmedMembers: ["Lyla Tanega", "Jason Tanega", "Kiel Tanega"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-102", partyLabel: "Jennifer Tiburcio", members: ["Jennifer Tiburcio"], status: "pending", confirmedMembers: ["Jennifer Tiburcio"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-103", partyLabel: "Mrs. Jas Tizon", members: ["Mrs. Jas Tizon", "Guest of Jas Tizon"], status: "pending", confirmedMembers: ["Mrs. Jas Tizon", "Guest of Jas Tizon"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-104", partyLabel: "Kyce Tizon & Chrisanta Valencia", members: ["Kyce Tizon", "Chrisanta Valencia"], status: "pending", confirmedMembers: ["Kyce Tizon", "Chrisanta Valencia"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-105", partyLabel: "Ms. Camille Triumpo & Mr. Joshua Camangyan", members: ["Ms. Camille Triumpo", "Mr. Joshua Camangyan"], status: "pending", confirmedMembers: ["Ms. Camille Triumpo", "Mr. Joshua Camangyan"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-106", partyLabel: "Abby Ursua", members: ["Abby Ursua"], status: "pending", confirmedMembers: ["Abby Ursua"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-107", partyLabel: "Ms. Maki Van Eker & Mr. Lyle Fontelo", members: ["Ms. Maki Van Eker", "Mr. Lyle Fontelo"], status: "pending", confirmedMembers: ["Ms. Maki Van Eker", "Mr. Lyle Fontelo"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-108", partyLabel: "George Villaflor", members: ["George Villaflor"], status: "pending", confirmedMembers: ["George Villaflor"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-109", partyLabel: "Badeth Villanueva", members: ["Badeth Villanueva"], status: "pending", confirmedMembers: ["Badeth Villanueva"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-110", partyLabel: "Angeline Villaruel", members: ["Angeline Villaruel", "Guest of Angeline Villaruel"], status: "pending", confirmedMembers: ["Angeline Villaruel", "Guest of Angeline Villaruel"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-111", partyLabel: "Mr. Jovenal Ylarde", members: ["Mr. Jovenal Ylarde"], status: "pending", confirmedMembers: ["Mr. Jovenal Ylarde"], tableTag: "", contact: "", wishes: "" },
+            { id: "p-112", partyLabel: "The Zamesa Family", members: ["Carina Zamesa", "Borsi Zamesa", "Borsia Zamesa", "Fiel Zamesa", "Prisca Zamesa"], status: "pending", confirmedMembers: ["Carina Zamesa", "Borsi Zamesa", "Borsia Zamesa", "Fiel Zamesa", "Prisca Zamesa"], tableTag: "", contact: "", wishes: "" }
         ];
 
         let households = [];
@@ -1160,7 +1311,7 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed) && parsed.length > 0) {
-                        households = parsed;
+                        households = parsed.map(item => ({ tableTag: "", ...item }));
                         return;
                     }
                 }
@@ -1309,6 +1460,7 @@
             const cleanUrl = (url || DEFAULT_PRENUP_VIDEO_URL).trim();
             const ytId = extractYouTubeId(cleanUrl);
             const iframe = document.getElementById("prenupVideoIframe");
+            if (!iframe) return;
 
             if (ytId) {
                 const autoParam = autoplay ? "1" : "0";
@@ -1317,7 +1469,8 @@
                 iframe.src = cleanUrl;
             }
 
-            document.getElementById("prenupVideoUrlInput").value = cleanUrl;
+            const urlInp = document.getElementById("prenupVideoUrlInput");
+            if (urlInp) urlInp.value = cleanUrl;
         }
 
         /* ==================== GUEST SEARCH & INLINE NAME EDITING ==================== */
@@ -1492,7 +1645,8 @@
             card.classList.remove("hidden");
 
             const totalSeats = h.members.length;
-            document.getElementById("partyBadge").textContent = `${totalSeats} ${totalSeats === 1 ? "Reserved Seat" : "Reserved Seats"}`;
+            const tableSuffix = (h.tableTag || "").trim() ? ` • ${h.tableTag.trim()}` : "";
+            document.getElementById("partyBadge").textContent = `${totalSeats} ${totalSeats === 1 ? "Reserved Seat" : "Reserved Seats"}${tableSuffix}`;
             document.getElementById("selectedPartyTitle").textContent = h.partyLabel;
 
             renderPartyMembersChecklist(h);
@@ -1545,11 +1699,12 @@
             ctx.fillText("Adrian & Cristine", 76, 166);
 
             const seats = household.confirmedMembers.length;
+            const tableText = (household.tableTag || "").trim();
             ctx.fillStyle = "rgba(255,255,255,0.14)";
-            ctx.fillRect(790, 74, 214, 54);
+            ctx.fillRect(760, 74, 244, 54);
             ctx.fillStyle = "#FFFFFF";
-            ctx.font = "700 22px Montserrat, sans-serif";
-            ctx.fillText(`${seats} RESERVED ${seats === 1 ? "SEAT" : "SEATS"}`, 812, 108);
+            ctx.font = "700 20px Montserrat, sans-serif";
+            ctx.fillText(tableText ? `${tableText.toUpperCase()} • ${seats} SEAT${seats === 1 ? "" : "S"}` : `${seats} RESERVED ${seats === 1 ? "SEAT" : "SEATS"}`, 780, 108);
 
             ctx.strokeStyle = "rgba(255,255,255,0.18)";
             ctx.beginPath();
@@ -1628,6 +1783,7 @@
             successCard.classList.remove("hidden");
 
             const passSection = document.getElementById("digitalPassSection");
+            const tableBadge = document.getElementById("passTableBadge");
 
             if (selectedResponseChoice === "attending") {
                 const count = h.confirmedMembers.length;
@@ -1636,6 +1792,12 @@
                     `Thank you, ${h.partyLabel}. ${count} ${count === 1 ? "seat is" : "seats are"} confirmed for June 19, 2027.`;
 
                 passSection.classList.remove("hidden");
+                if ((h.tableTag || "").trim()) {
+                    tableBadge.textContent = h.tableTag.trim();
+                    tableBadge.classList.remove("hidden");
+                } else {
+                    tableBadge.classList.add("hidden");
+                }
                 document.getElementById("passSeatsBadge").textContent = `${count} ${count === 1 ? "Seat" : "Seats"}`;
                 document.getElementById("passGuestNames").textContent = h.confirmedMembers.join(" • ");
             } else {
@@ -1666,6 +1828,7 @@
                         primaryGuest: household.members[0] || household.partyLabel,
                         reservedGuests: household.members.join(", "),
                         confirmedGuests: household.confirmedMembers.join(", "),
+                        tableTag: household.tableTag || "",
                         status: household.status,
                         contact: household.contact || "",
                         wishes: household.wishes || ""
@@ -1715,6 +1878,7 @@
 
                     target.status = statusRaw === "declined" ? "declined" : "attending";
                     target.confirmedMembers = target.status === "attending" ? confirmedList : [];
+                    if (row.tableTag || row["Table Tag"]) target.tableTag = String(row.tableTag || row["Table Tag"]).trim();
                     if (row.contact || row["Contact"]) target.contact = String(row.contact || row["Contact"]).trim();
                     if (row.wishes || row["Wishes"]) target.wishes = String(row.wishes || row["Wishes"]).trim();
                     updatedCount++;
@@ -1747,26 +1911,23 @@
             let stepTimer = null;
             let noteIndex = 0;
 
-            // Gentle 6/8 warm piano melody & bass accompaniment ("Can't Help Falling in Love")
             const melodySequence = [
-                // "Wise men say..."
-                { f: 261.63, b: 130.81, d: 1.35 }, // C4 + C3
-                { f: 392.00, b: null,   d: 1.35 }, // G4
-                { f: 261.63, b: 164.81, d: 1.35 }, // C4 + E3
-                { f: 293.66, b: null,   d: 0.45 }, // D4
-                { f: 329.63, b: null,   d: 0.45 }, // E4
-                { f: 349.23, b: 174.61, d: 1.35 }, // F4 + F3
-                { f: 329.63, b: null,   d: 1.35 }, // E4
-                { f: 293.66, b: 196.00, d: 1.80 }, // D4 + G3
-                // "only fools rush in..."
-                { f: 196.00, b: 130.81, d: 1.35 }, // G3 + C3
-                { f: 220.00, b: 146.83, d: 1.35 }, // A3 + D3
-                { f: 246.94, b: 164.81, d: 1.35 }, // B3 + E3
-                { f: 261.63, b: 174.61, d: 0.90 }, // C4 + F3
-                { f: 293.66, b: null,   d: 0.45 }, // D4
-                { f: 329.63, b: 196.00, d: 0.90 }, // E4 + G3
-                { f: 293.66, b: null,   d: 0.90 }, // D4
-                { f: 261.63, b: 130.81, d: 2.10 }  // C4 + C3
+                { f: 261.63, b: 130.81, d: 1.35 },
+                { f: 392.00, b: null,   d: 1.35 },
+                { f: 261.63, b: 164.81, d: 1.35 },
+                { f: 293.66, b: null,   d: 0.45 },
+                { f: 329.63, b: null,   d: 0.45 },
+                { f: 349.23, b: 174.61, d: 1.35 },
+                { f: 329.63, b: null,   d: 1.35 },
+                { f: 293.66, b: 196.00, d: 1.80 },
+                { f: 196.00, b: 130.81, d: 1.35 },
+                { f: 220.00, b: 146.83, d: 1.35 },
+                { f: 246.94, b: 164.81, d: 1.35 },
+                { f: 261.63, b: 174.61, d: 0.90 },
+                { f: 293.66, b: null,   d: 0.45 },
+                { f: 329.63, b: 196.00, d: 0.90 },
+                { f: 293.66, b: null,   d: 0.90 },
+                { f: 261.63, b: 130.81, d: 2.10 }
             ];
 
             function triggerPianoTone(freq, durationSec, peakGain = 0.055) {
@@ -1860,7 +2021,84 @@
             return { toggle, stop };
         })();
 
-        /* ==================== HOST / ADMIN DASHBOARD ==================== */
+        /* ==================== HOST / ADMIN DASHBOARD & PRINTABLE LIST ==================== */
+        function copyPersonalGuestLink(partyId, partyLabel) {
+            const baseUrl = window.location.origin + window.location.pathname;
+            const personalUrl = `${baseUrl}?guest=${encodeURIComponent(partyId)}`;
+            const tempInput = document.createElement("input");
+            tempInput.value = personalUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            showToast(`Copied direct RSVP link for ${partyLabel}!`, "success");
+        }
+
+        function printGuestSeatingSheet() {
+            const printWin = window.open("", "_blank", "width=960,height=760");
+            if (!printWin) {
+                showToast("Please allow pop-ups to print or save the guest list PDF.", "error");
+                return;
+            }
+
+            const totalReserved = households.reduce((acc, h) => acc + h.members.length, 0);
+            const totalConfirmed = households.reduce((acc, h) => acc + (h.status === "attending" ? h.confirmedMembers.length : 0), 0);
+
+            const rowsHtml = households.map((h, index) => {
+                const statusLabel = h.status === "attending"
+                    ? `Confirmed (${h.confirmedMembers.length}/${h.members.length})`
+                    : h.status === "declined"
+                    ? "Declined"
+                    : `Pending (${h.members.length})`;
+                const guestsDisplay = h.status === "attending" ? h.confirmedMembers.join(", ") : h.members.join(", ");
+                return `
+                    <tr>
+                        <td style="padding:7px 8px;border-bottom:1px solid #e5e7eb;">${index + 1}</td>
+                        <td style="padding:7px 8px;border-bottom:1px solid #e5e7eb;font-weight:600;color:#1E2E45;">${escapeHtml(h.tableTag || "—")}</td>
+                        <td style="padding:7px 8px;border-bottom:1px solid #e5e7eb;font-weight:600;">${escapeHtml(h.partyLabel)}</td>
+                        <td style="padding:7px 8px;border-bottom:1px solid #e5e7eb;">${escapeHtml(guestsDisplay)}</td>
+                        <td style="padding:7px 8px;border-bottom:1px solid #e5e7eb;">${escapeHtml(statusLabel)}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            printWin.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Adrian & Cristine — Guest & Table Seating Master List</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; color: #1f2937; padding: 28px; }
+                        h1 { font-family: Georgia, serif; color: #1E2E45; margin: 0 0 4px 0; }
+                        p.meta { font-size: 12px; color: #4b5563; margin: 0 0 18px 0; }
+                        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+                        th { background: #1E2E45; color: #ffffff; text-align: left; padding: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+                        @media print { body { padding: 10px; } }
+                    </style>
+                </head>
+                <body>
+                    <h1>Adrian &amp; Cristine — Guest &amp; Table Seating List</h1>
+                    <p class="meta">June 19, 2027 &bull; Malate Church &amp; PCA Complex &bull; Total Reserved: ${totalReserved} &bull; Confirmed Attending: ${totalConfirmed}</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:40px;">#</th>
+                                <th style="width:110px;">Table Tag</th>
+                                <th style="width:220px;">Party / Household</th>
+                                <th>Guest Names</th>
+                                <th style="width:130px;">RSVP Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </body>
+                </html>
+            `);
+            printWin.document.close();
+            printWin.focus();
+            setTimeout(() => printWin.print(), 250);
+        }
+
         function renderHostDashboard() {
             let totalReserved = 0;
             let totalConfirmed = 0;
@@ -1896,6 +2134,7 @@
                 filtered = filtered.filter(h =>
                     h.partyLabel.toLowerCase().includes(filterQ) ||
                     h.members.some(m => m.toLowerCase().includes(filterQ)) ||
+                    (h.tableTag || "").toLowerCase().includes(filterQ) ||
                     (h.wishes || "").toLowerCase().includes(filterQ) ||
                     h.status.toLowerCase().includes(filterQ)
                 );
@@ -1910,6 +2149,7 @@
                 `;
                 return;
             }
+
             table.innerHTML = filtered.map(h => {
                 const badge = h.status === "attending"
                     ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800">Confirmed (${h.confirmedMembers.length}/${h.members.length})</span>`
@@ -1917,14 +2157,25 @@
                     ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-100 text-rose-800">Declined</span>`
                     : `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-800">Pending (${h.members.length})</span>`;
 
+                const tablePill = (h.tableTag || "").trim()
+                    ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-sky-100 text-wedding-navy border border-sky-200">${escapeHtml(h.tableTag.trim())}</span>`
+                    : "";
+
                 if (editingHostPartyId === h.id) {
                     return `
                         <div class="p-3 rounded-xl bg-sky-50/70 border border-wedding-navy/35 space-y-2">
-                            <input id="editHostPartyLabelInput"
-                                   type="text"
-                                   value="${escapeHtml(h.partyLabel)}"
-                                   placeholder="Party / Family Label"
-                                   class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-semibold text-wedding-navy">
+                            <div class="grid grid-cols-3 gap-2">
+                                <input id="editHostPartyLabelInput"
+                                       type="text"
+                                       value="${escapeHtml(h.partyLabel)}"
+                                       placeholder="Party / Family Label"
+                                       class="col-span-2 px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-semibold text-wedding-navy">
+                                <input id="editHostTableTagInput"
+                                       type="text"
+                                       value="${escapeHtml(h.tableTag || "")}"
+                                       placeholder="Table # (e.g. Table 1)"
+                                       class="px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-semibold text-wedding-navy">
+                            </div>
                             <textarea id="editHostMembersInput"
                                       rows="2"
                                       placeholder="Comma-separated full names"
@@ -1940,16 +2191,19 @@
                 return `
                     <div class="p-2.5 rounded-xl bg-[#FAF7F2] border border-stone-200/80 flex items-center justify-between gap-2">
                         <div class="min-w-0">
-                            <p class="text-xs font-semibold text-wedding-navy truncate">${escapeHtml(h.partyLabel)}</p>
+                            <div class="flex items-center gap-1.5">
+                                <p class="text-xs font-semibold text-wedding-navy truncate">${escapeHtml(h.partyLabel)}</p>
+                                ${tablePill}
+                            </div>
                             <p class="text-[11px] text-stone-500 truncate">${escapeHtml(h.members.join(", "))}</p>
                             ${h.wishes ? `<p class="text-[10px] italic text-wedding-slate truncate mt-0.5">"${escapeHtml(h.wishes)}"</p>` : ""}
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="flex items-center gap-1 shrink-0">
                             ${badge}
                             <button type="button" data-copy-link-id="${escapeHtml(h.id)}" data-copy-link-label="${escapeHtml(h.partyLabel)}" title="Copy Personal RSVP Link" class="copy-guest-link-btn p-1.5 rounded-lg text-wedding-slate hover:text-wedding-navy hover:bg-white transition cursor-pointer">
                                 <i data-lucide="link" class="w-3.5 h-3.5"></i>
                             </button>
-                            <button type="button" data-edit-host-id="${escapeHtml(h.id)}" title="Edit Guest Names" class="edit-host-party-btn p-1.5 rounded-lg text-wedding-dusty hover:text-wedding-navy hover:bg-white transition cursor-pointer">
+                            <button type="button" data-edit-host-id="${escapeHtml(h.id)}" title="Edit Guest Names & Table Tag" class="edit-host-party-btn p-1.5 rounded-lg text-wedding-dusty hover:text-wedding-navy hover:bg-white transition cursor-pointer">
                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                             </button>
                             <button type="button" data-delete-id="${escapeHtml(h.id)}" title="Remove Party" class="delete-party-btn p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
@@ -1988,6 +2242,7 @@
                     const h = households.find(item => item.id === id);
                     if (!h) return;
                     const newLabel = document.getElementById("editHostPartyLabelInput").value.trim();
+                    const newTableTag = document.getElementById("editHostTableTagInput").value.trim();
                     const updatedMembers = document.getElementById("editHostMembersInput").value
                         .split(",")
                         .map(m => m.trim())
@@ -1997,6 +2252,7 @@
                         return;
                     }
                     h.members = updatedMembers;
+                    h.tableTag = newTableTag;
                     h.partyLabel = newLabel || (updatedMembers.length > 1 ? `${updatedMembers[0]} & Guest` : updatedMembers[0]);
                     if (h.status !== "declined") {
                         h.confirmedMembers = [...updatedMembers];
@@ -2004,7 +2260,7 @@
                     editingHostPartyId = null;
                     saveHouseholds();
                     renderHostDashboard();
-                    showToast("Guest party updated.", "success");
+                    showToast("Guest party & table tag updated.", "success");
                 });
             });
 
@@ -2020,9 +2276,10 @@
         }
 
         function exportGuestListCsv() {
-            const headers = ["Party ID", "Party Label", "Primary Guest", "Reserved Guests", "Confirmed Guests", "Reserved Count", "Confirmed Count", "Status", "Contact", "Wishes"];
+            const headers = ["Party ID", "Table Tag", "Party Label", "Primary Guest", "Reserved Guests", "Confirmed Guests", "Reserved Count", "Confirmed Count", "Status", "Contact", "Wishes"];
             const rows = households.map(h => [
                 h.id,
+                h.tableTag || "",
                 h.partyLabel,
                 h.members[0] || "",
                 h.members.join("; "),
@@ -2089,6 +2346,7 @@
 
         function initEntrance() {
             const preloader = document.getElementById("weddingPreloader");
+            const stage = document.getElementById("invitationStage");
             const bgImg = document.getElementById("canvaDesignImg");
             let revealed = false;
 
@@ -2098,330 +2356,5 @@
                 requestAnimationFrame(() => {
                     requestAnimationFrame(() => {
                         setTimeout(() => {
+                            if (stage) stage.classList.add("revealed");
                             preloader.classList.add("fade-out");
-                        }, 300);
-                    });
-                });
-            };
-
-            if (bgImg.complete && bgImg.naturalWidth > 0) {
-                revealInvitation();
-            } else {
-                bgImg.addEventListener("load", revealInvitation, { once: true });
-                bgImg.addEventListener("error", revealInvitation, { once: true });
-            }
-
-            setTimeout(revealInvitation, 9000);
-        }
-
-        document.addEventListener("DOMContentLoaded", () => {
-            lucide.createIcons();
-            loadHouseholds();
-            applyVenueLinks();
-            startCountdownPill();
-
-            const savedVideo = localStorage.getItem(STORAGE_KEYS.VIDEO_URL) || DEFAULT_PRENUP_VIDEO_URL;
-            applyPrenupVideo(savedVideo, false);
-
-            const savedWebhook = localStorage.getItem(STORAGE_KEYS.WEBHOOK_URL) || DEFAULT_WEBHOOK_URL;
-            document.getElementById("googleSheetsWebhookInput").value = savedWebhook;
-
-            renderSearchResults("");
-            initEntrance();
-            pullLiveGoogleSheetRsvps(true);
-
-            // Ambient Piano Toggle ("Can't Help Falling in Love")
-            document.getElementById("ambientMusicToggleBtn").addEventListener("click", () => {
-                ambientPiano.toggle();
-            });
-
-            // Pause ambient piano automatically if guest taps the prenup video
-            window.addEventListener("blur", () => {
-                if (document.activeElement && document.activeElement.id === "prenupVideoIframe") {
-                    ambientPiano.stop();
-                }
-            });
-
-            // Modal Triggers
-                    renderSearchResults(deepGuestParam);
-                }
-            }
-
-            // Ambient Music & Modal Triggers
-            document.getElementById("ambientMusicToggleBtn").addEventListener("click", toggleAmbientMusic);
-            document.getElementById("openRsvpBtn").addEventListener("click", openRsvpModal);
-            document.getElementById("floatingCountdownPill").addEventListener("click", openRsvpModal);
-            document.getElementById("closeRsvpModalBtn").addEventListener("click", closeRsvpModal);
-            document.getElementById("rsvpModal").addEventListener("click", (e) => {
-                if (e.target.id === "rsvpModal") closeRsvpModal();
-            });
-            document.addEventListener("keydown", (e) => {
-                if (e.key === "Escape") closeRsvpModal();
-            });
-
-            // Guest Tabs
-            document.getElementById("tabSearchBtn").addEventListener("click", () => switchGuestTab("search"));
-            document.getElementById("tabVenuesBtn").addEventListener("click", () => switchGuestTab("venues"));
-            document.getElementById("successViewVenuesBtn").addEventListener("click", () => switchGuestTab("venues"));
-
-            // Calendar & Digital Pass Downloads
-            document.getElementById("venueDownloadIcsBtn").addEventListener("click", downloadCalendarInvite);
-            document.getElementById("successDownloadIcsBtn").addEventListener("click", downloadCalendarInvite);
-            document.getElementById("downloadPassPngBtn").addEventListener("click", () => {
-                const h = households.find(item => item.id === selectedHouseholdId);
-                if (h) downloadDigitalSeatPassPng(h);
-            });
-
-            // Search Input
-            const searchInput = document.getElementById("guestSearchInput");
-            const clearBtn = document.getElementById("clearSearchBtn");
-            searchInput.addEventListener("input", (e) => {
-                const val = e.target.value;
-                clearBtn.classList.toggle("hidden", !val);
-                document.getElementById("partyRsvpCard").classList.add("hidden");
-                document.getElementById("rsvpSuccessCard").classList.add("hidden");
-                renderSearchResults(val);
-            });
-
-            clearBtn.addEventListener("click", () => {
-                searchInput.value = "";
-                clearBtn.classList.add("hidden");
-                document.getElementById("partyRsvpCard").classList.add("hidden");
-                document.getElementById("rsvpSuccessCard").classList.add("hidden");
-                renderSearchResults("");
-                searchInput.focus();
-            });
-
-            document.getElementById("backToSearchBtn").addEventListener("click", () => {
-                document.getElementById("partyRsvpCard").classList.add("hidden");
-                searchInput.focus();
-            });
-
-            document.querySelectorAll(".response-choice-btn").forEach(btn => {
-                btn.addEventListener("click", () => setResponseChoiceUI(btn.dataset.response));
-            });
-
-            document.getElementById("submitRsvpBtn").addEventListener("click", submitPartyRsvp);
-            document.getElementById("editConfirmedRsvpBtn").addEventListener("click", () => {
-                if (selectedHouseholdId) openPartyRsvpCard(selectedHouseholdId);
-            });
-
-            // One-Tap Share Invitation Button
-            document.getElementById("shareInvitationBtn").addEventListener("click", async () => {
-                const shareData = {
-                    title: "Adrian & Cristine — June 19, 2027",
-                    text: "You're invited to Adrian & Cristine's wedding on June 19, 2027! Tap to view the invitation and confirm your reserved seat:",
-                    url: window.location.origin + window.location.pathname
-                };
-                if (navigator.share) {
-                    try {
-                        await navigator.share(shareData);
-                        return;
-                    } catch (err) {}
-                }
-                const tempInput = document.createElement("input");
-                tempInput.value = shareData.url;
-                document.body.appendChild(tempInput);
-                tempInput.select();
-                document.execCommand("copy");
-                document.body.removeChild(tempInput);
-                showToast("Invitation link copied! Ready to paste in Messenger or Viber.", "success");
-            });
-
-            // Discreet Monogram Trigger for Private Access (Code: 06202016)
-            document.getElementById("secretMonogramTrigger").addEventListener("click", () => {
-                const guestView = document.getElementById("guestRsvpView");
-                const hostView = document.getElementById("hostAdminView");
-                const returnBtn = document.getElementById("returnToGuestViewBtn");
-
-                guestView.classList.add("hidden");
-                hostView.classList.remove("hidden");
-                returnBtn.classList.remove("hidden");
-
-                if (isHostUnlocked) {
-                    document.getElementById("hostLockScreen").classList.add("hidden");
-                    document.getElementById("hostDashboardContent").classList.remove("hidden");
-                    renderHostDashboard();
-                    pullLiveGoogleSheetRsvps(true);
-                } else {
-                    document.getElementById("hostLockScreen").classList.remove("hidden");
-                    document.getElementById("hostDashboardContent").classList.add("hidden");
-                    const pinInput = document.getElementById("hostPinInput");
-                    pinInput.value = "";
-                    setTimeout(() => pinInput.focus(), 60);
-                }
-            });
-
-            document.getElementById("returnToGuestViewBtn").addEventListener("click", () => {
-                document.getElementById("hostAdminView").classList.add("hidden");
-                document.getElementById("returnToGuestViewBtn").classList.add("hidden");
-                document.getElementById("guestRsvpView").classList.remove("hidden");
-            });
-
-            document.getElementById("hostPinForm").addEventListener("submit", (e) => {
-                e.preventDefault();
-                const entered = document.getElementById("hostPinInput").value.trim();
-                if (entered === HOST_ACCESS_CODE) {
-                    isHostUnlocked = true;
-                    document.getElementById("hostLockScreen").classList.add("hidden");
-                    document.getElementById("hostDashboardContent").classList.remove("hidden");
-                    renderHostDashboard();
-                    pullLiveGoogleSheetRsvps(true);
-                    showToast("Private dashboard unlocked.", "success");
-                } else {
-                    document.getElementById("hostPinInput").value = "";
-                    showToast("Invalid access code.", "error");
-                }
-            });
-
-            document.getElementById("liveSyncNowBtn").addEventListener("click", () => {
-                pullLiveGoogleSheetRsvps(false);
-            });
-
-            document.getElementById("hostRosterSearchInput").addEventListener("input", renderHostDashboard);
-
-            // Host Filter Toggle: All Parties vs. Wishes & Songs
-            document.getElementById("hostFilterAllBtn").addEventListener("click", () => {
-                hostRosterMode = "all";
-                const allBtn = document.getElementById("hostFilterAllBtn");
-                const wishBtn = document.getElementById("hostFilterWishesBtn");
-                allBtn.classList.add("bg-white", "text-wedding-navy", "shadow-2xs");
-                allBtn.classList.remove("text-wedding-slate");
-                wishBtn.classList.remove("bg-white", "text-wedding-navy", "shadow-2xs");
-                wishBtn.classList.add("text-wedding-slate");
-                renderHostDashboard();
-            });
-
-            document.getElementById("hostFilterWishesBtn").addEventListener("click", () => {
-                hostRosterMode = "wishes";
-                const allBtn = document.getElementById("hostFilterAllBtn");
-                const wishBtn = document.getElementById("hostFilterWishesBtn");
-                wishBtn.classList.add("bg-white", "text-wedding-navy", "shadow-2xs");
-                wishBtn.classList.remove("text-wedding-slate");
-                allBtn.classList.remove("bg-white", "text-wedding-navy", "shadow-2xs");
-                allBtn.classList.add("text-wedding-slate");
-                renderHostDashboard();
-            });
-
-            // Dynamic "+ Add Family Member" Button in Host Admin
-            document.getElementById("addExtraMemberFieldBtn").addEventListener("click", () => {
-                const container = document.getElementById("extraFamilyMembersContainer");
-                const row = document.createElement("div");
-                row.className = "extra-family-row grid grid-cols-2 gap-2 items-center";
-                row.innerHTML = `
-                    <input type="text" placeholder="Family Member First Name" class="extra-first-input px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
-                    <div class="flex items-center gap-1.5">
-                        <input type="text" placeholder="Surname (Optional)" class="extra-last-input flex-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
-                        <button type="button" title="Remove" class="remove-extra-row-btn p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
-                `;
-                container.appendChild(row);
-                lucide.createIcons();
-                row.querySelector(".remove-extra-row-btn").addEventListener("click", () => row.remove());
-            });
-
-            // Host Add New Party
-            document.getElementById("addPartyBtn").addEventListener("click", () => {
-                const primaryFirst = document.getElementById("newPrimaryFirstInput").value.trim();
-                const primaryLast = document.getElementById("newPrimaryLastInput").value.trim();
-                const plusOne = document.getElementById("newPlusOneInput").value.trim();
-                const customLabel = document.getElementById("newPartyLabelInput").value.trim();
-
-                const primaryFull = [primaryFirst, primaryLast].filter(Boolean).join(" ");
-                if (!primaryFull) {
-                    showToast("Please enter the primary guest's name.", "error");
-                    return;
-                }
-
-                const members = [primaryFull];
-                if (plusOne) members.push(plusOne);
-
-                document.querySelectorAll(".extra-family-row").forEach(row => {
-                    const f = row.querySelector(".extra-first-input").value.trim();
-                    const l = row.querySelector(".extra-last-input").value.trim();
-                    const fullExtra = [f, l || primaryLast].filter(Boolean).join(" ");
-                    if (f && fullExtra) members.push(fullExtra);
-                });
-
-                const partyLabel = customLabel || (members.length > 2 && primaryLast
-                    ? `The ${primaryLast} Family`
-                    : members.length === 2
-                    ? `${primaryFull} & ${members[1]}`
-                    : primaryFull);
-
-                const newParty = {
-                    id: "p-" + Date.now(),
-                    partyLabel,
-                    members,
-                    status: "pending",
-                    confirmedMembers: [...members],
-                    contact: "",
-                    wishes: ""
-                };
-
-                households.unshift(newParty);
-                saveHouseholds();
-                renderHostDashboard();
-
-                document.getElementById("newPrimaryFirstInput").value = "";
-                document.getElementById("newPrimaryLastInput").value = "";
-                document.getElementById("newPlusOneInput").value = "";
-                document.getElementById("newPartyLabelInput").value = "";
-                document.getElementById("extraFamilyMembersContainer").innerHTML = "";
-                showToast(`Added "${partyLabel}" (${members.length} ${members.length === 1 ? "seat" : "seats"})!`, "success");
-            });
-
-            document.getElementById("exportCsvBtn").addEventListener("click", exportGuestListCsv);
-
-            document.getElementById("saveVideoUrlBtn").addEventListener("click", () => {
-                const url = document.getElementById("prenupVideoUrlInput").value.trim();
-                if (!url) {
-                    showToast("Please enter a valid video link.", "error");
-                    return;
-                }
-                localStorage.setItem(STORAGE_KEYS.VIDEO_URL, url);
-                applyPrenupVideo(url, false);
-                showToast("Prenup video updated!", "success");
-            });
-
-            document.getElementById("saveVenuesBtn").addEventListener("click", () => {
-                const current = loadVenues();
-                current.churchGoogleMaps = document.getElementById("churchMapUrlInput").value.trim() || current.churchGoogleMaps;
-                current.churchWaze = document.getElementById("churchWazeUrlInput").value.trim() || current.churchWaze;
-                current.receptionGoogleMaps = document.getElementById("receptionMapUrlInput").value.trim() || current.receptionGoogleMaps;
-                current.receptionWaze = document.getElementById("receptionWazeUrlInput").value.trim() || current.receptionWaze;
-                saveVenues(current);
-                applyVenueLinks();
-                showToast("Venue Google Maps & Waze pins updated!", "success");
-            });
-
-            document.getElementById("saveWebhookBtn").addEventListener("click", async () => {
-                const url = document.getElementById("googleSheetsWebhookInput").value.trim();
-                const badge = document.getElementById("webhookStatusBadge");
-                localStorage.setItem(STORAGE_KEYS.WEBHOOK_URL, url);
-                if (!url) {
-                    if (badge) badge.innerHTML = `<span class="text-stone-400">Sync disabled</span>`;
-                    showToast("Webhook URL cleared.", "info");
-                    return;
-                }
-                try {
-                    await fetch(url, {
-                        method: "POST",
-                        mode: "no-cors",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ event: "connection_test", timestamp: new Date().toISOString() })
-                    });
-                    if (badge) {
-                        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span><span>Connected &amp; verified with Google Sheets</span>`;
-                    }
-                    showToast("Connected to Google Sheets Web App!", "success");
-                } catch (err) {
-                    showToast("URL saved, but could not verify network reachability.", "error");
-                }
-            });
-        });
-    </script>
-</body>
-</html>

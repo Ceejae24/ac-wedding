@@ -671,13 +671,13 @@
         </div>
 
         <!-- Modal Body -->
-        <div class="p-6 max-h-[78vh] overflow-y-auto custom-scroll">
+        <div class="p-6 max-h-[78vh] overflow-y-auto custom-scroll" id="modalScrollBody">
 
             <!-- VIEW 1: Guest Seat Search & Confirmation -->
             <div id="guestSearchView" class="space-y-4">
-                <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-sm">
+                <div id="guestSearchBoxCard" class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-sm">
                     <h3 class="font-serif text-2xl font-semibold text-wedding-navy">Find Your Reserved Seat</h3>
-                    <p class="text-xs text-stone-500 mt-1">Search by your first name or surname to view your party's allocation.</p>
+                    <p class="text-xs text-stone-500 mt-1">Search by your first name or surname, then tap your name to confirm.</p>
 
                     <div class="relative mt-4">
                         <svg class="w-4 h-4 text-wedding-dusty absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -686,7 +686,7 @@
                         <input
                             type="text"
                             id="guestSearchInput"
-                            placeholder="Type your name (e.g., Dangan, Lastrilla, Sicson)..."
+                            placeholder="Type your name (e.g., Sicson, Agustin, Dangan)..."
                             autocomplete="off"
                             class="w-full pl-10 pr-4 py-3 rounded-xl bg-[#FAF7F2] border border-stone-300/90 text-sm text-wedding-navy placeholder:text-stone-400 focus:outline-none focus:border-wedding-navy transition"
                         >
@@ -703,7 +703,7 @@
                 <div id="selectedPartyPanel" class="hidden space-y-4"></div>
             </div>
 
-            <!-- VIEW 2: Venues, Schedule & Save the Date -->
+            <!-- VIEW 2: Venues, Schedule, Maps & Save the Date -->
             <div id="venuesDateView" class="hidden space-y-4">
                 <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-sm space-y-4">
                     <div class="flex items-center justify-between border-b border-stone-100 pb-3">
@@ -716,18 +716,7 @@
                         </button>
                     </div>
 
-                    <div class="grid sm:grid-cols-2 gap-3">
-                        <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200/80">
-                            <span class="text-[10px] font-bold uppercase tracking-widest text-wedding-dusty">2:00 PM • Ceremony</span>
-                            <h4 class="font-serif text-xl font-semibold text-wedding-navy mt-1">Holy Mass &amp; Exchange of Vows</h4>
-                            <p class="text-xs text-stone-600 mt-1 leading-relaxed">Guests are kindly requested to arrive 30 minutes prior to the processional.</p>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200/80">
-                            <span class="text-[10px] font-bold uppercase tracking-widest text-wedding-dusty">4:30 PM • Cocktails &amp; Reception</span>
-                            <h4 class="font-serif text-xl font-semibold text-wedding-navy mt-1">Dinner &amp; Evening Celebration</h4>
-                            <p class="text-xs text-stone-600 mt-1 leading-relaxed">Formal evening attire in our designated shades of blue and grey.</p>
-                        </div>
-                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3" id="venueCardsContainer"></div>
 
                     <div class="p-4 rounded-2xl bg-wedding-navy text-white flex items-center justify-between gap-3">
                         <div>
@@ -751,7 +740,7 @@
                     </div>
                     <div>
                         <h3 class="font-serif text-2xl font-semibold text-wedding-navy">Host Dashboard Access</h3>
-                        <p class="text-xs text-stone-500 mt-1">Enter your 8-digit private wedding passcode to manage guests, tables &amp; Google Sheets sync.</p>
+                        <p class="text-xs text-stone-500 mt-1">Enter your 8-digit private wedding passcode to manage guests, venues, tables &amp; Google Sheets sync.</p>
                     </div>
                     <div class="max-w-xs mx-auto flex gap-2">
                         <input type="password" id="hostPasscodeInput" maxlength="12" placeholder="Enter passcode..." class="flex-1 px-4 py-2.5 rounded-xl bg-[#FAF7F2] border border-stone-300 text-center text-sm tracking-widest focus:outline-none focus:border-wedding-navy">
@@ -804,6 +793,32 @@
                         <div id="statDeclined" class="font-serif text-2xl font-bold text-rose-600">0</div>
                         <div class="text-[9px] font-bold uppercase tracking-wider text-stone-400">Declined</div>
                     </div>
+                </div>
+
+                <!-- Venue & Google Maps Locations Editor -->
+                <div class="bg-white p-4 rounded-2xl border border-stone-200/80 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-wedding-navy">Ceremony &amp; Reception Google Maps Links</h4>
+                    <div class="grid sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Ceremony Venue Name</label>
+                            <input type="text" id="hostCeremonyNameInput" placeholder="e.g., Manila Cathedral" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Ceremony Google Maps URL</label>
+                            <input type="url" id="hostCeremonyMapInput" placeholder="https://maps.google.com/..." class="w-full mt-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Reception Venue Name</label>
+                            <input type="text" id="hostReceptionNameInput" placeholder="e.g., The Glass Garden" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Reception Google Maps URL</label>
+                            <input type="url" id="hostReceptionMapInput" placeholder="https://maps.google.com/..." class="w-full mt-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                        </div>
+                    </div>
+                    <button type="button" id="saveVenuesBtn" class="w-full py-2 rounded-xl bg-wedding-slate hover:bg-wedding-navy text-white text-xs font-semibold uppercase tracking-wider transition cursor-pointer">
+                        Save Venue &amp; Map Links
+                    </button>
                 </div>
 
                 <!-- Google Sheets & Prenup Video Settings -->
@@ -887,10 +902,20 @@
         const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxM1Rxx350N0gZ2-c2aI-J5H_K2K805s7F08kK_W3l5S_oX9l4uN1_P7m4oN8yL_A/exec";
         const DEFAULT_PRENUP_VIDEO = "https://youtu.be/sdcPIzZUryA";
 
+        const DEFAULT_VENUES = {
+            ceremonyName: "Holy Mass & Exchange of Vows",
+            ceremonyAddress: "Manila, Philippines (Arrive 30 mins early)",
+            ceremonyMapUrl: "https://www.google.com/maps/search/?api=1&query=Manila+Cathedral+Intramuros+Manila",
+            receptionName: "Dinner & Evening Celebration",
+            receptionAddress: "Manila, Philippines • Formal Attire",
+            receptionMapUrl: "https://www.google.com/maps/search/?api=1&query=Manila+Philippines"
+        };
+
         const STORAGE_KEYS = {
             ROSTER: "ac_wedding_roster_v6",
             WEBHOOK: "ac_wedding_webhook_v3",
-            VIDEO: "ac_wedding_video_v3"
+            VIDEO: "ac_wedding_video_v3",
+            VENUES: "ac_wedding_venues_v1"
         };
 
         // Complete Guest Roster from Spreadsheet (Full Names, Partners, Children & Exact Seat Counts)
@@ -1013,7 +1038,7 @@
         let selectedPartyId = null;
 
         /* ==========================================================================
-           2. STORAGE & GOOGLE SHEETS TWO-WAY SYNC HELPERS
+           2. STORAGE, VENUES & GOOGLE SHEETS TWO-WAY SYNC HELPERS
            ========================================================================== */
         function loadRosterState() {
             try {
@@ -1038,6 +1063,56 @@
             } catch (e) {
                 console.warn("Storage write warning:", e);
             }
+        }
+
+        function getVenuesState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEYS.VENUES);
+                if (saved) {
+                    return Object.assign({}, DEFAULT_VENUES, JSON.parse(saved));
+                }
+            } catch (e) {}
+            return Object.assign({}, DEFAULT_VENUES);
+        }
+
+        function renderVenueCards() {
+            const v = getVenuesState();
+            const container = document.getElementById("venueCardsContainer");
+            if (!container) return;
+
+            const ceremonyMap = v.ceremonyMapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.ceremonyName)}`;
+            const receptionMap = v.receptionMapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.receptionName)}`;
+
+            container.innerHTML = `
+                <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200/80 flex flex-col justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-wedding-dusty">2:00 PM • Ceremony</span>
+                        <h4 class="font-serif text-xl font-semibold text-wedding-navy mt-1">${escapeHtml(v.ceremonyName)}</h4>
+                        <p class="text-xs text-stone-600 mt-1 leading-relaxed">${escapeHtml(v.ceremonyAddress)}</p>
+                    </div>
+                    <a href="${escapeHtml(ceremonyMap)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-wedding-navy text-wedding-navy hover:text-white border border-stone-300 text-[11px] font-bold uppercase tracking-wider transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+                        </svg>
+                        <span>Open Google Maps</span>
+                    </a>
+                </div>
+                <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200/80 flex flex-col justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-wedding-dusty">4:30 PM • Cocktails &amp; Reception</span>
+                        <h4 class="font-serif text-xl font-semibold text-wedding-navy mt-1">${escapeHtml(v.receptionName)}</h4>
+                        <p class="text-xs text-stone-600 mt-1 leading-relaxed">${escapeHtml(v.receptionAddress)}</p>
+                    </div>
+                    <a href="${escapeHtml(receptionMap)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-wedding-navy text-wedding-navy hover:text-white border border-stone-300 text-[11px] font-bold uppercase tracking-wider transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+                        </svg>
+                        <span>Open Google Maps</span>
+                    </a>
+                </div>
+            `;
         }
 
         function getWebhookUrl() {
@@ -1142,7 +1217,6 @@
             const ytId = extractYouTubeId(url);
 
             if (!ytId) {
-                // Local .mp4 / direct video file
                 container.innerHTML = `
                     <div class="yt-clean-wrapper">
                         <video src="${escapeHtml(url)}" controls playsinline preload="metadata"></video>
@@ -1360,7 +1434,12 @@
                                     <div class="font-serif text-lg font-semibold text-wedding-navy leading-tight">${escapeHtml(p.label)}</div>
                                     <div class="text-[11px] text-stone-500 mt-0.5">${escapeHtml(p.guests.join(" • "))}</div>
                                 </div>
-                                <div class="shrink-0">${badge}</div>
+                                <div class="shrink-0 flex items-center gap-2">
+                                    ${badge}
+                                    <svg class="w-4 h-4 text-wedding-dusty" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+                                    </svg>
+                                </div>
                             </button>
                         `;
                     }).join("")}
@@ -1374,13 +1453,27 @@
             });
         }
 
+        function backToGuestSearchList() {
+            selectedPartyId = null;
+            document.getElementById("selectedPartyPanel").classList.add("hidden");
+            document.getElementById("guestSearchBoxCard").classList.remove("hidden");
+            const scrollBody = document.getElementById("modalScrollBody");
+            if (scrollBody) scrollBody.scrollTop = 0;
+        }
+
         function selectPartyForRsvp(partyId) {
             selectedPartyId = partyId;
             const party = partiesState.find(p => p.id === partyId);
             const panel = document.getElementById("selectedPartyPanel");
+            const searchBox = document.getElementById("guestSearchBoxCard");
             if (!party || !panel) return;
 
+            // Hide search box so the RSVP Confirmation Form appears immediately at the top!
+            if (searchBox) searchBox.classList.add("hidden");
             panel.classList.remove("hidden");
+
+            const scrollBody = document.getElementById("modalScrollBody");
+            if (scrollBody) scrollBody.scrollTop = 0;
 
             const preChecked = party.status === "confirmed" && party.confirmedGuests.length > 0
                 ? party.confirmedGuests
@@ -1392,17 +1485,24 @@
 
             panel.innerHTML = `
                 <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <button type="button" id="backToSearchBtn" class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-wedding-dusty hover:text-wedding-navy transition cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+                            </svg>
+                            <span>Search Another Name</span>
+                        </button>
+                        <span class="px-3 py-1 rounded-full bg-[#FAF7F2] border border-stone-200 text-[10px] font-bold uppercase tracking-wider text-wedding-navy">
+                            ${party.guests.length} Seat${party.guests.length > 1 ? "s" : ""}
+                        </span>
+                    </div>
+
                     <div class="flex flex-wrap items-start justify-between gap-2 border-b border-stone-100 pb-3">
                         <div>
                             <span class="text-[10px] font-bold uppercase tracking-widest text-wedding-dusty">Reserved Invitation</span>
                             <h4 class="font-serif text-2xl font-semibold text-wedding-navy">${escapeHtml(party.label)}</h4>
                         </div>
-                        <div class="flex items-center gap-2">
-                            ${tableBadgeHtml}
-                            <span class="px-3 py-1 rounded-full bg-[#FAF7F2] border border-stone-200 text-[10px] font-bold uppercase tracking-wider text-wedding-navy">
-                                ${party.guests.length} Seat${party.guests.length > 1 ? "s" : ""}
-                            </span>
-                        </div>
+                        ${tableBadgeHtml}
                     </div>
 
                     <div>
@@ -1447,6 +1547,7 @@
                 </div>
             `;
 
+            document.getElementById("backToSearchBtn").addEventListener("click", backToGuestSearchList);
             document.getElementById("confirmAttendanceBtn").addEventListener("click", () => submitPartyRsvp(party.id, "confirmed"));
             document.getElementById("declineAttendanceBtn").addEventListener("click", () => submitPartyRsvp(party.id, "declined"));
             attachSeatPassActions(party);
@@ -1884,6 +1985,7 @@
         }
 
         function downloadWeddingCalendarIcs() {
+            const v = getVenuesState();
             const icsContent = [
                 "BEGIN:VCALENDAR",
                 "VERSION:2.0",
@@ -1894,8 +1996,8 @@
                 "DTSTART:20270619T060000Z",
                 "DTEND:20270619T140000Z",
                 "SUMMARY:Adrian & Cristine Wedding Celebration",
-                "DESCRIPTION:Ceremony at 2:00 PM followed by Cocktails and Reception. Formal adults-only celebration.",
-                "LOCATION:Manila, Philippines",
+                `DESCRIPTION:Ceremony at ${v.ceremonyName} (2:00 PM) followed by Reception at ${v.receptionName}. Formal adults-only celebration.`,
+                `LOCATION:${v.ceremonyName}, Manila, Philippines`,
                 "END:VEVENT",
                 "END:VCALENDAR"
             ].join("\r\n");
@@ -1915,6 +2017,7 @@
            ========================================================================== */
         window.addEventListener("DOMContentLoaded", () => {
             loadRosterState();
+            renderVenueCards();
             updateCountdownDisplay();
             setInterval(updateCountdownDisplay, 30000);
 
@@ -1930,7 +2033,7 @@
                 if (preloader) preloader.classList.add("fade-out");
             }, 650);
 
-            // Check for personal ?guest=g-x-x invite link
+            // Check for personal ?guest=p-xxx invite link
             const params = new URLSearchParams(window.location.search);
             const guestParam = params.get("guest");
             if (guestParam) {
@@ -1945,10 +2048,12 @@
 
             // Open / Close RSVP Modal
             document.getElementById("openRsvpModalBtn").addEventListener("click", () => {
+                backToGuestSearchList();
                 showGuestTab("find");
                 modal.showModal();
             });
             document.getElementById("countdownPillBtn").addEventListener("click", () => {
+                backToGuestSearchList();
                 showGuestTab("find");
                 modal.showModal();
             });
@@ -1969,6 +2074,7 @@
                 const venuesView = document.getElementById("venuesDateView");
 
                 if (tab === "venues") {
+                    renderVenueCards();
                     venuesView.classList.remove("hidden");
                     searchView.classList.add("hidden");
                     venuesBtn.classList.add("bg-white", "text-wedding-navy", "shadow-sm");
@@ -1992,6 +2098,7 @@
 
             // Live Guest Search Input
             document.getElementById("guestSearchInput").addEventListener("input", (e) => {
+                backToGuestSearchList();
                 renderGuestSearchResults(e.target.value);
             });
 
@@ -2016,6 +2123,11 @@
                 if (code === HOST_PASSCODE) {
                     document.getElementById("hostPasscodeGate").classList.add("hidden");
                     document.getElementById("hostDashboardView").classList.remove("hidden");
+                    const v = getVenuesState();
+                    document.getElementById("hostCeremonyNameInput").value = v.ceremonyName;
+                    document.getElementById("hostCeremonyMapInput").value = v.ceremonyMapUrl;
+                    document.getElementById("hostReceptionNameInput").value = v.receptionName;
+                    document.getElementById("hostReceptionMapInput").value = v.receptionMapUrl;
                     document.getElementById("googleSheetsWebhookInput").value = getWebhookUrl();
                     document.getElementById("prenupVideoUrlInput").value = getPrenupVideoUrl();
                     renderHostDashboard();
@@ -2033,6 +2145,21 @@
             document.getElementById("exitHostDashboardBtn").addEventListener("click", () => showGuestTab("find"));
             document.getElementById("syncNowBtn").addEventListener("click", () => pullLiveGoogleSheetRsvps(false));
             document.getElementById("printGuestListBtn").addEventListener("click", printGuestSeatingSheet);
+
+            // Save Venue & Google Maps Links
+            document.getElementById("saveVenuesBtn").addEventListener("click", () => {
+                const updated = {
+                    ceremonyName: document.getElementById("hostCeremonyNameInput").value.trim() || DEFAULT_VENUES.ceremonyName,
+                    ceremonyAddress: "Arrive 30 minutes prior to the processional.",
+                    ceremonyMapUrl: document.getElementById("hostCeremonyMapInput").value.trim(),
+                    receptionName: document.getElementById("hostReceptionNameInput").value.trim() || DEFAULT_VENUES.receptionName,
+                    receptionAddress: "Formal evening attire in shades of blue & grey.",
+                    receptionMapUrl: document.getElementById("hostReceptionMapInput").value.trim()
+                };
+                localStorage.setItem(STORAGE_KEYS.VENUES, JSON.stringify(updated));
+                renderVenueCards();
+                showToast("Venue names & Google Maps links updated!");
+            });
 
             // Copy 2-Way Google Apps Script (doGet + doPost)
             document.getElementById("copyAppsScriptBtn").addEventListener("click", () => {

@@ -154,37 +154,39 @@
             border: 1px dashed rgba(95, 126, 155, 0.45);
             animation: spinSlow 24s linear infinite;
         }
-
-        @keyframes sealFloat {
-            0%, 100% { transform: translateY(0) scale(1); }
-            50% { transform: translateY(-4px) scale(1.025); }
+        /* Minimal Soft Linen Fade-In Preloader */
+        #weddingPreloader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 45%, #FCF9F4 0%, #EFE8DC 100%);
+            transition: opacity 0.65s ease, visibility 0.65s ease;
         }
 
-        @keyframes spinSlow {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+        #weddingPreloader.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
         }
 
-        .preloader-progress-bar {
-            width: 140px;
-            height: 2px;
-            background: rgba(30, 46, 69, 0.12);
+        .minimal-pulse-ring {
+            width: 54px;
+            height: 54px;
             border-radius: 9999px;
-            overflow: hidden;
-            margin-top: 16px;
+            border: 1.5px solid rgba(30, 46, 69, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: gentleBreathe 1.8s ease-in-out infinite;
         }
 
-        .preloader-progress-fill {
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, #5F7E9B, #1E2E45);
-            transform-origin: left;
-            animation: fillProgress 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
-        @keyframes fillProgress {
-            0% { transform: scaleX(0.08); }
-            100% { transform: scaleX(1); }
+        @keyframes gentleBreathe {
+            0%, 100% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(1.08); opacity: 1; }
         }
 
         /* Master Responsive Invitation Canvas */
@@ -197,13 +199,11 @@
             box-shadow: 0 25px 80px rgba(0, 0, 0, 0.65);
             overflow: hidden;
             opacity: 0;
-            transform: scale(1.015);
-            transition: opacity 1s ease, transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.7s ease;
         }
 
         .invitation-stage.revealed {
             opacity: 1;
-            transform: scale(1);
         }
 
         .invitation-bg {
@@ -374,41 +374,7 @@
                 left: 34.45%;
                 top: 55.68%;
                 width: 64.18%;
-                height: 7.74%;
-                padding: 4.5% 5%;
-                justify-content: center;
-                gap: 6px;
-            }
-            .rsvp-stationery-border::after,
-            .rsvp-corner,
-            .rsvp-body-copy,
-            .rsvp-steps-strip {
-                display: none !important;
-            }
-            .rsvp-kicker {
-                font-size: 0.44rem;
-                letter-spacing: 0.26em;
-            }
-            .rsvp-heading {
-                font-size: 0.88rem;
-                letter-spacing: 0.06em;
-            }
-            .rsvp-divider {
-                width: 44%;
-                margin: 1px auto;
-            }
-            .rsvp-deadline-copy {
-                font-size: 0.56rem;
-            }
-            .rsvp-cta-btn {
-                margin-top: 2px;
-                padding: 6px 18px;
-                font-size: 0.48rem;
-                letter-spacing: 0.18em;
-            }
-        }
-
-        /* Prenup Video Frame inside the Bottom Frosted Glass Card */
+        /* Prenup Video Frame inside the Bottom Frosted Card */
         .video-overlay-zone {
             position: absolute;
             left: 49.8%;
@@ -418,18 +384,52 @@
             height: 8.6%;
             z-index: 20;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            padding: 1.4% 2.2% 1.8%;
+            border-radius: 18px;
+            background: linear-gradient(180deg, rgba(252, 249, 244, 0.94) 0%, rgba(243, 237, 227, 0.92) 100%);
+            box-shadow: 0 20px 50px rgba(17, 24, 39, 0.25), inset 0 0 0 1px rgba(30, 46, 69, 0.16);
+        }
+
+        .video-showcase-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4px 1.2%;
+            flex-shrink: 0;
+        }
+
+        .video-showcase-kicker {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(0.42rem, 0.78vw, 0.74rem);
+            font-weight: 600;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: #5F7E9B;
+            margin: 0;
+        }
+
+        .video-showcase-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-size: clamp(0.62rem, 1.35vw, 1.28rem);
+            font-weight: 600;
+            color: #1E2E45;
+            margin: 0;
         }
 
         .video-frame-shell {
             position: relative;
             width: 100%;
-            height: 100%;
-            border-radius: 14px;
+            flex: 1;
+            min-height: 0;
+            border-radius: 12px;
             overflow: hidden;
-            background: #14181f;
-            box-shadow: 0 18px 44px rgba(17, 24, 39, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.35);
+            background: radial-gradient(circle at 50% 50%, #24344D 0%, #131C2B 100%);
+            box-shadow: 0 12px 32px rgba(17, 24, 39, 0.26), 0 0 0 1px rgba(30, 46, 69, 0.22);
         }
 
         .video-frame-shell iframe,
@@ -522,23 +522,15 @@
 </head>
 <body>
 
-    <!-- Wax-Seal Envelope Opening Curtain -->
+    <!-- Minimal Soft Linen Fade-In Loader -->
     <div id="weddingPreloader" aria-label="Loading Invitation">
-        <div class="envelope-flap-top" aria-hidden="true"></div>
-        <div class="envelope-flap-bottom" aria-hidden="true"></div>
-
-        <div class="preloader-center-crest">
-            <div class="wax-seal-badge">
-                <img src="logo1.png" alt="Adrian & Cristine Monogram" class="w-16 h-16 object-contain brightness-0 invert" onerror="this.style.display='none'; document.getElementById('fallbackMonogram').classList.remove('hidden');">
-                <span id="fallbackMonogram" class="hidden font-serif text-3xl font-semibold tracking-wider text-white">A &amp; C</span>
-            </div>
-            <p class="mt-6 font-serif text-xl sm:text-2xl tracking-[0.24em] text-wedding-navy uppercase font-semibold">Adrian &amp; Cristine</p>
-            <p class="mt-1 text-[10px] font-semibold tracking-[0.28em] text-wedding-slate uppercase">June 19, 2027 &bull; Manila</p>
-            <div class="preloader-progress-bar" aria-hidden="true">
-                <div class="preloader-progress-fill"></div>
-            </div>
-            <p class="mt-3 text-[9px] font-medium tracking-[0.22em] text-wedding-dusty uppercase">Unsealing Your Invitation...</p>
+        <div class="minimal-pulse-ring">
+            <svg class="w-5 h-5 text-wedding-navy fill-current" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
         </div>
+        <p class="mt-4 font-serif text-xl sm:text-2xl tracking-[0.24em] text-wedding-navy uppercase font-semibold">Adrian &amp; Cristine</p>
+        <p class="mt-1 text-[10px] font-medium tracking-[0.28em] text-wedding-dusty uppercase">06.19.2027</p>
     </div>
 
     <!-- Main Seamless Invitation Stage -->
@@ -576,28 +568,28 @@
             <span class="rsvp-corner rsvp-corner-br" aria-hidden="true"></span>
 
             <p class="rsvp-kicker">Kindly Respond &bull; 06.19.2027</p>
-            <h1 class="rsvp-heading">We Reserve Seats For You</h1>
+            <h1 class="rsvp-heading">We Have Reserved Seats For You</h1>
             <div class="rsvp-divider" aria-hidden="true">
                 <span></span>
                 <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                 <span></span>
             </div>
             <p class="rsvp-body-copy">
-                We cannot wait to finally say I do! To ensure an unforgettable and elegant evening, our wedding will be a formal, adults-only celebration.
+                As we prepare to exchange our vows, your presence is the greatest gift we could ask for. In keeping with an intimate, formal evening, our celebration is exclusively for adults.
             </p>
             <div class="rsvp-steps-strip" aria-hidden="true">
-                <span>1. Search Name</span>
+                <span>Find Your Name</span>
                 <span>&bull;</span>
-                <span>2. Confirm Seats</span>
+                <span>Confirm Attendance</span>
                 <span>&bull;</span>
-                <span>3. Save Pass</span>
+                <span>Save Digital Pass</span>
             </div>
-            <p class="rsvp-deadline-copy">Please confirm on or before April 19, 2027</p>
+            <p class="rsvp-deadline-copy">Kindly confirm your attendance on or before April 19, 2027</p>
             <button id="openRsvpBtn"
                     type="button"
                     class="rsvp-cta-btn"
                     aria-label="Open RSVP Reservation Search">
-                <span>RSVP Now</span>
+                <span>Confirm RSVP</span>
                 <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
                 </svg>
@@ -606,6 +598,10 @@
 
         <!-- Prenup Video Player inside Bottom Frosted Card -->
         <section class="video-overlay-zone" aria-label="Adrian & Cristine Prenup Film">
+            <div class="video-showcase-header">
+                <p class="video-showcase-kicker">Official Prenup Film &bull; 06.19.2027</p>
+                <p class="video-showcase-title">Adrian &amp; Cristine</p>
+            </div>
             <div class="video-frame-shell">
                 <iframe id="prenupVideoIframe"
                         src="https://www.youtube.com/embed/sdcPIzZUryA?autoplay=0&rel=0&modestbranding=1&playsinline=1&controls=1"
@@ -2329,12 +2325,8 @@
                 if (revealed) return;
                 revealed = true;
                 requestAnimationFrame(() => {
-                    requestAnimationFrame(() => {
-                        setTimeout(() => {
-                            if (stage) stage.classList.add("revealed");
-                            preloader.classList.add("fade-out");
-                        }, 650);
-                    });
+                    if (stage) stage.classList.add("revealed");
+                    preloader.classList.add("fade-out");
                 });
             };
 
@@ -2345,7 +2337,7 @@
                 bgImg.addEventListener("error", revealInvitation, { once: true });
             }
 
-            setTimeout(revealInvitation, 6500);
+            setTimeout(revealInvitation, 4000);
         }
 
         document.addEventListener("DOMContentLoaded", () => {

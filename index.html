@@ -285,17 +285,17 @@
         /* Prenup Film Showcase cleanly centered inside the Bottom Frosted Glass Card */
         .video-overlay-zone {
             position: absolute;
-            left: 50%;
-            top: 91.2%;
+            left: 50.25%;
+            top: 90.68%;
             transform: translate(-50%, -50%);
-            width: 83.2%;
-            height: 9.75%;
+            width: 84.8%;
+            height: 10.6%;
             z-index: 20;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: space-between;
-            padding: 0.5% 0.8% 0.6%;
+            justify-content: center;
+            padding: 1.1% 1.4%;
             background: transparent;
             border-radius: 14px;
         }
@@ -888,62 +888,126 @@
         const DEFAULT_PRENUP_VIDEO = "https://youtu.be/sdcPIzZUryA";
 
         const STORAGE_KEYS = {
-            ROSTER: "ac_wedding_roster_v5",
+            ROSTER: "ac_wedding_roster_v6",
             WEBHOOK: "ac_wedding_webhook_v3",
             VIDEO: "ac_wedding_video_v3"
         };
 
-        // Individual guest reservations with exact Table Assignments shown on their Wedding Seat Pass
-        const RAW_TABLE_ROSTER = [
-            // CJ Side — VIP 1
-            { table: "VIP 1", names: ["Arnold", "Linda", "Michael", "Rachalle", "Edward", "Razel", "Harley", "Nhadine", "Bianca", "Earl", "Ben", "Jim"] },
-            // CJ Side — VIP 2
-            { table: "VIP 2", names: ["Nerissa Sarangay", "Gerry Sumalinog", "George", "Sofia", "Mina", "Thery", "Azumi", "Jim (VIP 2)", "Maecee", "Maecee 1", "Czed", "Kate"] },
-            // CJ Side — Table 1
-            { table: "TABLE 1", names: ["Jhun", "Jlyn", "Tom", "Kimari", "Issabela", "Makena", "Ate Ailene", "Ella", "Jhon", "Maki", "Lyle"] },
-            // CJ Side — Table 2
-            { table: "TABLE 2", names: ["Tere", "Boy", "Anna", "Edgar", "Tony", "Tony 1", "Michelle", "Lito", "Eya", "Nanding", "Rose"] },
-            // CJ Side — Table 3
-            { table: "TABLE 3", names: ["Badeth", "Reymel", "Bim", "Jay Ann", "Jann", "Ina", "Chim", "Alma", "Jovy", "Mj"] },
-            // CJ Side — Table 4
-            { table: "TABLE 4", names: ["Joana", "Ian", "Brandon", "Nichole", "Arjie", "Mg", "Michael (Table 4)", "Abby", "Cha", "Paul"] },
-            // CJ Side — Table 5
-            { table: "TABLE 5", names: ["Abi", "Ejay", "Alecks", "Jovee", "Ron", "Lyka", "Jayman", "Raffy", "Eunice"] },
-            // CJ Side — Table 6
-            { table: "TABLE 6", names: ["Dan", "Kim", "Pach", "Jen", "Dalimit", "Mananes", "Edgar (Table 6)", "Cams", "Ady", "Arnessa"] },
-
-            // Adrian Side — VIP 3
-            { table: "VIP 3", names: ["Dante", "Cristy", "Nelson", "Rizza", "Jerry", "Nely", "Chris", "Luisa", "Jesus", "Ligaya"] },
-            // Adrian Side — VIP 4
-            { table: "VIP 4", names: ["Alice", "Alice 1", "Primo", "Dhel", "Sel", "Choi", "Girlie", "Arthur", "Narsal", "Marlene"] },
-            // Adrian Side — Table 7
-            { table: "TABLE 7", names: ["Edward (Table 7)", "Jacel", "Ethan", "Evan", "Je 3", "Teacher Jhena Morato", "Teacher Nerlyn Lazara", "Ate Isay", "Timothy"] },
-            // Adrian Side — Table 8
-            { table: "TABLE 8", names: ["Virgie", "Ranel", "Gelyn", "Ligaya (Table 8)", "Imelda", "Jennifer", "Nikko", "Aki", "Club Manager - Punch", "Chief Accountant - Ace"] },
-            // Adrian Side — Table 9
-            { table: "TABLE 9", names: ["Carina", "Borsi", "Borsia", "Fiel", "Prisca", "Gem", "Diana", "Allan Mike", "Iking", "Kath"] },
-            // Adrian Side — Table 10
-            { table: "TABLE 10", names: ["Joyce", "Leila", "Jason", "Kiel", "Chito", "Buknoy", "Myra", "Ronnie", "Kagawad", "Tina"] },
-            // Adrian Side — Table 11
-            { table: "TABLE 11", names: ["Caroline", "Homer", "Tita Jas", "Toots", "Ronniel", "Jomari", "MJ (Table 11)", "Samboy", "Jotong", "Beth"] },
-            // Adrian Side — Table 12
-            { table: "TABLE 12", names: ["Jheck", "Clariben", "Thea", "Camille", "Joshua", "Ruel", "Atty Pao", "Jabin", "Chrisatna", "Kyce"] },
-            // Adrian Side — Table 13
-            { table: "TABLE 13", names: ["Ami", "Del", "Gen", "Jenny", "Nanay Leleng", "Arnold (Table 13)", "Leah"] }
+        // Complete Guest Roster from Spreadsheet (Full Names, Partners, Children & Exact Seat Counts)
+        const DEFAULT_PARTIES = [
+            { id: "p-001", label: "Girlie Agustin", guests: ["Girlie Agustin"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-002", label: "Ms. Ami & Mr. Del Alba", guests: ["Ms. Ami Alba", "Mr. Del Alba"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-003", label: "Mr. Arnold Alba", guests: ["Mr. Arnold Alba"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-004", label: "Arthur Alba", guests: ["Arthur Alba"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-005", label: "Mrs. Gen Alba", guests: ["Mrs. Gen Alba"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-006", label: "Mrs. Jenny Alba", guests: ["Mrs. Jenny Alba"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-007", label: "Mrs. Leleng Alba", guests: ["Mrs. Leleng Alba"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-008", label: "Ms. Wilma & Mr. Marlon Amerna", guests: ["Ms. Wilma Amerna", "Mr. Marlon Amerna"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-009", label: "Ian Andrew", guests: ["Ian Andrew"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-010", label: "Reymel Aquino", guests: ["Reymel Aquino"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-011", label: "Alecks Aracan", guests: ["Alecks Aracan"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-012", label: "Ruel Austerio", guests: ["Ruel Austerio"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-013", label: "Harley & Nhadine Bagos", guests: ["Harley Bagos", "Nhadine Bagos"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-014", label: "Kate Baladad", guests: ["Kate Baladad"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-015", label: "Brandon Balbada", guests: ["Brandon Balbada"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-016", label: "Mrs. Teresita Balbuena & Mr. Fernando Valbuena", guests: ["Mrs. Teresita Balbuena", "Mr. Fernando Valbuena"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-017", label: "Ina Balilla", guests: ["Ina Balilla"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-018", label: "Eunice Banares", guests: ["Eunice Banares"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-019", label: "Michael & Rachel Bautista", guests: ["Michael Bautista", "Rachel Bautista"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-020", label: "Jovelleene Beatingo & Ron Briones", guests: ["Jovelleene Beatingo", "Ron Briones"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-021", label: "Mr. Narsal Belarmino & Guest", guests: ["Mr. Narsal Belarmino", "Guest (Mr. Narsal Belarmino)"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-022", label: "Jayman Bernal", guests: ["Jayman Bernal"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-023", label: "Jesus & Ligaya Biagtan", guests: ["Jesus Biagtan", "Ligaya Biagtan"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-024", label: "Jay Ann Bonggot & Jann Dela Paz", guests: ["Jay Ann Bonggot", "Jann Dela Paz"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-025", label: "Mathew Bueno", guests: ["Mathew Bueno"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-026", label: "Jennifer Capati Family", guests: ["Jennifer Capati", "Guest (Jennifer Capati)", "Aki Mamador"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-027", label: "Atty. Pao Casim", guests: ["Atty. Pao Casim"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-028", label: "Chris & Luisa Cometa", guests: ["Chris Cometa", "Luisa Cometa"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-029", label: "Mr. Christian Cruz", guests: ["Mr. Christian Cruz"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-030", label: "Kimberly Daiz", guests: ["Kimberly Daiz"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-031", label: "Clarabelle Dalimit", guests: ["Clarabelle Dalimit"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-032", label: "Mr. Edward & Mrs. Jazel Dangan Family", guests: ["Mr. Edward Dangan", "Mrs. Jazel Dangan", "Ethan Dangan", "Evan Dangan", "Ellie Dangan"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-033", label: "Isay De Guzman & Timothy", guests: ["Isay De Guzman", "Timothy"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-034", label: "Virginia Del Rosario", guests: ["Virginia Del Rosario"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-035", label: "Edward & Razel Discaliar", guests: ["Edward Discaliar", "Razel Discaliar"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-036", label: "Maribeth Doroin", guests: ["Maribeth Doroin"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-037", label: "Mr. Jabin Ferrera", guests: ["Mr. Jabin Ferrera"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-038", label: "Edgar Francisco", guests: ["Edgar Francisco"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-039", label: "Ronniel Gamboa", guests: ["Ronniel Gamboa"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-040", label: "Alma Gerarcas", guests: ["Alma Gerarcas"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-041", label: "Mr. Antonio Geromiano & Guest", guests: ["Mr. Antonio Geromiano", "Guest (Mr. Antonio Geromiano)"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-042", label: "Mr. Edgar & Mrs. Annaliza Geromiano", guests: ["Mr. Edgar Geromiano", "Mrs. Annaliza Geromiano"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-043", label: "Mrs. Michelle & Mr. Lito Gobot", guests: ["Mrs. Michelle Gobot", "Mr. Lito Gobot"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-044", label: "Joana Grospe", guests: ["Joana Grospe"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-045", label: "Jomari Gulayao & Guest", guests: ["Jomari Gulayao", "Guest (Jomari Gulayao)"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-046", label: "Samuel Hermosura", guests: ["Samuel Hermosura"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-047", label: "Alicia Higashi & Mr. Lee Quintangon", guests: ["Alicia Higashi", "Mr. Lee Quintangon"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-048", label: "Mrs. Myra Ignacio & Mr. Ronnie Salvador", guests: ["Mrs. Myra Ignacio", "Mr. Ronnie Salvador"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-049", label: "Azumi Iwai & Jim Aquino", guests: ["Azumi Iwai", "Jim Aquino"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-050", label: "Sofia Jeffers Family", guests: ["Sofia Jeffers", "Guest (Sofia Jeffers)", "Miguel Jeffers"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-051", label: "Mrs. Jlyn Michelle & Mr. Tom Johnson Family", guests: ["Mrs. Jlyn Michelle Johnson", "Mr. Tom Johnson", "Makena Johnson", "Kimari Johnson", "Issabela Johnson"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-052", label: "Imelda Lacdao", guests: ["Imelda Lacdao"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-053", label: "Dante & Christy Lastrilla", guests: ["Dante Lastrilla", "Christy Lastrilla"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-054", label: "Arnold & Linda Laudato Family", guests: ["Arnold Laudato", "Linda Laudato", "Ben Laudato"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-055", label: "Althea Liu", guests: ["Althea Liu"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-056", label: "Mary Grace Llantero & Michael Porcincula", guests: ["Mary Grace Llantero", "Michael Porcincula"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-057", label: "Angelica Lozada", guests: ["Angelica Lozada"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-058", label: "Maecee Lu & Guest", guests: ["Maecee Lu", "Guest (Maecee Lu)"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-059", label: "Clariben Magnayon", guests: ["Clariben Magnayon"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-060", label: "Eya Manabat", guests: ["Eya Manabat"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-061", label: "Nanding Manabat", guests: ["Nanding Manabat"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-062", label: "Jonathan Mananes", guests: ["Jonathan Mananes"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-063", label: "Raffy Mangubat", guests: ["Raffy Mangubat"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-064", label: "Ms. Jheck Modales", guests: ["Ms. Jheck Modales"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-065", label: "Mr. Danilo Mojica & Ms. Kimberly Dais", guests: ["Mr. Danilo Mojica", "Ms. Kimberly Dais"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-066", label: "Mrs. Jhena Morato", guests: ["Mrs. Jhena Morato"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-067", label: "Allan Mike Natividad", guests: ["Allan Mike Natividad"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-068", label: "Diana Natividad", guests: ["Diana Natividad"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-069", label: "Gem Natividad", guests: ["Gem Natividad"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-070", label: "Iking & Jane Natividad", guests: ["Iking Natividad", "Jane Natividad"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-071", label: "Katherine Natividad", guests: ["Katherine Natividad"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-072", label: "Marlene Natividad", guests: ["Marlene Natividad"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-073", label: "Tina Natividad & Kagawad", guests: ["Tina Natividad", "Kagawad"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-074", label: "Melchor & Criselda Nelmida", guests: ["Melchor Nelmida", "Criselda Nelmida"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-075", label: "Bianca & Earl Oruga", guests: ["Bianca Oruga", "Earl Oruga"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-076", label: "Andrei Pacheco", guests: ["Andrei Pacheco"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-077", label: "Ms. Cha Parra", guests: ["Ms. Cha Parra"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-078", label: "Mr. Ranel Posia", guests: ["Mr. Ranel Posia"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-079", label: "Matthew Quirante", guests: ["Matthew Quirante"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-080", label: "Abi Ramos & Ejay Pega", guests: ["Abi Ramos", "Ejay Pega"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-081", label: "Jerry & Nelly Relano", guests: ["Jerry Relano", "Nelly Relano"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-082", label: "Bianca Rellora", guests: ["Bianca Rellora"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-083", label: "Arnessa Resueno", guests: ["Arnessa Resueno"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-084", label: "Dhell Rosal", guests: ["Dhell Rosal"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-085", label: "Andria Rosales", guests: ["Andria Rosales"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-086", label: "Nichole Sales & Arjie Duma", guests: ["Nichole Sales", "Arjie Duma"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-087", label: "Primo Sarancalao", guests: ["Primo Sarancalao"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-088", label: "Mrs. Rose Sargan & Guest", guests: ["Mrs. Rose Sargan", "Guest (Mrs. Rose Sargan)"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-089", label: "Jim Siaron", guests: ["Jim Siaron"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-090", label: "Cristine Sicson & Adrian Agustin", guests: ["Cristine Sicson", "Adrian Agustin"], tableTag: "", status: "pending", confirmedGuests: [], contact: "adrianagustin1920@gmail.com", wishes: "" },
+            { id: "p-091", label: "Czedrick Sicson", guests: ["Czedrick Sicson"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-092", label: "Ella Sicson", guests: ["Ella Sicson"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-093", label: "Jhun Sicson", guests: ["Jhun Sicson"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-094", label: "Mina Sicson", guests: ["Mina Sicson"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-095", label: "Mr. Mintherey Sicson", guests: ["Mr. Mintherey Sicson"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-096", label: "Thery Sicson", guests: ["Thery Sicson"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-097", label: "Mr. Gerry Sumalinog & Ms. Nerissa Sarangay", guests: ["Mr. Gerry Sumalinog", "Ms. Nerissa Sarangay"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-098", label: "Ms. Ailene Tabagan", guests: ["Ms. Ailene Tabagan"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-099", label: "Chito Tanega", guests: ["Chito Tanega"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-100", label: "Joyce Ann Tanega", guests: ["Joyce Ann Tanega"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-101", label: "Lyla & Jason Tanega Family", guests: ["Lyla Tanega", "Jason Tanega", "Kiel Tanega"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-102", label: "Jennifer Tiburcio", guests: ["Jennifer Tiburcio"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-103", label: "Mrs. Jas Tizon & Guest", guests: ["Mrs. Jas Tizon", "Guest (Mrs. Jas Tizon)"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-104", label: "Kyce Tizon & Chrisanta Valencia", guests: ["Kyce Tizon", "Chrisanta Valencia"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-105", label: "Ms. Camille Triumpo & Mr. Joshua Camangyan", guests: ["Ms. Camille Triumpo", "Mr. Joshua Camangyan"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-106", label: "Abby Ursua", guests: ["Abby Ursua"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-107", label: "Ms. Maki Van Eker & Mr. Lyle Fontelo", guests: ["Ms. Maki Van Eker", "Mr. Lyle Fontelo"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-108", label: "George Villaflor", guests: ["George Villaflor"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-109", label: "Badeth Villanueva", guests: ["Badeth Villanueva"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-110", label: "Angeline Villaruel & Guest", guests: ["Angeline Villaruel", "Guest (Angeline Villaruel)"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-111", label: "Mr. Jovenal Ylarde", guests: ["Mr. Jovenal Ylarde"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" },
+            { id: "p-112", label: "Carina & Borsi Zamesa Family", guests: ["Carina Zamesa", "Borsi Zamesa", "Borsia Zamesa", "Fiel Zamesa", "Prisca Zamesa"], tableTag: "", status: "pending", confirmedGuests: [], contact: "", wishes: "" }
         ];
-
-        const DEFAULT_PARTIES = RAW_TABLE_ROSTER.flatMap((group, gIdx) =>
-            group.names.map((guestName, nIdx) => ({
-                id: `g-${gIdx + 1}-${nIdx + 1}`,
-                label: guestName,
-                guests: [guestName],
-                tableTag: group.table,
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            }))
-        );
 
         let partiesState = [];
         let selectedPartyId = null;

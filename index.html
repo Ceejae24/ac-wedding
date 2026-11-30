@@ -192,16 +192,16 @@
 
         /* =========================================================
            INTERACTIVE OVERLAY:
-           1) RSVP TEXT + CTA INSIDE WHITE CARD (ABOVE REMINDERS)
-           2) PRENUP VIDEO INSIDE FROSTED GLASS BOX (BELOW COFFEE CUPS)
+           1) RSVP TEXT + CTA CENTERED INSIDE WHITE CARD
+           2) PRENUP VIDEO FRAMED CLEANLY INSIDE BOTTOM FROSTED BOX
            ========================================================= */
         .rsvp-overlay-zone {
             position: absolute;
             left: 34.8%;
-            top: 58.3%;
+            top: 56.6%;
             transform: translate(-50%, -50%);
             width: 63.5%;
-            height: 6.2%;
+            height: 6.0%;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -209,7 +209,7 @@
             text-align: center;
             pointer-events: auto;
             z-index: 20;
-            padding: clamp(0.25rem, 0.9vw, 1.2rem) clamp(0.4rem, 1.5vw, 1.8rem);
+            padding: clamp(0.2rem, 0.85vw, 1.1rem) clamp(0.4rem, 1.5vw, 1.8rem);
             background: transparent;
             overflow: hidden;
         }
@@ -302,20 +302,20 @@
             transform: translateY(0) scale(0.98);
         }
 
-        /* Prenup Video positioned cleanly inside the frosted glass frame below the coffee cups */
+        /* Prenup Video nicely framed inside the frosted glass box with clean margin */
         .video-overlay-zone {
             position: absolute;
             left: 49.8%;
-            top: 90.85%;
+            top: 90.6%;
             transform: translate(-50%, -50%);
-            width: 87.8%;
-            height: 9.15%;
+            width: 82.5%;
+            height: 8.6%;
             border-radius: clamp(10px, 1.4vw, 22px);
             overflow: hidden;
             pointer-events: auto;
             z-index: 20;
             background: #101622;
-            box-shadow: 0 14px 36px rgba(15, 23, 38, 0.25);
+            box-shadow: 0 14px 36px rgba(15, 23, 38, 0.28);
         }
 
         .video-overlay-zone iframe,
@@ -380,17 +380,17 @@
         @media (max-width: 640px) {
             .rsvp-overlay-zone {
                 left: 34.8%;
-                top: 58.3%;
+                top: 56.6%;
                 width: 63.5%;
-                height: 6.2%;
-                padding: 0.2rem 0.35rem;
+                height: 6.0%;
+                padding: 0.18rem 0.35rem;
             }
             .rsvp-divider {
                 margin: 2px auto;
             }
             .rsvp-body-copy {
                 font-size: 0.35rem;
-                line-height: 1.25;
+                line-height: 1.24;
                 max-width: 96%;
                 margin: 2px auto;
             }
@@ -406,9 +406,9 @@
             }
             .video-overlay-zone {
                 left: 49.8%;
-                top: 90.85%;
-                width: 87.8%;
-                height: 9.15%;
+                top: 90.6%;
+                width: 82.5%;
+                height: 8.6%;
             }
         }
     </style>
@@ -478,7 +478,7 @@
         <!-- Precision Interactive Overlay Layer -->
         <div class="interactive-overlay-layer">
 
-            <!-- A. Complete RSVP Editorial Section + CTA Button (Inside White Card Above Reminders) -->
+            <!-- A. Complete RSVP Editorial Section + CTA Button (Centered Inside White Card) -->
             <div class="rsvp-overlay-zone">
                 <p class="rsvp-eyebrow">Kindly Respond</p>
                 <h2 class="rsvp-heading">We Reserve Seats For You</h2>
@@ -502,7 +502,7 @@
                 </button>
             </div>
 
-            <!-- B. Prenup Video Player Positioned Inside the Frosted Glass Box Below the Coffee Cups -->
+            <!-- B. Prenup Video Player Framed Inside the Frosted Glass Box Below the Coffee Cups -->
             <div id="prenupVideoContainer" class="video-overlay-zone" aria-label="Adrian and Cristine Prenup Video">
                 <iframe id="prenupYoutubeFrame"
                         title="Adrian and Cristine Prenup Video"

@@ -281,22 +281,10 @@
             box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
         }
 
-        /* Hide YouTube native chrome, titles, and top/bottom edges */
         .yt-crop-stage {
             position: absolute;
             inset: 0;
             overflow: hidden;
-        }
-
-        .yt-crop-stage iframe,
-        .yt-crop-stage video {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 100%;
-            height: 126%;
-            transform: translate(-50%, -50%);
-            border: 0;
         }
 
         .yt-crop-stage iframe,
@@ -310,7 +298,6 @@
             border: 0;
         }
 
-        /* Clean high-res poster cover before playback (zero YouTube branding on iOS & Desktop) */
         .yt-poster-cover {
             position: absolute;
             inset: 0;
@@ -334,7 +321,6 @@
             pointer-events: none;
         }
 
-        /* Interactive glass click-shield & minimal cinema controls */
         .yt-glass-overlay {
             position: absolute;
             inset: 0;
@@ -349,6 +335,7 @@
 
         .yt-glass-overlay.is-playing {
             background: transparent;
+            pointer-events: none;
         }
 
         .yt-center-play-btn {
@@ -629,9 +616,9 @@
                 <!-- Cropped YouTube / MP4 Layer -->
                 <div class="yt-crop-stage" id="ytCropStage"></div>
 
-                <!-- Clean High-Res Poster Cover (Prevents YouTube Red Icon / Title Overlay on iOS & Desktop) -->
+                <!-- Clean High-Res Poster Cover -->
                 <div class="yt-poster-cover" id="ytPosterCover">
-                    <img id="ytPosterImg" src="https://i.ytimg.com/vi/7qL63g3J2Q4/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/7qL63g3J2Q4/hqdefault.jpg';" alt="Adrian & Cristine Prenup Film">
+                    <img id="ytPosterImg" src="https://i.ytimg.com/vi/sdcPIzZUryA/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/sdcPIzZUryA/hqdefault.jpg';" alt="Adrian & Cristine Prenup Film">
                 </div>
 
                 <!-- Interactive Click Shield & Center Play Icon -->
@@ -725,7 +712,7 @@
 
             <!-- TAB 1: FIND INVITATION & ONE-TAP RSVP DETAIL -->
             <div id="findInvitationView" class="p-6">
-                <!-- Search Container (Hidden when a specific guest/family is opened) -->
+                <!-- Search Container -->
                 <div id="guestSearchContainer" class="bg-white rounded-2xl border border-[#1E3250]/10 p-5 sm:p-6 shadow-sm">
                     <h3 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#1E3250]">Find Your Reserved Seat</h3>
                     <p class="text-xs sm:text-sm text-[#5C6573] mt-1">Search by your first name or surname to view your party's allocation.</p>
@@ -851,14 +838,18 @@
                             </button>
                         </div>
                         <input type="url" id="webhookUrlInput" placeholder="Paste Google Apps Script Web App URL..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
-                        <div class="flex gap-2">
-                            <button type="button" onclick="saveWebhookUrl()" class="flex-1 py-2 rounded-xl bg-[#1E3250] text-white text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" onclick="saveWebhookUrl()" class="py-2 px-2 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.1em] uppercase cursor-pointer">
                                 Save URL
                             </button>
-                            <button type="button" onclick="pullLiveGoogleSheetRsvps(true)" class="flex-1 py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] border border-[#1E3250]/15 text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
-                                Sync Sheet Now
+                            <button type="button" onclick="pushAllRosterToSheet()" class="py-2 px-2 rounded-xl bg-emerald-700 text-white text-[10px] font-bold tracking-[0.1em] uppercase cursor-pointer">
+                                Push All Rows
+                            </button>
+                            <button type="button" onclick="pullLiveGoogleSheetRsvps(true)" class="py-2 px-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] border border-[#1E3250]/15 text-[10px] font-bold tracking-[0.1em] uppercase cursor-pointer">
+                                Pull Sheet
                             </button>
                         </div>
+                        <p id="syncStatusNote" class="text-[11px] text-[#5C6573]">Connected to Google Sheets &bull; Auto-syncs every RSVP</p>
                     </div>
 
                     <!-- Venues & Google Maps Links Editor -->
@@ -876,16 +867,18 @@
                     </div>
                 </div>
 
-                <!-- Prenup Film Source Updater -->
-                <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                    <div class="shrink-0">
+                <!-- Instant Prenup Video Updater -->
+                <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div>
                         <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Prenup Film Link</h4>
                         <p class="text-[11px] text-[#5C6573]">Paste any YouTube URL or .mp4 file</p>
                     </div>
-                    <input type="text" id="prenupVideoUrlInput" placeholder="https://youtu.be/... or prenup.mp4" class="flex-1 px-3.5 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
-                    <button type="button" onclick="savePrenupVideoSetting()" class="px-4 py-2 rounded-xl bg-[#1E3250] text-white text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
-                        Update Film
-                    </button>
+                    <div class="flex flex-1 max-w-lg gap-2">
+                        <input type="text" id="prenupVideoUrlInput" placeholder="https://www.youtube.com/watch?v=..." class="flex-1 px-3.5 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
+                        <button type="button" onclick="savePrenupVideoConfig()" class="px-4 py-2 rounded-xl bg-[#1E3250] text-white text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
+                            Update Film
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Add New Party + Export / Print Controls -->
@@ -954,6 +947,8 @@
         const HOST_PASSCODE = "06202016";
         const WEDDING_DATE_ISO = "2027-06-19T14:00:00+08:00";
 
+        const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyC9BI_RsSBPtatfFjSMJx7-5Kh3_zBbU4JI1EBW-A00YhsQJaqHvIkQ8antf2U_s1C/exec";
+
         const DEFAULT_VENUES = {
             ceremonyName: "Our Lady of Remedios Parish, Malate Church",
             ceremonyUrl: "https://maps.google.com/?q=Our+Lady+of+Remedios+Parish+Malate+Church+Manila",
@@ -963,13 +958,12 @@
 
         const DEFAULT_VIDEO_CONFIG = {
             type: "youtube",
-            youtubeId: "7qL63g3J2Q4",
+            youtubeId: "sdcPIzZUryA",
             mp4Url: ""
         };
 
         /* ---------------------------------------------------------
            2. COMPLETE GUEST DATABASE (112 PARTIES / 164 SEATS)
-           tableTag left blank ("") so you can assign tables later
         --------------------------------------------------------- */
         const DEFAULT_PARTIES = [
             { id: "p-001", partyLabel: "Girlie Agustin", guests: ["Girlie Agustin"], group: "Adrian's Family", tableTag: "", status: "pending", attendingGuests: [], contact: "", message: "" },
@@ -1093,8 +1087,6 @@
         let selectedPartyId = null;
         let venueConfig = { ...DEFAULT_VENUES };
         let videoConfig = { ...DEFAULT_VIDEO_CONFIG };
-        let ytPlayer = null;
-        let ytReady = false;
         let isVideoPlaying = false;
         let isVideoMuted = false;
 
@@ -1190,10 +1182,10 @@
                 if (audioCtx.state === "suspended") audioCtx.resume();
 
                 const progression = [
-                    [261.63, 329.63, 392.00, 493.88], // Cmaj7
-                    [220.00, 261.63, 329.63, 392.00], // Am7
-                    [174.61, 220.00, 261.63, 349.23], // Fmaj7
-                    [196.00, 246.94, 293.66, 392.00]  // G6
+                    [261.63, 329.63, 392.00, 493.88],
+                    [220.00, 261.63, 329.63, 392.00],
+                    [174.61, 220.00, 261.63, 349.23],
+                    [196.00, 246.94, 293.66, 392.00]
                 ];
                 let step = 0;
                 playGentleChord(progression[0]);
@@ -1216,30 +1208,25 @@
         /* ---------------------------------------------------------
            6. PRENUP FILM PLAYER (RELIABLE iOS & DESKTOP EMBED)
         --------------------------------------------------------- */
-        function extractYoutubeId(input) {
-            if (!input) return "";
-            const trimmed = input.trim();
-            if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
-            const match = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/))([a-zA-Z0-9_-]{11})/);
-            return match ? match[1] : "";
-        }
-
-        function buildEmbedSrc(autoplay = false) {
-            const vidId = videoConfig.youtubeId || "7qL63g3J2Q4";
-            return `https://www.youtube.com/embed/${vidId}?${autoplay ? "autoplay=1&" : ""}rel=0&modestbranding=1&playsinline=1&iv_load_policy=3`;
+        function extractYouTubeId(url) {
+            const match = String(url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/))([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : null;
         }
 
         function initPrenupPlayer() {
             const stage = document.getElementById("ytCropStage");
             const posterImg = document.getElementById("ytPosterImg");
+            const posterCover = document.getElementById("ytPosterCover");
             if (!stage) return;
 
             if (videoConfig.type === "mp4" && videoConfig.mp4Url) {
-                stage.innerHTML = `<video id="mp4DirectVideo" src="${escapeHtml(videoConfig.mp4Url)}" playsinline loop></video>`;
+                if (posterCover) posterCover.classList.add("is-hidden");
+                stage.innerHTML = `<video id="mp4DirectVideo" src="${escapeHtml(videoConfig.mp4Url)}" playsinline loop style="width:100%;height:100%;object-fit:cover;transform:none;top:0;left:0;"></video>`;
                 return;
             }
 
-            const vidId = videoConfig.youtubeId || "7qL63g3J2Q4";
+            const vidId = videoConfig.youtubeId || "sdcPIzZUryA";
+            if (posterCover) posterCover.classList.remove("is-hidden");
             if (posterImg) {
                 posterImg.src = `https://i.ytimg.com/vi/${vidId}/maxresdefault.jpg`;
                 posterImg.onerror = function () {
@@ -1248,7 +1235,7 @@
                 };
             }
 
-            stage.innerHTML = `<iframe id="ytDirectFrame" src="${buildEmbedSrc(false)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+            stage.innerHTML = `<iframe id="ytDirectFrame" src="https://www.youtube.com/embed/${vidId}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
         }
 
         function setVideoUiPlaying(playing) {
@@ -1256,7 +1243,7 @@
             const poster = document.getElementById("ytPosterCover");
             const overlay = document.getElementById("ytGlassOverlay");
             const label = document.getElementById("ytPlayLabel");
-            if (poster) poster.classList.toggle("is-hidden", playing);
+            if (poster && videoConfig.type !== "mp4") poster.classList.toggle("is-hidden", playing);
             if (overlay) {
                 overlay.classList.toggle("is-playing", playing);
                 overlay.style.pointerEvents = playing ? "none" : "auto";
@@ -1281,18 +1268,19 @@
                 return;
             }
 
+            const vidId = videoConfig.youtubeId || "sdcPIzZUryA";
             if (!isVideoPlaying) {
-                stage.innerHTML = `<iframe id="ytDirectFrame" src="${buildEmbedSrc(true)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+                stage.innerHTML = `<iframe id="ytDirectFrame" src="https://www.youtube.com/embed/${vidId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
                 setVideoUiPlaying(true);
             } else {
-                stage.innerHTML = `<iframe id="ytDirectFrame" src="${buildEmbedSrc(false)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+                stage.innerHTML = `<iframe id="ytDirectFrame" src="https://www.youtube.com/embed/${vidId}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
                 setVideoUiPlaying(false);
             }
         }
 
         function togglePrenupMute() {
             const label = document.getElementById("ytMuteLabel");
-            if (videoConfig.type === "mp4" && videoConfig.mp4Url) {
+            if (videoConfig.type === "mp4") {
                 const vid = document.getElementById("mp4DirectVideo");
                 if (!vid) return;
                 vid.muted = !vid.muted;
@@ -1302,11 +1290,11 @@
             }
 
             const stage = document.getElementById("ytCropStage");
-            if (!stage) return;
+            const vidId = videoConfig.youtubeId || "sdcPIzZUryA";
             isVideoMuted = !isVideoMuted;
             if (label) label.textContent = isVideoMuted ? "Muted" : "Sound On";
-            if (isVideoPlaying) {
-                stage.innerHTML = `<iframe id="ytDirectFrame" src="${buildEmbedSrc(true)}&mute=${isVideoMuted ? 1 : 0}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+            if (stage && isVideoPlaying) {
+                stage.innerHTML = `<iframe id="ytDirectFrame" src="https://www.youtube.com/embed/${vidId}?autoplay=1&mute=${isVideoMuted ? 1 : 0}&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
             }
         }
 
@@ -1319,6 +1307,24 @@
             } else {
                 if (document.exitFullscreen) document.exitFullscreen();
             }
+        }
+
+        function savePrenupVideoConfig() {
+            const raw = (document.getElementById("prenupVideoUrlInput")?.value || "").trim();
+            if (!raw) {
+                showToast("Paste a YouTube link or .mp4 URL first");
+                return;
+            }
+            const ytId = extractYouTubeId(raw);
+            if (ytId) {
+                videoConfig = { type: "youtube", youtubeId: ytId, mp4Url: "" };
+            } else {
+                videoConfig = { type: "mp4", youtubeId: "", mp4Url: raw };
+            }
+            localStorage.setItem(STORAGE_KEYS.VIDEO, JSON.stringify(videoConfig));
+            setVideoUiPlaying(false);
+            initPrenupPlayer();
+            showToast("Prenup film updated!");
         }
 
         /* ---------------------------------------------------------
@@ -1633,18 +1639,15 @@
             canvas.height = 640;
             const ctx = canvas.getContext("2d");
 
-            // Linen background
             ctx.fillStyle = "#FBF9F5";
             ctx.fillRect(0, 0, 1080, 640);
 
-            // Outer navy double frame
             ctx.strokeStyle = "#1E3250";
             ctx.lineWidth = 6;
             ctx.strokeRect(32, 32, 1016, 576);
             ctx.lineWidth = 1.5;
             ctx.strokeRect(46, 46, 988, 548);
 
-            // Header
             ctx.fillStyle = "#466185";
             ctx.font = "bold 20px sans-serif";
             ctx.textAlign = "center";
@@ -1658,7 +1661,6 @@
             ctx.font = "bold 18px sans-serif";
             ctx.fillText("SATURDAY, JUNE 19, 2027  •  2:00 PM CEREMONY  •  MANILA", 540, 218);
 
-            // Divider
             ctx.beginPath();
             ctx.moveTo(180, 250);
             ctx.lineTo(900, 250);
@@ -1666,18 +1668,15 @@
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            // Party Name
             ctx.fillStyle = "#1E3250";
             ctx.font = "bold 40px Georgia, serif";
             ctx.fillText(party.partyLabel, 540, 320);
 
-            // Attending Guests
             ctx.fillStyle = "#374151";
             ctx.font = "24px sans-serif";
             const guestLine = `Confirmed (${party.attendingGuests.length}): ${party.attendingGuests.join(", ")}`;
             ctx.fillText(guestLine.slice(0, 72), 540, 375);
 
-            // Table Badge
             const tableText = party.tableTag ? `ASSIGNED TABLE: ${party.tableTag.toUpperCase()}` : "ADULTS-ONLY FORMAL CELEBRATION";
             ctx.fillStyle = "#1E3250";
             ctx.fillRect(310, 425, 460, 58);
@@ -1685,7 +1684,6 @@
             ctx.font = "bold 22px sans-serif";
             ctx.fillText(tableText, 540, 462);
 
-            // Footer
             ctx.fillStyle = "#5C6573";
             ctx.font = "italic 20px Georgia, serif";
             ctx.fillText("Please present this pass at reception check-in.", 540, 545);
@@ -1719,35 +1717,19 @@
                 document.getElementById("hostPasscodeGate").classList.add("hidden");
                 document.getElementById("hostDashboardBody").classList.remove("hidden");
 
-                // Hydrate inputs
-                document.getElementById("webhookUrlInput").value = localStorage.getItem(STORAGE_KEYS.WEBHOOK) || "";
+                document.getElementById("webhookUrlInput").value = getWebhookUrl();
                 document.getElementById("ceremonyNameInput").value = venueConfig.ceremonyName || "";
                 document.getElementById("ceremonyUrlInput").value = venueConfig.ceremonyUrl || "";
                 document.getElementById("receptionNameInput").value = venueConfig.receptionName || "";
                 document.getElementById("receptionUrlInput").value = venueConfig.receptionUrl || "";
                 document.getElementById("prenupVideoUrlInput").value = videoConfig.type === "mp4"
                     ? (videoConfig.mp4Url || "")
-                    : `https://youtu.be/${videoConfig.youtubeId || "7qL63g3J2Q4"}`;
+                    : `https://www.youtube.com/watch?v=${videoConfig.youtubeId || "sdcPIzZUryA"}`;
 
                 refreshHostDashboard();
             } else {
                 document.getElementById("hostPasscodeError").classList.remove("hidden");
             }
-        }
-
-        function savePrenupVideoSetting() {
-            const raw = (document.getElementById("prenupVideoUrlInput")?.value || "").trim();
-            if (!raw) return;
-            const ytId = extractYoutubeId(raw);
-            if (ytId) {
-                videoConfig = { type: "youtube", youtubeId: ytId, mp4Url: "" };
-            } else {
-                videoConfig = { type: "mp4", youtubeId: "", mp4Url: raw };
-            }
-            localStorage.setItem(STORAGE_KEYS.VIDEO, JSON.stringify(videoConfig));
-            setVideoUiPlaying(false);
-            initPrenupPlayer();
-            showToast("Prenup film source updated");
         }
 
         function refreshHostDashboard() {
@@ -1835,7 +1817,7 @@
             }
 
             const guests = guestsRaw.split(",").map(s => s.trim()).filter(Boolean);
-            rosterState.unshift({
+            const newParty = {
                 id: "p-" + Date.now(),
                 partyLabel: label,
                 guests,
@@ -1845,9 +1827,11 @@
                 attendingGuests: [],
                 contact: "",
                 message: ""
-            });
+            };
+            rosterState.unshift(newParty);
 
             saveRosterState();
+            syncToGoogleSheets(newParty);
             document.getElementById("newPartyLabel").value = "";
             document.getElementById("newPartyGuests").value = "";
             document.getElementById("newPartyTable").value = "";
@@ -1882,6 +1866,11 @@
             showToast("Venues & Google Maps links updated");
         }
 
+        function getWebhookUrl() {
+            const saved = (localStorage.getItem(STORAGE_KEYS.WEBHOOK) || "").trim();
+            return saved || DEFAULT_WEBHOOK_URL;
+        }
+
         function saveWebhookUrl() {
             const url = document.getElementById("webhookUrlInput").value.trim();
             localStorage.setItem(STORAGE_KEYS.WEBHOOK, url);
@@ -1889,20 +1878,43 @@
         }
 
         async function syncToGoogleSheets(party) {
-            const url = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
+            const url = getWebhookUrl();
             if (!url) return;
             try {
                 await fetch(url, {
                     method: "POST",
                     mode: "no-cors",
-                    headers: { "Content-Type": "application/json" },
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify(party)
                 });
             } catch (e) {}
         }
 
+        async function pushAllRosterToSheet() {
+            const url = getWebhookUrl();
+            const note = document.getElementById("syncStatusNote");
+            if (!url) {
+                showToast("Paste your Google Apps Script URL first");
+                return;
+            }
+            showToast("Pushing 112 guest parties to Google Sheets...");
+            if (note) note.textContent = "Pushing rows to Google Sheets... please keep this window open for ~15 seconds.";
+
+            for (let i = 0; i < rosterState.length; i++) {
+                await syncToGoogleSheets(rosterState[i]);
+                if (note && i % 10 === 0) {
+                    note.textContent = `Uploaded ${i + 1} of ${rosterState.length} parties...`;
+                }
+                await new Promise(r => setTimeout(r, 120));
+            }
+
+            if (note) note.textContent = `Done! All ${rosterState.length} parties sent to your Google Sheet.`;
+            showToast("All 112 parties pushed! Refresh your Google Sheet tab.");
+        }
+
         async function pullLiveGoogleSheetRsvps(notify = false) {
-            const url = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
+            const url = getWebhookUrl();
+            const note = document.getElementById("syncStatusNote");
             if (!url) {
                 if (notify) showToast("Paste your Google Apps Script URL first");
                 return;
@@ -1911,22 +1923,26 @@
                 const res = await fetch(url);
                 const rows = await res.json();
                 if (Array.isArray(rows)) {
+                    let matched = 0;
                     rows.forEach(remote => {
                         const local = rosterState.find(p => p.id === remote.id || p.partyLabel === remote.partyLabel);
                         if (local) {
+                            matched++;
                             if (remote.status) local.status = remote.status;
                             if (Array.isArray(remote.attendingGuests)) local.attendingGuests = remote.attendingGuests;
-                            if (remote.tableTag !== undefined) local.tableTag = remote.tableTag;
-                            if (remote.contact) local.contact = remote.contact;
-                            if (remote.message) local.message = remote.message;
+                            if (remote.tableTag !== undefined) local.tableTag = String(remote.tableTag);
+                            if (remote.contact) local.contact = String(remote.contact);
+                            if (remote.message) local.message = String(remote.message);
                         }
                     });
                     saveRosterState();
                     refreshHostDashboard();
-                    if (notify) showToast("Synced live RSVPs from Google Sheets");
+                    if (note) note.textContent = `Connected! Verified ${rows.length} rows in Google Sheet (${matched} matched).`;
+                    if (notify) showToast(`Synced! Found ${rows.length} rows in Google Sheet.`);
                 }
             } catch (e) {
-                if (notify) showToast("Could not reach Google Sheet endpoint");
+                if (note) note.textContent = "Note: In Apps Script Deploy -> Manage Deployments, ensure 'Who has access' is set to 'Anyone'.";
+                if (notify) showToast("Check that Apps Script 'Who has access' is set to 'Anyone'");
             }
         }
 
@@ -2060,14 +2076,12 @@ function doPost(e) {
             initPrenupPlayer();
             if (window.lucide) lucide.createIcons();
 
-            // Check for direct ?guest= invite link
             const params = new URLSearchParams(window.location.search);
             const guestParam = params.get("guest");
             if (guestParam) {
                 openRsvpModal("search", guestParam);
             }
 
-            // Dismiss preloader cleanly
             setTimeout(() => {
                 const preloader = document.getElementById("weddingPreloader");
                 if (preloader) preloader.classList.add("fade-out");

@@ -286,7 +286,17 @@
             position: absolute;
             inset: 0;
             overflow: hidden;
-            pointer-events: none;
+        }
+
+        .yt-crop-stage iframe,
+        .yt-crop-stage video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 126%;
+            transform: translate(-50%, -50%);
+            border: 0;
         }
 
         .yt-crop-stage iframe,
@@ -1080,7 +1090,8 @@
         function loadState() {
             try {
                 const savedRoster = localStorage.getItem(STORAGE_KEYS.ROSTER);
-                rosterState = savedRoster ? JSON.parse(savedRoster) : structuredClone(DEFAULT_PARTIES);
+                const parsed = savedRoster ? JSON.parse(savedRoster) : null;
+                rosterState = (Array.isArray(parsed) && parsed.length > 0) ? parsed : structuredClone(DEFAULT_PARTIES);
             } catch (e) {
                 rosterState = structuredClone(DEFAULT_PARTIES);
             }
@@ -1192,7 +1203,7 @@
         }
 
         /* ---------------------------------------------------------
-           6. ZERO-OVERLAY PRENUP FILM PLAYER (iOS & DESKTOP SAFE)
+           6. PRENUP FILM PLAYER (RELIABLE iOS & DESKTOP EMBED)
         --------------------------------------------------------- */
         function initPrenupPlayer() {
             const stage = document.getElementById("ytCropStage");
@@ -1208,51 +1219,8 @@
                 };
             }
 
-            stage.innerHTML = `<div id="ytPlayerMount"></div>`;
-
-            // Load YouTube IFrame API asynchronously
-            if (!window.YT) {
-                const tag = document.createElement("script");
-                tag.src = "https://www.youtube.com/iframe_api";
-                document.head.appendChild(tag);
-            } else if (window.YT && window.YT.Player) {
-                createYtPlayerInstance(vidId);
-            }
+            stage.innerHTML = `<iframe id="ytDirectFrame" src="https://www.youtube.com/embed/${vidId}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&enablejsapi=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
         }
-
-        function createYtPlayerInstance(vidId) {
-            ytPlayer = new YT.Player("ytPlayerMount", {
-                videoId: vidId,
-                playerVars: {
-                    autoplay: 0,
-                    controls: 0,
-                    rel: 0,
-                    modestbranding: 1,
-                    playsinline: 1,
-                    fs: 0,
-                    iv_load_policy: 3,
-                    disablekb: 1,
-                    origin: window.location.origin
-                },
-                events: {
-                    onReady: function () {
-                        ytReady = true;
-                    },
-                    onStateChange: function (event) {
-                        if (event.data === YT.PlayerState.PLAYING) {
-                            setVideoUiPlaying(true);
-                        } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
-                            setVideoUiPlaying(false);
-                        }
-                    }
-                }
-            });
-        }
-
-        window.onYouTubeIframeAPIReady = function () {
-            const vidId = videoConfig.youtubeId || "7qL63g3J2Q4";
-            createYtPlayerInstance(vidId);
-        };
 
         function setVideoUiPlaying(playing) {
             isVideoPlaying = playing;
@@ -1260,39 +1228,38 @@
             const overlay = document.getElementById("ytGlassOverlay");
             const label = document.getElementById("ytPlayLabel");
             if (poster) poster.classList.toggle("is-hidden", playing);
-            if (overlay) overlay.classList.toggle("is-playing", playing);
-            if (label) label.textContent = playing ? "Pause" : "Play Film";
+            if (overlay) {
+                overlay.classList.toggle("is-playing", playing);
+                overlay.style.pointerEvents = playing ? "none" : "auto";
+            }
+            if (label) label.textContent = playing ? "Reset" : "Play Film";
         }
 
         function togglePrenupPlayback() {
-            if (!ytPlayer || !ytReady) {
-                // Fallback direct embed autoplay if API is still initializing
-                const stage = document.getElementById("ytCropStage");
-                const vidId = videoConfig.youtubeId || "7qL63g3J2Q4";
-                if (stage && !isVideoPlaying) {
-                    stage.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
-                    setVideoUiPlaying(true);
-                }
-                return;
-            }
-            if (isVideoPlaying) {
-                ytPlayer.pauseVideo();
-                setVideoUiPlaying(false);
-            } else {
-                ytPlayer.playVideo();
+            const stage = document.getElementById("ytCropStage");
+            const vidId = videoConfig.youtubeId || "7qL63g3J2Q4";
+            if (!stage) return;
+
+            if (!isVideoPlaying) {
+                stage.innerHTML = `<iframe id="ytDirectFrame" src="https://www.youtube.com/embed/${vidId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&enablejsapi=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
                 setVideoUiPlaying(true);
+            } else {
+                stage.innerHTML = `<iframe id="ytDirectFrame" src="https://www.youtube.com/embed/${vidId}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&enablejsapi=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+                setVideoUiPlaying(false);
             }
         }
 
         function togglePrenupMute() {
-            if (!ytPlayer || !ytReady) return;
+            const frame = document.getElementById("ytDirectFrame");
             const label = document.getElementById("ytMuteLabel");
+            if (!frame || !frame.contentWindow) return;
+
             if (isVideoMuted) {
-                ytPlayer.unMute();
+                frame.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}', '*');
                 isVideoMuted = false;
                 if (label) label.textContent = "Sound On";
             } else {
-                ytPlayer.mute();
+                frame.contentWindow.postMessage('{"event":"command","func":"mute","args":""}', '*');
                 isVideoMuted = true;
                 if (label) label.textContent = "Muted";
             }

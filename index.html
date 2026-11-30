@@ -788,155 +788,18 @@
                             </a>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- =========================================================
-         PRIVATE HOST CONSOLE MODAL (PASSCODE: 06202016)
-    ========================================================= -->
-    <div class="modal-backdrop" id="hostModalBackdrop" onclick="if(event.target===this) closeHostModal()">
-        <div class="modal-sheet max-w-4xl">
-            <div class="sticky top-0 z-20 bg-[#1E3250] text-white px-6 py-4 flex items-center justify-between">
-                <div>
-                    <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-sky-200">Private Host Console</p>
-                    <h2 class="font-serif-editorial text-2xl font-semibold">Adrian &amp; Cristine &mdash; Guest &amp; Table Manager</h2>
-                </div>
-                <button type="button" onclick="closeHostModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <!-- Passcode Gate -->
-            <div id="hostPasscodeGate" class="p-8 text-center max-w-md mx-auto">
-                <div class="w-12 h-12 rounded-full bg-[#1E3250]/10 text-[#1E3250] flex items-center justify-center mx-auto mb-3">
-                    <i data-lucide="lock" class="w-5 h-5"></i>
-                </div>
-                <h3 class="font-serif-editorial text-2xl font-semibold text-[#1E3250]">Host Access Required</h3>
-                <p class="text-xs text-[#5C6573] mt-1">Enter your couple passcode to manage guests, tables, maps, and Google Sheets sync.</p>
-                <input type="password" id="hostPasscodeInput" onkeydown="if(event.key==='Enter') verifyHostPasscode()" placeholder="Enter passcode" class="mt-4 w-full text-center tracking-[0.3em] py-3 px-4 rounded-xl border border-[#1E3250]/20 bg-white text-sm focus:outline-none focus:border-[#1E3250]">
-                <p id="hostPasscodeError" class="hidden text-xs text-rose-600 mt-2">Incorrect passcode. Please try again.</p>
-                <button type="button" onclick="verifyHostPasscode()" class="mt-4 w-full py-3 rounded-xl bg-[#1E3250] text-white text-xs font-bold tracking-[0.18em] uppercase hover:bg-[#132136] cursor-pointer">
-                    Unlock Dashboard
-                </button>
-            </div>
-
-            <!-- Unlocked Host Dashboard -->
-            <div id="hostDashboardBody" class="hidden p-6 space-y-6">
-                <!-- Live Tally Cards (Clickable Status Filters) -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <button type="button" id="filterCardAll" onclick="setHostStatusFilter('all')" class="text-left bg-white rounded-2xl border border-[#1E3250]/10 p-4 cursor-pointer transition-all hover:shadow-md ring-2 ring-[#1E3250]">
-                        <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#5C6573]">Total Reserved</p>
-                        <p id="statTotalReserved" class="font-serif-editorial text-3xl font-bold text-[#1E3250] mt-1">0</p>
-                    </button>
-                    <button type="button" id="filterCardConfirmed" onclick="setHostStatusFilter('confirmed')" class="text-left bg-emerald-50/80 rounded-2xl border border-emerald-200 p-4 cursor-pointer transition-all hover:shadow-md">
-                        <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-emerald-700">Confirmed</p>
-                        <p id="statConfirmed" class="font-serif-editorial text-3xl font-bold text-emerald-800 mt-1">0</p>
-                    </button>
-                    <button type="button" id="filterCardPending" onclick="setHostStatusFilter('pending')" class="text-left bg-amber-50/80 rounded-2xl border border-amber-200 p-4 cursor-pointer transition-all hover:shadow-md">
-                        <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-700">Pending</p>
-                        <p id="statPending" class="font-serif-editorial text-3xl font-bold text-amber-800 mt-1">0</p>
-                    </button>
-                    <button type="button" id="filterCardDeclined" onclick="setHostStatusFilter('declined')" class="text-left bg-rose-50/80 rounded-2xl border border-rose-200 p-4 cursor-pointer transition-all hover:shadow-md">
-                        <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-rose-700">Declined</p>
-                        <p id="statDeclined" class="font-serif-editorial text-3xl font-bold text-rose-800 mt-1">0</p>
-                    </button>
-                </div>
-
-                <!-- Two-Way Google Sheets Sync + Venue Maps -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Google Sheets 2-Way Sync -->
-                    <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Google Sheets 2-Way Sync</h4>
-                            <button type="button" onclick="copyAppsScriptCode()" class="text-[11px] font-semibold text-[#466185] hover:text-[#1E3250] underline cursor-pointer">
-                                Copy 2-Way Script (doGet/doPost)
-                            </button>
+                    <!-- Monetary Gift / Joint Account Card -->
+                    <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#466185]">Wedding Gift Note</p>
+                            <h4 class="font-serif-editorial text-xl sm:text-2xl font-semibold text-[#1E3250] mt-0.5">Our Future Together</h4>
+                            <p class="text-xs text-[#5C6573] mt-1">Your presence is our greatest gift. Should you wish to bless us with a monetary gift, you may view our joint account details here.</p>
                         </div>
-                        <input type="url" id="webhookUrlInput" placeholder="Paste Google Apps Script Web App URL..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <button type="button" onclick="saveWebhookUrl()" class="py-2 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer">
-                                Save URL
-                            </button>
-                            <button type="button" onclick="pushFullRosterToSheet()" class="py-2 rounded-xl bg-emerald-700 text-white text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer">
-                                Push All Rows
-                            </button>
-                            <button type="button" onclick="pullLiveGoogleSheetRsvps(true)" class="py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] border border-[#1E3250]/15 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer">
-                                Pull Sheet
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Venues & Google Maps Links Editor -->
-                    <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 space-y-2.5">
-                        <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Ceremony &amp; Reception Maps</h4>
-                        <div class="grid grid-cols-2 gap-2">
-                            <input type="text" id="ceremonyNameInput" placeholder="Ceremony Venue Name" class="px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
-                            <input type="url" id="ceremonyUrlInput" placeholder="Ceremony Google Maps URL" class="px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
-                            <input type="text" id="receptionNameInput" placeholder="Reception Venue Name" class="px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
-                            <input type="url" id="receptionUrlInput" placeholder="Reception Google Maps URL" class="px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
-                        </div>
-                        <button type="button" onclick="saveVenueSettings()" class="w-full py-2 rounded-xl bg-[#1E3250] text-white text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
-                            Update Venues &amp; Map Links
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Prenup Video Link Updater -->
-                <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Prenup Film Link</h4>
-                        <p class="text-[11px] text-[#5C6573]">Paste any YouTube URL or .mp4 file</p>
-                    </div>
-                    <div class="flex flex-1 max-w-md gap-2">
-                        <input type="text" id="videoUrlInput" placeholder="https://www.youtube.com/watch?v=..." class="flex-1 px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
-                        <button type="button" onclick="saveVideoSettings()" class="px-4 py-2 rounded-xl bg-[#1E3250] text-white text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
-                            Update Film
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Add New Party + Export / Print Controls -->
-                <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Guest Roster &amp; Table Seating</h4>
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="exportRsvpCsv()" class="px-3 py-1.5 rounded-lg bg-[#F4EFE6] text-[#1E3250] text-[11px] font-bold uppercase tracking-wider cursor-pointer">
-                                Export CSV
-                            </button>
-                            <button type="button" onclick="printMasterSeatingList()" class="px-3 py-1.5 rounded-lg bg-[#1E3250] text-white text-[11px] font-bold uppercase tracking-wider cursor-pointer">
-                                Print Seating List
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Quick Add Party Form -->
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2 border-t border-[#1E3250]/10">
-                        <input type="text" id="newPartyLabel" placeholder="Party / Household Name" class="sm:col-span-4 px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
-                        <input type="text" id="newPartyGuests" placeholder="Guest Names (comma separated)" class="sm:col-span-4 px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
-                        <input type="text" id="newPartyTable" placeholder="Table # (e.g. VIP 1, Table 7)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
-                        <button type="button" onclick="addNewParty()" class="sm:col-span-2 py-2 rounded-xl bg-emerald-700 text-white text-[11px] font-bold uppercase tracking-wider cursor-pointer">
-                            + Add
-                        </button>
-                    </div>
-
-                    <!-- Host Roster Filter -->
-                    <input type="text" id="hostRosterFilter" oninput="renderHostRosterTable()" placeholder="Filter roster by guest name or table..." class="w-full px-3.5 py-2 rounded-xl border border-[#1E3250]/15 text-xs bg-[#FBF9F5]">
-
-                    <!-- Roster Table -->
-                    <div class="overflow-x-auto max-h-[38vh] border border-[#1E3250]/10 rounded-xl">
-                        <table class="w-full text-left border-collapse text-xs">
-                            <thead class="bg-[#F4EFE6] text-[#1E3250] sticky top-0">
-                                <tr>
-                                    <th class="py-2.5 px-3 font-bold">Party &amp; Guests</th>
-                                    <th class="py-2.5 px-3 font-bold">Table Assignment</th>
-                                    <th class="py-2.5 px-3 font-bold">Status</th>
-                                    <th class="py-2.5 px-3 font-bold text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="hostRosterTbody" class="divide-y divide-[#1E3250]/10"></tbody>
-                        </table>
+                        <a href="https://ac-jointaccount.my.canva.site" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl bg-[#1E3250] text-white text-xs font-bold tracking-[0.14em] uppercase hover:bg-[#132136] transition-colors">
+                            <i data-lucide="gift" class="w-3.5 h-3.5"></i>
+                            <span>View Joint Account</span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -1640,12 +1503,23 @@
                 ? new Set(party.attendingGuests)
                 : new Set(party.guests);
 
-            const checkboxesHtml = party.guests.map(guestName => {
+            const checkboxesHtml = party.guests.map((guestName, idx) => {
                 const checked = prechecked.has(guestName) ? "checked" : "";
+                const isPlaceholderGuest = /\bguest$/i.test(guestName.trim());
+                if (isPlaceholderGuest) {
+                    return `
+                        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#FBF9F5] border border-[#1E3250]/15 hover:border-[#1E3250]/40 transition-colors">
+                            <div class="flex-1 min-w-0">
+                                <input type="text" data-guest-index="${idx}" data-original-guest="${escapeHtml(guestName)}" placeholder="${escapeHtml(guestName)} — Enter companion's full name" class="guest-custom-name-input w-full px-3 py-1.5 rounded-lg border border-[#1E3250]/20 bg-white text-sm font-medium text-[#1F242D] placeholder:text-[#5C6573]/80 focus:outline-none focus:border-[#1E3250]">
+                            </div>
+                            <input type="checkbox" name="attendingGuestCheck" data-guest-index="${idx}" value="${escapeHtml(guestName)}" ${checked} class="w-4 h-4 accent-[#1E3250] rounded shrink-0 cursor-pointer">
+                        </div>
+                    `;
+                }
                 return `
                     <label class="flex items-center justify-between p-3.5 rounded-xl bg-[#FBF9F5] border border-[#1E3250]/15 cursor-pointer hover:border-[#1E3250]/40 transition-colors">
                         <span class="text-sm font-medium text-[#1F242D]">${escapeHtml(guestName)}</span>
-                        <input type="checkbox" name="attendingGuestCheck" value="${escapeHtml(guestName)}" ${checked} class="w-4 h-4 accent-[#1E3250] rounded">
+                        <input type="checkbox" name="attendingGuestCheck" data-guest-index="${idx}" value="${escapeHtml(guestName)}" ${checked} class="w-4 h-4 accent-[#1E3250] rounded">
                     </label>
                 `;
             }).join("");
@@ -1738,6 +1612,24 @@
         function submitPartyRsvp(partyId, decision) {
             const party = rosterState.find(p => p.id === partyId);
             if (!party) return;
+
+            // Update any placeholder "...'s Guest" slot with the companion's entered full name
+            const customNameInputs = Array.from(document.querySelectorAll(".guest-custom-name-input"));
+            customNameInputs.forEach(input => {
+                const idx = Number(input.dataset.guestIndex);
+                const typedName = input.value.trim();
+                if (!Number.isNaN(idx) && typedName && party.guests[idx] !== undefined) {
+                    const oldName = party.guests[idx];
+                    party.guests[idx] = typedName;
+                    if (party.partyLabel.includes(oldName)) {
+                        party.partyLabel = party.partyLabel.replace(oldName, typedName);
+                    }
+                    const matchingCheckbox = document.querySelector(`input[name="attendingGuestCheck"][data-guest-index="${idx}"]`);
+                    if (matchingCheckbox) {
+                        matchingCheckbox.value = typedName;
+                    }
+                }
+            });
 
             const checkedBoxes = Array.from(document.querySelectorAll('input[name="attendingGuestCheck"]:checked'));
             const selectedNames = checkedBoxes.map(cb => cb.value);

@@ -121,9 +121,9 @@
         .rsvp-overlay-zone {
             position: absolute;
             left: 34.45%;
-            top: 49.55%;
+            top: 56.15%;
             width: 63.15%;
-            height: 11.45%;
+            height: 11.1%;
             transform: translate(-50%, -50%);
             display: flex;
             flex-direction: column;
@@ -751,40 +751,29 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Ceremony Card (Minimalistic) -->
+                        <!-- Ceremony Card -->
                         <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-5 flex flex-col justify-between gap-4">
                             <div>
-                                <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#466185]">2:00 PM &bull; Ceremony</p>
-                                <h4 id="ceremonyVenueDisplay" class="font-serif-editorial text-2xl font-semibold text-[#1E3250] mt-1.5">Holy Mass &amp; Exchange of Vows</h4>
+                                <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#466185]">2:00 PM &bull; Wedding Ceremony</p>
+                                <h4 id="ceremonyVenueDisplay" class="font-serif-editorial text-2xl font-semibold text-[#1E3250] mt-1.5 leading-snug">Our Lady of Remedios Parish, Malate Church</h4>
                             </div>
-                            <a id="ceremonyMapLink" href="https://maps.google.com/?q=Manila+Cathedral+Intramuros+Manila" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-white border border-[#1E3250]/20 text-xs font-bold tracking-[0.14em] uppercase text-[#1E3250] hover:bg-[#1E3250] hover:text-white transition-colors">
+                            <a id="ceremonyMapLink" href="https://maps.google.com/?q=Our+Lady+of+Remedios+Parish+Malate+Church+Manila" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-white border border-[#1E3250]/20 text-xs font-bold tracking-[0.14em] uppercase text-[#1E3250] hover:bg-[#1E3250] hover:text-white transition-colors">
                                 <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                                 <span>Open Google Maps</span>
                             </a>
                         </div>
 
-                        <!-- Reception Card (Minimalistic) -->
+                        <!-- Reception Card -->
                         <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-5 flex flex-col justify-between gap-4">
                             <div>
-                                <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#466185]">4:30 PM &bull; Cocktails &amp; Reception</p>
-                                <h4 id="receptionVenueDisplay" class="font-serif-editorial text-2xl font-semibold text-[#1E3250] mt-1.5">Dinner &amp; Evening Celebration</h4>
+                                <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#466185]">5:00 PM &bull; Dinner &amp; Dancing</p>
+                                <h4 id="receptionVenueDisplay" class="font-serif-editorial text-2xl font-semibold text-[#1E3250] mt-1.5 leading-snug">PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila</h4>
                             </div>
-                            <a id="receptionMapLink" href="https://maps.google.com/?q=Manila+Hotel+One+Rizal+Park+Manila" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-white border border-[#1E3250]/20 text-xs font-bold tracking-[0.14em] uppercase text-[#1E3250] hover:bg-[#1E3250] hover:text-white transition-colors">
+                            <a id="receptionMapLink" href="https://maps.google.com/?q=PCA+Complex+Plaza+Dilao+Canonigo+St+Paco+Manila" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-white border border-[#1E3250]/20 text-xs font-bold tracking-[0.14em] uppercase text-[#1E3250] hover:bg-[#1E3250] hover:text-white transition-colors">
                                 <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                                 <span>Open Google Maps</span>
                             </a>
                         </div>
-                    </div>
-
-                    <!-- Adults-Only Banner -->
-                    <div class="rounded-2xl bg-[#1E3250] text-white p-5 flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                            <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-sky-200">Adults-Only Celebration</p>
-                            <p class="text-xs sm:text-sm text-white/90 mt-1">We strictly accommodate only the reserved seats listed on your invitation.</p>
-                        </div>
-                        <button type="button" onclick="switchModalTab('search')" class="bg-white text-[#1E3250] text-xs font-bold tracking-[0.14em] uppercase px-5 py-2.5 rounded-xl hover:bg-sky-50 transition-colors cursor-pointer shrink-0">
-                            RSVP Now
-                        </button>
                     </div>
                 </div>
             </div>
@@ -938,7 +927,17 @@
             ROSTER: "ac_wedding_roster_v6",
             WEBHOOK: "ac_wedding_webhook_v3",
             VIDEO: "ac_wedding_video_v3",
-            VENUES: "ac_wedding_venues_v2"
+            VENUES: "ac_wedding_venues_v3"
+        };
+
+        const HOST_PASSCODE = "06202016";
+        const WEDDING_DATE_ISO = "2027-06-19T14:00:00+08:00";
+
+        const DEFAULT_VENUES = {
+            ceremonyName: "Our Lady of Remedios Parish, Malate Church",
+            ceremonyUrl: "https://maps.google.com/?q=Our+Lady+of+Remedios+Parish+Malate+Church+Manila",
+            receptionName: "PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila",
+            receptionUrl: "https://maps.google.com/?q=PCA+Complex+Plaza+Dilao+Canonigo+St+Paco+Manila"
         };
 
         const HOST_PASSCODE = "06202016";
@@ -1373,8 +1372,8 @@
                 "DTSTART:20270619T060000Z",
                 "DTEND:20270619T140000Z",
                 "SUMMARY:Adrian & Cristine Wedding",
-                "DESCRIPTION:Holy Mass & Exchange of Vows (2:00 PM) followed by Dinner & Evening Celebration (4:30 PM).",
-                "LOCATION:Manila, Philippines",
+                "DESCRIPTION:Wedding Ceremony at Our Lady of Remedios Parish, Malate Church (2:00 PM) followed by Dinner & Dancing at PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila (5:00 PM).",
+                "LOCATION:Our Lady of Remedios Parish, Malate Church, Manila",
                 "END:VEVENT",
                 "END:VCALENDAR"
             ].join("\r\n");

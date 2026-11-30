@@ -512,10 +512,27 @@
             left: 50%;
             width: 100% !important;
             height: 100% !important;
-            transform: translate(-50%, -50%) scale(1.22);
+            transform: translate(-50%, -50%) scale(1.26);
             transform-origin: center center;
             border: 0;
             pointer-events: none !important;
+        }
+
+        .yt-poster-cover {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 22%;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+        }
+
+        .yt-poster-cover.is-hidden {
+            opacity: 0;
+            visibility: hidden;
         }
 
         .yt-cinema-surface {
@@ -536,15 +553,16 @@
         }
 
         .yt-center-play-btn {
-            width: clamp(46px, 5.5vw, 68px);
-            height: clamp(46px, 5.5vw, 68px);
+            width: clamp(58px, 6.8vw, 82px);
+            height: clamp(58px, 6.8vw, 82px);
             border-radius: 9999px;
-            background: rgba(255, 255, 255, 0.92);
+            background: #FFFFFF;
             color: #1E2E45;
+            border: 2px solid rgba(30, 46, 69, 0.14);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
             transition: transform 0.22s ease, opacity 0.25s ease;
         }
 
@@ -1628,9 +1646,18 @@
                 `;
             } else {
                 const ytId = extractYouTubeId(cleanUrl) || "sdcPIzZUryA";
+                const posterUrl = `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg`;
+                const posterFallbackUrl = `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg`;
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
                 shell.innerHTML = `
                     <div class="yt-clean-wrapper" id="ytCleanWrapper">
                         <div id="ytPlayerMount"></div>
+                        <img id="ytPosterCover"
+                             src="${posterUrl}"
+                             onerror="this.onerror=null;this.src='${posterFallbackUrl}';"
+                             alt="Adrian & Cristine Prenup Film"
+                             class="yt-poster-cover">
                         <div id="ytCinemaSurface" class="yt-cinema-surface" role="button" tabindex="0" aria-label="Play or Pause Prenup Film">
                             <div class="yt-center-play-btn">
                                 <svg class="w-6 h-6 ml-0.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -1653,64 +1680,82 @@
                 `;
 
                 const surface = document.getElementById("ytCinemaSurface");
+                const posterEl = document.getElementById("ytPosterCover");
                 const playBtn = document.getElementById("ytTogglePlayBtn");
                 const playLabel = document.getElementById("ytPlayLabel");
                 const muteBtn = document.getElementById("ytToggleMuteBtn");
                 const muteLabel = document.getElementById("ytMuteLabel");
                 const fsBtn = document.getElementById("ytFullscreenBtn");
                 const wrapper = document.getElementById("ytCleanWrapper");
+                let playerInitialized = false;
 
                 const syncPlayStateUI = (playing) => {
                     if (playing) {
                         surface.classList.add("is-playing");
+                        if (posterEl) posterEl.classList.add("is-hidden");
                         playLabel.textContent = "Pause";
                         ambientPiano.stop();
                     } else {
                         surface.classList.remove("is-playing");
+                        if (posterEl) posterEl.classList.remove("is-hidden");
                         playLabel.textContent = "Play Film";
                     }
                 };
 
-                ensureYouTubeIframeApi().then((YT) => {
-                    ytCinemaPlayer = new YT.Player("ytPlayerMount", {
-                        width: "100%",
-                        height: "100%",
-                        videoId: ytId,
-                        playerVars: {
-                            autoplay: autoplay ? 1 : 0,
-                            controls: 0,
-                            disablekb: 1,
-                            fs: 0,
-                            iv_load_policy: 3,
-                            modestbranding: 1,
-                            playsinline: 1,
-                            rel: 0,
-                            showinfo: 0,
-                            origin: window.location.origin
-                        },
-                        events: {
-                            onReady: (event) => {
-                                const iframeEl = event.target.getIframe();
-                                if (iframeEl) {
-                                    iframeEl.id = "prenupVideoIframe";
-                                    iframeEl.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
-                                }
-                                if (autoplay) {
-                                    event.target.playVideo();
-                                }
+                const createYouTubePlayer = (startImmediately = false) => {
+                    if (playerInitialized) return;
+                    playerInitialized = true;
+                    ensureYouTubeIframeApi().then((YT) => {
+                        ytCinemaPlayer = new YT.Player("ytPlayerMount", {
+                            width: "100%",
+                            height: "100%",
+                            videoId: ytId,
+                            playerVars: {
+                                autoplay: startImmediately ? 1 : 0,
+                                controls: 0,
+                                disablekb: 1,
+                                fs: 0,
+                                iv_load_policy: 3,
+                                modestbranding: 1,
+                                playsinline: 1,
+                                rel: 0,
+                                showinfo: 0,
+                                origin: window.location.origin
                             },
-                            onStateChange: (event) => {
-                                if (event.data === YT.PlayerState.PLAYING) {
-                                    syncPlayStateUI(true);
-                                } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
-                                    syncPlayStateUI(false);
+                            events: {
+                                onReady: (event) => {
+                                    const iframeEl = event.target.getIframe();
+                                    if (iframeEl) {
+                                        iframeEl.id = "prenupVideoIframe";
+                                        iframeEl.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
+                                    }
+                                    if (startImmediately) {
+                                        event.target.playVideo();
+                                    }
+                                },
+                                onStateChange: (event) => {
+                                    if (event.data === YT.PlayerState.PLAYING) {
+                                        syncPlayStateUI(true);
+                                    } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+                                        syncPlayStateUI(false);
+                                    }
                                 }
                             }
-                        }
+                        });
                     });
-                });
+                };
+
+                // On iOS Safari, keep the clean poster cover until the user taps Play so iOS never renders native YouTube overlays
+                if (!isIOS || autoplay) {
+                    createYouTubePlayer(autoplay);
+                }
 
                 const togglePlayback = () => {
+                    if (!playerInitialized) {
+                        syncPlayStateUI(true);
+                        createYouTubePlayer(true);
+                        return;
+                    }
                     if (!ytCinemaPlayer || typeof ytCinemaPlayer.getPlayerState !== "function") return;
                     const state = ytCinemaPlayer.getPlayerState();
                     if (state === 1) {

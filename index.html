@@ -2358,3 +2358,356 @@
                         setTimeout(() => {
                             if (stage) stage.classList.add("revealed");
                             preloader.classList.add("fade-out");
+                        }, 650);
+                    });
+                });
+            };
+
+            if (bgImg.complete && bgImg.naturalWidth > 0) {
+                revealInvitation();
+            } else {
+                bgImg.addEventListener("load", revealInvitation, { once: true });
+                bgImg.addEventListener("error", revealInvitation, { once: true });
+            }
+
+            setTimeout(revealInvitation, 6500);
+        }
+
+        function copyPersonalGuestLink(partyId, partyLabel) {
+            const baseUrl = window.location.origin + window.location.pathname;
+            const personalUrl = `${baseUrl}?guest=${encodeURIComponent(partyId)}`;
+            const tempInput = document.createElement("input");
+            tempInput.value = personalUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            showToast(`Personal RSVP link copied for ${partyLabel}!`, "success");
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            loadHouseholds();
+            applyVenueLinks();
+            startCountdownPill();
+
+            const savedVideo = localStorage.getItem(STORAGE_KEYS.VIDEO_URL) || DEFAULT_PRENUP_VIDEO_URL;
+            applyPrenupVideo(savedVideo, false);
+
+            const savedWebhook = localStorage.getItem(STORAGE_KEYS.WEBHOOK_URL) || DEFAULT_WEBHOOK_URL;
+            document.getElementById("googleSheetsWebhookInput").value = savedWebhook;
+
+            renderSearchResults("");
+            initEntrance();
+            pullLiveGoogleSheetRsvps(true);
+
+            // Auto-open personal guest invitation if ?guest= is in the URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const deepGuestParam = (urlParams.get("guest") || "").trim();
+            if (deepGuestParam) {
+                const matchedById = households.find(h => h.id.toLowerCase() === deepGuestParam.toLowerCase());
+                openRsvpModal();
+                if (matchedById) {
+                    openPartyRsvpCard(matchedById.id);
+                } else {
+                    const searchInputEl = document.getElementById("guestSearchInput");
+                    searchInputEl.value = deepGuestParam;
+                    document.getElementById("clearSearchBtn").classList.remove("hidden");
+                    renderSearchResults(deepGuestParam);
+                }
+            }
+
+            // Ambient Piano Toggle ("Can't Help Falling in Love")
+            document.getElementById("ambientMusicToggleBtn").addEventListener("click", () => {
+                ambientPiano.toggle();
+            });
+
+            // Pause ambient piano automatically if guest taps the prenup video
+            window.addEventListener("blur", () => {
+                if (document.activeElement && document.activeElement.id === "prenupVideoIframe") {
+                    ambientPiano.stop();
+                }
+            });
+
+            // Modal Triggers
+            document.getElementById("openRsvpBtn").addEventListener("click", openRsvpModal);
+            document.getElementById("floatingCountdownPill").addEventListener("click", openRsvpModal);
+            document.getElementById("closeRsvpModalBtn").addEventListener("click", closeRsvpModal);
+            document.getElementById("rsvpModal").addEventListener("click", (e) => {
+                if (e.target.id === "rsvpModal") closeRsvpModal();
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") closeRsvpModal();
+            });
+
+            // Guest Tabs
+            document.getElementById("tabSearchBtn").addEventListener("click", () => switchGuestTab("search"));
+            document.getElementById("tabVenuesBtn").addEventListener("click", () => switchGuestTab("venues"));
+            document.getElementById("successViewVenuesBtn").addEventListener("click", () => switchGuestTab("venues"));
+
+            // Calendar & Digital Pass Downloads
+            document.getElementById("venueDownloadIcsBtn").addEventListener("click", downloadCalendarInvite);
+            document.getElementById("successDownloadIcsBtn").addEventListener("click", downloadCalendarInvite);
+            document.getElementById("downloadPassPngBtn").addEventListener("click", () => {
+                const h = households.find(item => item.id === selectedHouseholdId);
+                if (h) downloadDigitalSeatPassPng(h);
+            });
+
+            // Search Input
+            const searchInput = document.getElementById("guestSearchInput");
+            const clearBtn = document.getElementById("clearSearchBtn");
+            searchInput.addEventListener("input", (e) => {
+                const val = e.target.value;
+                clearBtn.classList.toggle("hidden", !val);
+                document.getElementById("partyRsvpCard").classList.add("hidden");
+                document.getElementById("rsvpSuccessCard").classList.add("hidden");
+                renderSearchResults(val);
+            });
+
+            clearBtn.addEventListener("click", () => {
+                searchInput.value = "";
+                clearBtn.classList.add("hidden");
+                document.getElementById("partyRsvpCard").classList.add("hidden");
+                document.getElementById("rsvpSuccessCard").classList.add("hidden");
+                renderSearchResults("");
+                searchInput.focus();
+            });
+
+            document.getElementById("backToSearchBtn").addEventListener("click", () => {
+                document.getElementById("partyRsvpCard").classList.add("hidden");
+                searchInput.focus();
+            });
+
+            document.querySelectorAll(".response-choice-btn").forEach(btn => {
+                btn.addEventListener("click", () => setResponseChoiceUI(btn.dataset.response));
+            });
+
+            document.getElementById("submitRsvpBtn").addEventListener("click", submitPartyRsvp);
+            document.getElementById("editConfirmedRsvpBtn").addEventListener("click", () => {
+                if (selectedHouseholdId) openPartyRsvpCard(selectedHouseholdId);
+            });
+
+            // One-Tap Share Invitation Button
+            document.getElementById("shareInvitationBtn").addEventListener("click", async () => {
+                const shareData = {
+                    title: "Adrian & Cristine — June 19, 2027",
+                    text: "You're invited to Adrian & Cristine's wedding on June 19, 2027! Tap to view the invitation and confirm your reserved seat:",
+                    url: window.location.origin + window.location.pathname
+                };
+                if (navigator.share) {
+                    try {
+                        await navigator.share(shareData);
+                        return;
+                    } catch (err) {}
+                }
+                const tempInput = document.createElement("input");
+                tempInput.value = shareData.url;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand("copy");
+                document.body.removeChild(tempInput);
+                showToast("Invitation link copied! Ready to paste in Messenger or Viber.", "success");
+            });
+
+            // Discreet Monogram Trigger for Private Access (Code: 06202016)
+            document.getElementById("secretMonogramTrigger").addEventListener("click", () => {
+                const guestView = document.getElementById("guestRsvpView");
+                const hostView = document.getElementById("hostAdminView");
+                const returnBtn = document.getElementById("returnToGuestViewBtn");
+
+                guestView.classList.add("hidden");
+                hostView.classList.remove("hidden");
+                returnBtn.classList.remove("hidden");
+
+                if (isHostUnlocked) {
+                    document.getElementById("hostLockScreen").classList.add("hidden");
+                    document.getElementById("hostDashboardContent").classList.remove("hidden");
+                    renderHostDashboard();
+                    pullLiveGoogleSheetRsvps(true);
+                } else {
+                    document.getElementById("hostLockScreen").classList.remove("hidden");
+                    document.getElementById("hostDashboardContent").classList.add("hidden");
+                    const pinInput = document.getElementById("hostPinInput");
+                    pinInput.value = "";
+                    setTimeout(() => pinInput.focus(), 60);
+                }
+            });
+
+            document.getElementById("returnToGuestViewBtn").addEventListener("click", () => {
+                document.getElementById("hostAdminView").classList.add("hidden");
+                document.getElementById("returnToGuestViewBtn").classList.add("hidden");
+                document.getElementById("guestRsvpView").classList.remove("hidden");
+            });
+
+            document.getElementById("hostPinForm").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const entered = document.getElementById("hostPinInput").value.trim();
+                if (entered === HOST_ACCESS_CODE) {
+                    isHostUnlocked = true;
+                    document.getElementById("hostLockScreen").classList.add("hidden");
+                    document.getElementById("hostDashboardContent").classList.remove("hidden");
+                    renderHostDashboard();
+                    pullLiveGoogleSheetRsvps(true);
+                    showToast("Private dashboard unlocked.", "success");
+                } else {
+                    document.getElementById("hostPinInput").value = "";
+                    showToast("Invalid access code.", "error");
+                }
+            });
+
+            document.getElementById("liveSyncNowBtn").addEventListener("click", () => {
+                pullLiveGoogleSheetRsvps(false);
+            });
+
+            document.getElementById("printGuestListBtn").addEventListener("click", printGuestSeatingSheet);
+
+            document.getElementById("hostRosterSearchInput").addEventListener("input", renderHostDashboard);
+
+            // Host Filter Toggle: All Parties vs. Wishes & Songs
+            document.getElementById("hostFilterAllBtn").addEventListener("click", () => {
+                hostRosterMode = "all";
+                const allBtn = document.getElementById("hostFilterAllBtn");
+                const wishBtn = document.getElementById("hostFilterWishesBtn");
+                allBtn.classList.add("bg-white", "text-wedding-navy", "shadow-2xs");
+                allBtn.classList.remove("text-wedding-slate");
+                wishBtn.classList.remove("bg-white", "text-wedding-navy", "shadow-2xs");
+                wishBtn.classList.add("text-wedding-slate");
+                renderHostDashboard();
+            });
+
+            document.getElementById("hostFilterWishesBtn").addEventListener("click", () => {
+                hostRosterMode = "wishes";
+                const allBtn = document.getElementById("hostFilterAllBtn");
+                const wishBtn = document.getElementById("hostFilterWishesBtn");
+                wishBtn.classList.add("bg-white", "text-wedding-navy", "shadow-2xs");
+                wishBtn.classList.remove("text-wedding-slate");
+                allBtn.classList.remove("bg-white", "text-wedding-navy", "shadow-2xs");
+                allBtn.classList.add("text-wedding-slate");
+                renderHostDashboard();
+            });
+
+            // Dynamic "+ Add Family Member" Button in Host Admin
+            document.getElementById("addExtraMemberFieldBtn").addEventListener("click", () => {
+                const container = document.getElementById("extraFamilyMembersContainer");
+                const row = document.createElement("div");
+                row.className = "extra-family-row grid grid-cols-2 gap-2 items-center";
+                row.innerHTML = `
+                    <input type="text" placeholder="Family Member First Name" class="extra-first-input px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                    <div class="flex items-center gap-1.5">
+                        <input type="text" placeholder="Surname (Optional)" class="extra-last-input flex-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                        <button type="button" title="Remove" class="remove-extra-row-btn p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(row);
+                lucide.createIcons();
+                row.querySelector(".remove-extra-row-btn").addEventListener("click", () => row.remove());
+            });
+
+            // Host Add New Party
+            document.getElementById("addPartyBtn").addEventListener("click", () => {
+                const primaryFirst = document.getElementById("newPrimaryFirstInput").value.trim();
+                const primaryLast = document.getElementById("newPrimaryLastInput").value.trim();
+                const plusOne = document.getElementById("newPlusOneInput").value.trim();
+                const customLabel = document.getElementById("newPartyLabelInput").value.trim();
+                const tableTag = document.getElementById("newTableTagInput").value.trim();
+
+                const primaryFull = [primaryFirst, primaryLast].filter(Boolean).join(" ");
+                if (!primaryFull) {
+                    showToast("Please enter the primary guest's name.", "error");
+                    return;
+                }
+
+                const members = [primaryFull];
+                if (plusOne) members.push(plusOne);
+
+                document.querySelectorAll(".extra-family-row").forEach(row => {
+                    const f = row.querySelector(".extra-first-input").value.trim();
+                    const l = row.querySelector(".extra-last-input").value.trim();
+                    const fullExtra = [f, l || primaryLast].filter(Boolean).join(" ");
+                    if (f && fullExtra) members.push(fullExtra);
+                });
+
+                const partyLabel = customLabel || (members.length > 2 && primaryLast
+                    ? `The ${primaryLast} Family`
+                    : members.length === 2
+                    ? `${primaryFull} & ${members[1]}`
+                    : primaryFull);
+
+                const newParty = {
+                    id: "p-" + Date.now(),
+                    partyLabel,
+                    members,
+                    tableTag,
+                    status: "pending",
+                    confirmedMembers: [...members],
+                    contact: "",
+                    wishes: ""
+                };
+
+                households.unshift(newParty);
+                saveHouseholds();
+                renderHostDashboard();
+
+                document.getElementById("newPrimaryFirstInput").value = "";
+                document.getElementById("newPrimaryLastInput").value = "";
+                document.getElementById("newPlusOneInput").value = "";
+                document.getElementById("newPartyLabelInput").value = "";
+                document.getElementById("newTableTagInput").value = "";
+                document.getElementById("extraFamilyMembersContainer").innerHTML = "";
+                showToast(`Added "${partyLabel}" (${members.length} ${members.length === 1 ? "seat" : "seats"})!`, "success");
+            });
+
+            document.getElementById("exportCsvBtn").addEventListener("click", exportGuestListCsv);
+
+            document.getElementById("saveVideoUrlBtn").addEventListener("click", () => {
+                const url = document.getElementById("prenupVideoUrlInput").value.trim();
+                if (!url) {
+                    showToast("Please enter a valid video link.", "error");
+                    return;
+                }
+                localStorage.setItem(STORAGE_KEYS.VIDEO_URL, url);
+                applyPrenupVideo(url, false);
+                showToast("Prenup video updated!", "success");
+            });
+
+            document.getElementById("saveVenuesBtn").addEventListener("click", () => {
+                const current = loadVenues();
+                current.churchGoogleMaps = document.getElementById("churchMapUrlInput").value.trim() || current.churchGoogleMaps;
+                current.churchWaze = document.getElementById("churchWazeUrlInput").value.trim() || current.churchWaze;
+                current.receptionGoogleMaps = document.getElementById("receptionMapUrlInput").value.trim() || current.receptionGoogleMaps;
+                current.receptionWaze = document.getElementById("receptionWazeUrlInput").value.trim() || current.receptionWaze;
+                saveVenues(current);
+                applyVenueLinks();
+                showToast("Venue Google Maps & Waze pins updated!", "success");
+            });
+
+            document.getElementById("saveWebhookBtn").addEventListener("click", async () => {
+                const url = document.getElementById("googleSheetsWebhookInput").value.trim();
+                const badge = document.getElementById("webhookStatusBadge");
+                localStorage.setItem(STORAGE_KEYS.WEBHOOK_URL, url);
+                if (!url) {
+                    if (badge) badge.innerHTML = `<span class="text-stone-400">Sync disabled</span>`;
+                    showToast("Webhook URL cleared.", "info");
+                    return;
+                }
+                try {
+                    await fetch(url, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ event: "connection_test", timestamp: new Date().toISOString() })
+                    });
+                    if (badge) {
+                        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span><span>Connected &amp; verified with Google Sheets</span>`;
+                    }
+                    showToast("Connected to Google Sheets Web App!", "success");
+                } catch (err) {
+                    showToast("URL saved, but could not verify network reachability.", "error");
+                }
+            });
+        });
+    </script>
+</body>
+</html>

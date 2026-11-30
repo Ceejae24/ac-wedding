@@ -282,41 +282,43 @@
             transform: translateY(0) scale(0.98);
         }
 
+        /* Clean, Airy & Uncluttered Mobile RSVP Card */
         @media (max-width: 640px) {
             .rsvp-overlay-zone {
                 left: 34.45%;
                 top: 55.68%;
                 width: 64.18%;
                 height: 7.74%;
-                padding: 2.6% 4%;
+                padding: 4.5% 5%;
+                justify-content: center;
+                gap: 6px;
+            }
+            .rsvp-stationery-border::after,
+            .rsvp-corner,
+            .rsvp-body-copy,
+            .rsvp-steps-strip {
+                display: none !important;
             }
             .rsvp-kicker {
-                font-size: 0.42rem;
-                letter-spacing: 0.24em;
+                font-size: 0.44rem;
+                letter-spacing: 0.26em;
             }
             .rsvp-heading {
-                font-size: 0.8rem;
-                letter-spacing: 0.05em;
+                font-size: 0.88rem;
+                letter-spacing: 0.06em;
             }
             .rsvp-divider {
-                width: 40%;
-            }
-            .rsvp-body-copy {
-                font-size: 0.41rem;
-                line-height: 1.28;
-            }
-            .rsvp-steps-strip {
-                font-size: 0.35rem;
-                letter-spacing: 0.1em;
-                gap: 4px;
+                width: 44%;
+                margin: 1px auto;
             }
             .rsvp-deadline-copy {
-                font-size: 0.5rem;
+                font-size: 0.56rem;
             }
             .rsvp-cta-btn {
-                padding: 4.5px 14px;
-                font-size: 0.43rem;
-                letter-spacing: 0.15em;
+                margin-top: 2px;
+                padding: 6px 18px;
+                font-size: 0.48rem;
+                letter-spacing: 0.18em;
             }
         }
 
@@ -344,35 +346,28 @@
             box-shadow: 0 18px 44px rgba(17, 24, 39, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.35);
         }
 
-        .video-frame-shell iframe {
-            position: absolute;
-            top: -15%;
-            left: -2%;
-            width: 104%;
-            height: 130%;
-            border: 0;
-            display: block;
-            pointer-events: none;
-        }
-
+        .video-frame-shell iframe,
         .video-frame-shell video {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             border: 0;
             display: block;
-            object-fit: cover;
+            pointer-events: auto;
         }
 
         /* Centered Play Button on Prenup Video Poster */
         #prenupPosterOverlay {
             position: absolute;
             inset: 0;
-            z-index: 10;
+            z-index: 15;
             display: flex;
             align-items: center;
             justify-content: center;
             background: #14181f;
             cursor: pointer;
+            touch-action: manipulation;
             transition: opacity 0.45s ease;
         }
 
@@ -385,7 +380,7 @@
             gap: 10px;
             padding: 12px 24px;
             border-radius: 9999px;
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.94);
             color: #1E2E45;
             font-family: 'Montserrat', sans-serif;
             font-size: clamp(0.65rem, 1.05vw, 0.85rem);
@@ -511,7 +506,7 @@
                 <span>&bull;</span>
                 <span>3. Save Pass</span>
             </div>
-            <p class="rsvp-deadline-copy">Please confirm your attendance on or before April 19, 2027</p>
+            <p class="rsvp-deadline-copy">Please confirm on or before April 19, 2027</p>
             <button id="openRsvpBtn"
                     type="button"
                     class="rsvp-cta-btn"
@@ -534,38 +529,19 @@
                 </iframe>
 
                 <!-- Clean Custom Thumbnail Poster with Centered Play Button -->
-                <div id="prenupPosterOverlay">
+                <div id="prenupPosterOverlay" role="button" tabindex="0" aria-label="Play Prenup Film">
                     <img id="prenupPosterImg"
                          src="https://img.youtube.com/vi/sdcPIzZUryA/maxresdefault.jpg"
                          onerror="this.onerror=null;this.src='https://img.youtube.com/vi/sdcPIzZUryA/hqdefault.jpg';"
                          alt="Adrian & Cristine Prenup Film"
-                         class="absolute inset-0 w-full h-full object-cover opacity-90 transition-transform duration-700 hover:scale-105">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-black/15 to-black/20"></div>
-                    <button type="button"
-                            aria-label="Play Prenup Film"
-                            class="prenup-play-trigger">
+                         class="absolute inset-0 w-full h-full object-cover opacity-90 transition-transform duration-700 hover:scale-105 pointer-events-none">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-black/15 to-black/20 pointer-events-none"></div>
+                    <span class="prenup-play-trigger pointer-events-none">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current shrink-0" viewBox="0 0 24 24">
                             <path d="M8 5v14l11-7z"/>
                         </svg>
                         <span>Watch Prenup Film</span>
-                    </button>
-                </div>
-
-                <!-- Minimalist Floating Play/Pause & Mute Bar During Playback -->
-                <div id="prenupPlaybackBar"
-                     class="hidden absolute bottom-3 right-3 z-20 flex items-center gap-2">
-                    <button id="prenupTogglePlayBtn"
-                            type="button"
-                            aria-label="Pause or Play Video"
-                            class="w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md text-white flex items-center justify-center transition cursor-pointer">
-                        <i id="prenupPlayPauseIcon" data-lucide="pause" class="w-4 h-4"></i>
-                    </button>
-                    <button id="prenupToggleMuteBtn"
-                            type="button"
-                            aria-label="Mute or Unmute Video"
-                            class="w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md text-white flex items-center justify-center transition cursor-pointer">
-                        <i id="prenupMuteIcon" data-lucide="volume-2" class="w-4 h-4"></i>
-                    </button>
+                    </span>
                 </div>
             </div>
         </section>
@@ -1058,7 +1034,6 @@
             receptionWaze: "https://waze.com/ul?q=PCA%20Complex%20Plaza%20Dilao%20Canonigo%20St%20Paco%20Manila&navigate=yes"
         };
 
-        // Updated Guest Database (103 Invited Households — 156 Total Seats)
         const DEFAULT_HOUSEHOLDS = [
             { id: "p-001", partyLabel: "Girlie Agustin", members: ["Girlie Agustin"], status: "pending", confirmedMembers: ["Girlie Agustin"], contact: "", wishes: "" },
             { id: "p-002", partyLabel: "Ms. Ami Alba & Mr. Del Alba", members: ["Ms. Ami Alba", "Mr. Del Alba"], status: "pending", confirmedMembers: ["Ms. Ami Alba", "Mr. Del Alba"], contact: "", wishes: "" },
@@ -1320,25 +1295,11 @@
             }, 4200);
         }
 
-        /* ==================== VIDEO PLAYER CONTROLLER ==================== */
-        let prenupIsPlaying = false;
-        let prenupIsMuted = false;
-
+        /* ==================== MOBILE & DESKTOP VIDEO PLAYER ==================== */
         function extractYouTubeId(url) {
             if (!url) return "sdcPIzZUryA";
             const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
             return match ? match[1] : null;
-        }
-
-        function sendYouTubeCommand(funcName) {
-            const iframe = document.getElementById("prenupVideoIframe");
-            if (iframe && iframe.contentWindow) {
-                iframe.contentWindow.postMessage(JSON.stringify({
-                    event: "command",
-                    func: funcName,
-                    args: []
-                }), "*");
-            }
         }
 
         function applyPrenupVideo(url, autoplay = false) {
@@ -1346,24 +1307,19 @@
             const ytId = extractYouTubeId(cleanUrl);
             const iframe = document.getElementById("prenupVideoIframe");
             const poster = document.getElementById("prenupPosterOverlay");
-            const bar = document.getElementById("prenupPlaybackBar");
 
             if (ytId) {
                 const autoParam = autoplay ? "1" : "0";
-                iframe.src = `https://www.youtube.com/embed/${ytId}?enablejsapi=1&autoplay=${autoParam}&rel=0&modestbranding=1&controls=0&iv_load_policy=3&playsinline=1&loop=1&playlist=${ytId}`;
+                iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=${autoParam}&rel=0&modestbranding=1&playsinline=1&controls=1`;
                 document.getElementById("prenupPosterImg").src = `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`;
             } else {
                 iframe.src = cleanUrl;
             }
 
             if (autoplay) {
-                prenupIsPlaying = true;
-                poster.classList.add("opacity-0", "pointer-events-none");
-                bar.classList.remove("hidden");
+                poster.style.display = "none";
             } else {
-                prenupIsPlaying = false;
-                poster.classList.remove("opacity-0", "pointer-events-none");
-                bar.classList.add("hidden");
+                poster.style.display = "flex";
             }
 
             document.getElementById("prenupVideoUrlInput").value = cleanUrl;
@@ -1970,38 +1926,18 @@
             renderSearchResults("");
             initEntrance();
 
-            // Prenup Video Custom Controls
-            document.getElementById("prenupPosterOverlay").addEventListener("click", () => {
+            // Prenup Video Tap-to-Play (iOS & Android Friendly)
+            const posterOverlay = document.getElementById("prenupPosterOverlay");
+            const triggerPrenupPlay = () => {
                 const currentUrl = localStorage.getItem(STORAGE_KEYS.VIDEO_URL) || DEFAULT_PRENUP_VIDEO_URL;
                 applyPrenupVideo(currentUrl, true);
-            });
-
-            document.getElementById("prenupTogglePlayBtn").addEventListener("click", () => {
-                const icon = document.getElementById("prenupPlayPauseIcon");
-                if (prenupIsPlaying) {
-                    sendYouTubeCommand("pauseVideo");
-                    prenupIsPlaying = false;
-                    icon.setAttribute("data-lucide", "play");
-                } else {
-                    sendYouTubeCommand("playVideo");
-                    prenupIsPlaying = true;
-                    icon.setAttribute("data-lucide", "pause");
+            };
+            posterOverlay.addEventListener("click", triggerPrenupPlay);
+            posterOverlay.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    triggerPrenupPlay();
                 }
-                lucide.createIcons();
-            });
-
-            document.getElementById("prenupToggleMuteBtn").addEventListener("click", () => {
-                const icon = document.getElementById("prenupMuteIcon");
-                if (prenupIsMuted) {
-                    sendYouTubeCommand("unMute");
-                    prenupIsMuted = false;
-                    icon.setAttribute("data-lucide", "volume-2");
-                } else {
-                    sendYouTubeCommand("mute");
-                    prenupIsMuted = true;
-                    icon.setAttribute("data-lucide", "volume-x");
-                }
-                lucide.createIcons();
             });
 
             // Modal Triggers

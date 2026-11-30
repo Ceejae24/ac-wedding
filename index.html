@@ -286,16 +286,16 @@
         .video-overlay-zone {
             position: absolute;
             left: 50%;
-            top: 90.35%;
+            top: 90.85%;
             transform: translate(-50%, -50%);
-            width: 89.2%;
-            height: 11.6%;
+            width: 86.2%;
+            height: 10.6%;
             z-index: 20;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            padding: 0.8% 1.4% 1%;
+            padding: 0.7% 1.2% 0.9%;
             background: transparent;
             border-radius: 16px;
         }
@@ -887,186 +887,62 @@
         const DEFAULT_PRENUP_VIDEO = "https://youtu.be/sdcPIzZUryA";
 
         const STORAGE_KEYS = {
-            ROSTER: "ac_wedding_roster_v4",
+            ROSTER: "ac_wedding_roster_v5",
             WEBHOOK: "ac_wedding_webhook_v3",
             VIDEO: "ac_wedding_video_v3"
         };
 
-        const DEFAULT_PARTIES = [
-            // ================= CJ SIDE =================
-            {
-                id: "cj-vip-1",
-                label: "CJ Side — VIP 1",
-                guests: ["Arnold", "Linda", "Michael", "Rachalle", "Edward", "Razel", "Harley", "Nhadine", "Bianca", "Earl", "Ben", "Jim"],
-                tableTag: "VIP 1 (CJ Side)",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
-            {
-                id: "cj-vip-2",
-                label: "CJ Side — VIP 2",
-                guests: ["Nerissa Sarangay", "Gerry Sumalinog", "George", "Sofia", "Mina", "Thery", "Azumi", "Jim", "Maecee", "Maecee 1", "Czed", "Kate"],
-                tableTag: "VIP 2 (CJ Side)",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
-            {
-                id: "cj-table-1",
-                label: "CJ Side — Table 1",
-                guests: ["Jhun", "Jlyn", "Tom", "Kimari", "Issabela", "Makena", "Ate Ailene", "Ella", "Jhon", "Maki", "Lyle"],
-                tableTag: "TABLE 1",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
-            {
-                id: "cj-table-2",
-                label: "CJ Side — Table 2",
-                guests: ["Tere", "Boy", "Anna", "Edgar", "Tony", "Tony 1", "Michelle", "Lito", "Eya", "Nanding", "Rose"],
-                tableTag: "TABLE 2",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
-            {
-                id: "cj-table-3",
-                label: "CJ Side — Table 3",
-                guests: ["Badeth", "Reymel", "Bim", "Jay Ann", "Jann", "Ina", "Chim", "Alma", "Jovy", "Mj"],
-                tableTag: "TABLE 3",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
-            {
-                id: "cj-table-4",
-                label: "CJ Side — Table 4",
-                guests: ["Joana", "Ian", "Brandon", "Nichole", "Arjie", "Mg", "Michael", "Abby", "Cha", "Paul"],
-                tableTag: "TABLE 4",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
-            {
-                id: "cj-table-5",
-                label: "CJ Side — Table 5",
-                guests: ["Abi", "Ejay", "Alecks", "Jovee", "Ron", "Lyka", "Jayman", "Raffy", "Eunice"],
-                tableTag: "TABLE 5",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
-            {
-                id: "cj-table-6",
-                label: "CJ Side — Table 6",
-                guests: ["Dan", "Kim", "Pach", "Jen", "Dalimit", "Mananes", "Edgar", "Cams", "Ady", "Arnessa"],
-                tableTag: "TABLE 6",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
+        // Individual guest reservations with exact Table Assignments shown on their Wedding Seat Pass
+        const RAW_TABLE_ROSTER = [
+            // CJ Side — VIP 1
+            { table: "VIP 1", names: ["Arnold", "Linda", "Michael", "Rachalle", "Edward", "Razel", "Harley", "Nhadine", "Bianca", "Earl", "Ben", "Jim"] },
+            // CJ Side — VIP 2
+            { table: "VIP 2", names: ["Nerissa Sarangay", "Gerry Sumalinog", "George", "Sofia", "Mina", "Thery", "Azumi", "Jim (VIP 2)", "Maecee", "Maecee 1", "Czed", "Kate"] },
+            // CJ Side — Table 1
+            { table: "TABLE 1", names: ["Jhun", "Jlyn", "Tom", "Kimari", "Issabela", "Makena", "Ate Ailene", "Ella", "Jhon", "Maki", "Lyle"] },
+            // CJ Side — Table 2
+            { table: "TABLE 2", names: ["Tere", "Boy", "Anna", "Edgar", "Tony", "Tony 1", "Michelle", "Lito", "Eya", "Nanding", "Rose"] },
+            // CJ Side — Table 3
+            { table: "TABLE 3", names: ["Badeth", "Reymel", "Bim", "Jay Ann", "Jann", "Ina", "Chim", "Alma", "Jovy", "Mj"] },
+            // CJ Side — Table 4
+            { table: "TABLE 4", names: ["Joana", "Ian", "Brandon", "Nichole", "Arjie", "Mg", "Michael (Table 4)", "Abby", "Cha", "Paul"] },
+            // CJ Side — Table 5
+            { table: "TABLE 5", names: ["Abi", "Ejay", "Alecks", "Jovee", "Ron", "Lyka", "Jayman", "Raffy", "Eunice"] },
+            // CJ Side — Table 6
+            { table: "TABLE 6", names: ["Dan", "Kim", "Pach", "Jen", "Dalimit", "Mananes", "Edgar (Table 6)", "Cams", "Ady", "Arnessa"] },
 
-            // ================= ADRIAN SIDE =================
-            {
-                id: "ad-vip-3",
-                label: "Adrian Side — VIP 3",
-                guests: ["Dante", "Cristy", "Nelson", "Rizza", "Jerry", "Nely", "Chris", "Luisa", "Jesus", "Ligaya"],
-                tableTag: "VIP 3 (Adrian Side)",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
-            {
-                id: "ad-vip-4",
-                label: "Adrian Side — VIP 4",
-                guests: ["Alice", "Alice 1", "Primo", "Dhel", "Sel", "Choi", "Girlie", "Arthur", "Narsal", "Marlene"],
-                tableTag: "VIP 4 (Adrian Side)",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
-            {
-                id: "ad-table-7",
-                label: "Adrian Side — Table 7",
-                guests: ["Edward", "Jacel", "Ethan", "Evan", "Je 3", "Teacher Jhena Morato", "Teacher Nerlyn Lazara", "Ate Isay", "Timothy"],
-                tableTag: "TABLE 7",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
-            {
-                id: "ad-table-8",
-                label: "Adrian Side — Table 8",
-                guests: ["Virgie", "Ranel", "Gelyn", "Ligaya", "Imelda", "Jennifer", "Nikko", "Aki", "Club Manager - Punch", "Chief Accountant - Ace"],
-                tableTag: "TABLE 8",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
-            {
-                id: "ad-table-9",
-                label: "Adrian Side — Table 9",
-                guests: ["Carina", "Borsi", "Borsia", "Fiel", "Prisca", "Gem", "Diana", "Allan Mike", "Iking", "Kath"],
-                tableTag: "TABLE 9",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
-            {
-                id: "ad-table-10",
-                label: "Adrian Side — Table 10",
-                guests: ["Joyce", "Leila", "Jason", "Kiel", "Chito", "Buknoy", "Myra", "Ronnie", "Kagawad", "Tina"],
-                tableTag: "TABLE 10",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
-            {
-                id: "ad-table-11",
-                label: "Adrian Side — Table 11",
-                guests: ["Caroline", "Homer", "Tita Jas", "Toots", "Ronniel", "Jomari", "MJ", "Samboy", "Jotong", "Beth"],
-                tableTag: "TABLE 11",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
-            {
-                id: "ad-table-12",
-                label: "Adrian Side — Table 12",
-                guests: ["Jheck", "Clariben", "Thea", "Camille", "Joshua", "Ruel", "Atty Pao", "Jabin", "Chrisatna", "Kyce"],
-                tableTag: "TABLE 12",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            },
-            {
-                id: "ad-table-13",
-                label: "Adrian Side — Table 13",
-                guests: ["Ami", "Del", "Gen", "Jenny", "Nanay Leleng", "Arnold", "Leah"],
-                tableTag: "TABLE 13",
-                status: "pending",
-                confirmedGuests: [],
-                contact: "",
-                wishes: ""
-            }
+            // Adrian Side — VIP 3
+            { table: "VIP 3", names: ["Dante", "Cristy", "Nelson", "Rizza", "Jerry", "Nely", "Chris", "Luisa", "Jesus", "Ligaya"] },
+            // Adrian Side — VIP 4
+            { table: "VIP 4", names: ["Alice", "Alice 1", "Primo", "Dhel", "Sel", "Choi", "Girlie", "Arthur", "Narsal", "Marlene"] },
+            // Adrian Side — Table 7
+            { table: "TABLE 7", names: ["Edward (Table 7)", "Jacel", "Ethan", "Evan", "Je 3", "Teacher Jhena Morato", "Teacher Nerlyn Lazara", "Ate Isay", "Timothy"] },
+            // Adrian Side — Table 8
+            { table: "TABLE 8", names: ["Virgie", "Ranel", "Gelyn", "Ligaya (Table 8)", "Imelda", "Jennifer", "Nikko", "Aki", "Club Manager - Punch", "Chief Accountant - Ace"] },
+            // Adrian Side — Table 9
+            { table: "TABLE 9", names: ["Carina", "Borsi", "Borsia", "Fiel", "Prisca", "Gem", "Diana", "Allan Mike", "Iking", "Kath"] },
+            // Adrian Side — Table 10
+            { table: "TABLE 10", names: ["Joyce", "Leila", "Jason", "Kiel", "Chito", "Buknoy", "Myra", "Ronnie", "Kagawad", "Tina"] },
+            // Adrian Side — Table 11
+            { table: "TABLE 11", names: ["Caroline", "Homer", "Tita Jas", "Toots", "Ronniel", "Jomari", "MJ (Table 11)", "Samboy", "Jotong", "Beth"] },
+            // Adrian Side — Table 12
+            { table: "TABLE 12", names: ["Jheck", "Clariben", "Thea", "Camille", "Joshua", "Ruel", "Atty Pao", "Jabin", "Chrisatna", "Kyce"] },
+            // Adrian Side — Table 13
+            { table: "TABLE 13", names: ["Ami", "Del", "Gen", "Jenny", "Nanay Leleng", "Arnold (Table 13)", "Leah"] }
         ];
+
+        const DEFAULT_PARTIES = RAW_TABLE_ROSTER.flatMap((group, gIdx) =>
+            group.names.map((guestName, nIdx) => ({
+                id: `g-${gIdx + 1}-${nIdx + 1}`,
+                label: guestName,
+                guests: [guestName],
+                tableTag: group.table,
+                status: "pending",
+                confirmedGuests: [],
+                contact: "",
+                wishes: ""
+            }))
+        );
 
         let partiesState = [];
         let selectedPartyId = null;

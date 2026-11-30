@@ -337,6 +337,58 @@
             object-fit: cover;
         }
 
+        /* Clean Custom Video Poster Overlay (Hides YouTube Title & "Watch on YouTube" Badge) */
+        .video-clean-poster {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #101622;
+            cursor: pointer;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        .video-clean-poster.is-playing {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .video-clean-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s ease;
+        }
+
+        .video-clean-poster:hover img {
+            transform: scale(1.03);
+        }
+
+        .video-clean-play-btn {
+            position: absolute;
+            width: clamp(46px, 6.5vw, 76px);
+            height: clamp(46px, 6.5vw, 76px);
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #243854;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 28px rgba(15, 23, 38, 0.35), 0 0 0 6px rgba(255, 255, 255, 0.24);
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+        }
+
+        .video-clean-poster:hover .video-clean-play-btn {
+            transform: scale(1.1);
+            background: #FFFFFF;
+        }
+
         /* =========================================================
            FLOATING LIVE COUNTDOWN PILL (BOTTOM RIGHT)
            ========================================================= */
@@ -431,34 +483,47 @@
         @media (max-width: 640px) {
             .rsvp-overlay-zone {
                 left: 35.1%;
-                top: 56.1%;
-                width: 62.6%;
-                height: 6.1%;
-                padding: 0.24rem 0.38rem;
+                top: 56.2%;
+                width: 62.2%;
+                height: 5.9%;
+                padding: 0.16rem 0.28rem;
             }
             .rsvp-card-frame {
-                padding: 0.2rem 0.4rem;
+                padding: 0.12rem 0.25rem;
+                justify-content: center;
+                gap: 0.14rem;
             }
             .rsvp-eyebrow {
-                font-size: 0.42rem;
-                letter-spacing: 0.24em;
+                font-size: 0.38rem;
+                letter-spacing: 0.22em;
             }
             .rsvp-heading {
-                font-size: 0.98rem;
+                font-size: 0.82rem;
+                letter-spacing: 0.03em;
+                white-space: nowrap;
+            }
+            .rsvp-divider {
+                width: 55%;
+                gap: 0.35rem;
+            }
+            .rsvp-divider svg {
+                width: 7px;
+                height: 7px;
             }
             .rsvp-body-copy {
-                font-size: 0.42rem;
-                line-height: 1.32;
-                max-width: 96%;
+                font-size: 0.38rem;
+                line-height: 1.24;
+                max-width: 97%;
             }
             .rsvp-deadline-copy {
-                font-size: 0.5rem;
+                font-size: 0.44rem;
             }
             .rsvp-cta-btn {
-                padding: 0.3rem 0.95rem;
-                font-size: 0.46rem;
+                padding: 0.24rem 0.82rem;
+                font-size: 0.42rem;
                 letter-spacing: 0.14em;
-                gap: 0.3rem;
+                gap: 0.25rem;
+                margin-top: 0.06rem;
             }
             .video-overlay-zone {
                 left: 49.8%;
@@ -567,6 +632,20 @@
 
             <!-- B. Prenup Video Player Framed Inside the Frosted Glass Box Below the Coffee Cups -->
             <div id="prenupVideoContainer" class="video-overlay-zone" aria-label="Adrian and Cristine Prenup Video">
+                <button id="prenupPosterOverlay"
+                        type="button"
+                        class="video-clean-poster"
+                        aria-label="Play Adrian and Cristine Prenup Video">
+                    <img id="prenupPosterImg"
+                         src="https://img.youtube.com/vi/sdcPIzZUryA/maxresdefault.jpg"
+                         onerror="this.src='https://img.youtube.com/vi/sdcPIzZUryA/hqdefault.jpg'"
+                         alt="Adrian and Cristine Prenup Video Preview">
+                    <span class="video-clean-play-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="margin-left: 3px;">
+                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
+                    </span>
+                </button>
                 <iframe id="prenupYoutubeFrame"
                         title="Adrian and Cristine Prenup Video"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -1428,16 +1507,21 @@ function doPost(e) {
         // =========================================================================
         // PRENUP VIDEO EMBED HANDLER (YOUTUBE / GOOGLE DRIVE / MP4)
         // =========================================================================
-        function toEmbedUrl(rawUrl) {
+        let currentPrenupVideoUrl = "";
+
+        function toEmbedUrl(rawUrl, autoplay = false) {
             const url = (rawUrl || "").trim();
-            if (!url) return { type: "youtube", src: "" };
-            if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) return { type: "video", src: url };
+            if (!url) return { type: "youtube", src: "", poster: "" };
+            if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) return { type: "video", src: url, poster: "" };
 
             const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
             if (ytMatch && ytMatch[1]) {
+                const autoParam = autoplay ? "&autoplay=1" : "";
                 return {
                     type: "youtube",
-                    src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&modestbranding=1&playsinline=1`
+                    videoId: ytMatch[1],
+                    poster: `https://img.youtube.com/vi/${ytMatch[1]}/maxresdefault.jpg`,
+                    src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&modestbranding=1&playsinline=1&controls=1${autoParam}`
                 };
             }
 
@@ -1445,30 +1529,47 @@ function doPost(e) {
             if (driveMatch && driveMatch[1]) {
                 return {
                     type: "youtube",
+                    poster: "",
                     src: `https://drive.google.com/file/d/${driveMatch[1]}/preview`
                 };
             }
 
-            return { type: "youtube", src: url };
+            return { type: "youtube", src: url, poster: "" };
         }
 
-        function applyPrenupVideoSource(rawUrl) {
+        function applyPrenupVideoSource(rawUrl, autoplay = false) {
+            currentPrenupVideoUrl = rawUrl || DEFAULT_PRENUP_VIDEO_URL;
             const ytFrame = document.getElementById("prenupYoutubeFrame");
             const nativeVid = document.getElementById("prenupNativeVideo");
+            const posterOverlay = document.getElementById("prenupPosterOverlay");
+            const posterImg = document.getElementById("prenupPosterImg");
             if (!ytFrame || !nativeVid) return;
 
-            const parsed = toEmbedUrl(rawUrl);
+            const parsed = toEmbedUrl(currentPrenupVideoUrl, autoplay);
             if (parsed.type === "video") {
+                if (posterOverlay) posterOverlay.classList.add("is-playing");
                 ytFrame.classList.add("hidden");
                 ytFrame.removeAttribute("src");
                 nativeVid.classList.remove("hidden");
                 nativeVid.src = parsed.src;
+                if (autoplay) nativeVid.play().catch(() => {});
             } else {
                 nativeVid.classList.add("hidden");
                 nativeVid.pause();
                 nativeVid.removeAttribute("src");
                 ytFrame.classList.remove("hidden");
-                ytFrame.src = parsed.src;
+
+                if (parsed.poster && posterOverlay && posterImg && !autoplay) {
+                    posterImg.src = parsed.poster;
+                    posterImg.onerror = () => {
+                        if (parsed.videoId) posterImg.src = `https://img.youtube.com/vi/${parsed.videoId}/hqdefault.jpg`;
+                    };
+                    posterOverlay.classList.remove("is-playing");
+                    ytFrame.removeAttribute("src");
+                } else {
+                    if (posterOverlay) posterOverlay.classList.add("is-playing");
+                    ytFrame.src = parsed.src;
+                }
             }
         }
 
@@ -1987,8 +2088,15 @@ function doPost(e) {
             initEntrance();
             startCountdownPill();
             applyVenueLinks();
-            applyPrenupVideoSource(getPrenupVideoUrl());
+            applyPrenupVideoSource(getPrenupVideoUrl(), false);
             syncFromGoogleSheets();
+
+            const posterOverlay = document.getElementById("prenupPosterOverlay");
+            if (posterOverlay) {
+                posterOverlay.addEventListener("click", () => {
+                    applyPrenupVideoSource(currentPrenupVideoUrl || getPrenupVideoUrl(), true);
+                });
+            }
 
             const modal = document.getElementById("rsvpModal");
             const openBtn = document.getElementById("openRsvpModalBtn");

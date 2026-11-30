@@ -1,4 +1,63 @@
-/* Elegant Wax-Seal Envelope Opening Curtain */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Adrian &amp; Cristine — June 19, 2027</title>
+
+    <!-- Google Fonts: Editorial Serif & Clean Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['Montserrat', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        wedding: {
+                            navy: '#1E2E45',
+                            slate: '#2E4360',
+                            dusty: '#5F7E9B',
+                            sky: '#A9C4D8',
+                            cream: '#FAF7F2',
+                            sand: '#EFE9DF',
+                            charcoal: '#242933'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            background-color: #1c1612;
+            color: #242933;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Elegant Wax-Seal Envelope Opening Curtain */
         #weddingPreloader {
             position: fixed;
             inset: 0;
@@ -53,6 +112,7 @@
             flex-direction: column;
             align-items: center;
             text-align: center;
+            padding: 0 24px;
             transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
         }
 
@@ -144,89 +204,6 @@
         .invitation-stage.revealed {
             opacity: 1;
             transform: scale(1);
-        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            min-height: 100%;
-            background-color: #1c1612;
-            color: #242933;
-            font-family: 'Montserrat', sans-serif;
-            overflow-x: hidden;
-        }
-
-        /* Elegant Opening Preloader Curtain */
-        #weddingPreloader {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            background: radial-gradient(circle at 50% 45%, #FAF7F2 0%, #EFE9DF 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
-        }
-
-        #weddingPreloader.fade-out {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-
-        .monogram-ring {
-            width: 126px;
-            height: 126px;
-            border-radius: 9999px;
-            border: 1px solid rgba(30, 46, 69, 0.22);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            animation: pulseRing 2.8s ease-in-out infinite;
-        }
-
-        .monogram-ring::before {
-            content: '';
-            position: absolute;
-            inset: -8px;
-            border-radius: 9999px;
-            border: 1px dashed rgba(95, 126, 155, 0.45);
-            animation: spinSlow 24s linear infinite;
-        }
-
-        @keyframes pulseRing {
-            0%, 100% { transform: scale(1); box-shadow: 0 10px 30px rgba(30, 46, 69, 0.08); }
-            50% { transform: scale(1.03); box-shadow: 0 14px 36px rgba(95, 126, 155, 0.16); }
-        }
-
-        @keyframes spinSlow {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        /* Master Responsive Invitation Canvas */
-        .invitation-stage {
-            position: relative;
-            width: 100%;
-            max-width: 1440px;
-            margin: 0 auto;
-            background-color: #2b211a;
-            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.65);
-            overflow: hidden;
         }
 
         .invitation-bg {
@@ -1039,9 +1016,10 @@
                                 <input id="newPrimaryFirstInput" type="text" placeholder="Primary First Name" class="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
                                 <input id="newPrimaryLastInput" type="text" placeholder="Primary Surname" class="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
                             </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <input id="newPlusOneInput" type="text" placeholder="Partner / Spouse (Optional)" class="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
-                                <input id="newPartyLabelInput" type="text" placeholder="Party Label (Optional)" class="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                            <div class="grid grid-cols-3 gap-2">
+                                <input id="newPlusOneInput" type="text" placeholder="Partner / Spouse" class="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                                <input id="newPartyLabelInput" type="text" placeholder="Party Label" class="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                                <input id="newTableTagInput" type="text" placeholder="Table # (Opt)" class="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
                             </div>
                             <div id="extraFamilyMembersContainer" class="space-y-2"></div>
                             <button id="addPartyBtn"
@@ -1049,9 +1027,6 @@
                                     class="w-full py-2.5 rounded-xl bg-wedding-navy hover:bg-wedding-slate text-white text-xs font-semibold tracking-wider uppercase transition cursor-pointer">
                                 + Add to Guest List
                             </button>
-                        </div>
-
-                        <!-- Invited Roster with Search, Wishes Filter, Live Sync & CSV Export -->
                         </div>
 
                         <!-- Invited Roster with Search, Wishes Filter, Table Tag, Print & CSV Export -->
@@ -2371,18 +2346,6 @@
             }
 
             setTimeout(revealInvitation, 6500);
-        }
-
-        function copyPersonalGuestLink(partyId, partyLabel) {
-            const baseUrl = window.location.origin + window.location.pathname;
-            const personalUrl = `${baseUrl}?guest=${encodeURIComponent(partyId)}`;
-            const tempInput = document.createElement("input");
-            tempInput.value = personalUrl;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand("copy");
-            document.body.removeChild(tempInput);
-            showToast(`Personal RSVP link copied for ${partyLabel}!`, "success");
         }
 
         document.addEventListener("DOMContentLoaded", () => {

@@ -134,46 +134,60 @@
             left: 35.1%;
             top: 56.15%;
             transform: translate(-50%, -50%);
-            width: 63.0%;
-            height: 6.15%;
+            width: 63.2%;
+            height: 6.2%;
             z-index: 20;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            gap: clamp(3px, 0.45vw, 8px);
+            justify-content: space-between;
             text-align: center;
-            padding: 1.6% 4.5%;
+            padding: 2.8% 5.5%;
+            background: radial-gradient(circle at 50% 50%, #FFFFFF 45%, #FAF7F2 100%);
+            box-shadow: inset 0 0 28px rgba(30, 46, 69, 0.04);
         }
 
         .rsvp-stationery-border {
             position: absolute;
-            inset: 3.2% 2.4%;
-            border: 1px solid rgba(46, 67, 96, 0.22);
+            inset: 3.6% 2.6%;
+            border: 1px solid rgba(30, 46, 69, 0.25);
             pointer-events: none;
         }
 
         .rsvp-stationery-border::after {
             content: '';
             position: absolute;
-            inset: 3px;
-            border: 1px solid rgba(95, 126, 155, 0.14);
+            inset: 4px;
+            border: 1px solid rgba(95, 126, 155, 0.18);
         }
+
+        .rsvp-corner {
+            position: absolute;
+            width: clamp(8px, 1.1vw, 15px);
+            height: clamp(8px, 1.1vw, 15px);
+            border-color: #2E4360;
+            opacity: 0.45;
+            pointer-events: none;
+        }
+        .rsvp-corner-tl { top: 2.6%; left: 1.9%; border-top: 1.5px solid; border-left: 1.5px solid; }
+        .rsvp-corner-tr { top: 2.6%; right: 1.9%; border-top: 1.5px solid; border-right: 1.5px solid; }
+        .rsvp-corner-bl { bottom: 2.6%; left: 1.9%; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+        .rsvp-corner-br { bottom: 2.6%; right: 1.9%; border-bottom: 1.5px solid; border-right: 1.5px solid; }
 
         .rsvp-kicker {
             font-family: 'Montserrat', sans-serif;
-            font-size: clamp(0.45rem, 0.88vw, 0.82rem);
+            font-size: clamp(0.46rem, 0.92vw, 0.86rem);
             font-weight: 600;
-            letter-spacing: 0.3em;
+            letter-spacing: 0.34em;
             text-transform: uppercase;
-            color: #2E4360;
+            color: #5F7E9B;
             margin: 0;
             line-height: 1.1;
         }
 
         .rsvp-heading {
             font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: clamp(0.84rem, 2.35vw, 2.25rem);
+            font-size: clamp(0.9rem, 2.65vw, 2.5rem);
             font-weight: 600;
             letter-spacing: 0.08em;
             color: #1E2E45;
@@ -187,38 +201,51 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            width: 44%;
+            gap: 10px;
+            width: 48%;
             margin: 0 auto;
         }
 
         .rsvp-divider span {
             flex: 1;
             height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(46, 67, 96, 0.38), transparent);
+            background: linear-gradient(90deg, transparent, rgba(46, 67, 96, 0.42), transparent);
         }
 
         .rsvp-divider svg {
-            width: clamp(7px, 0.92vw, 11px);
-            height: clamp(7px, 0.92vw, 11px);
+            width: clamp(8px, 1vw, 12px);
+            height: clamp(8px, 1vw, 12px);
             color: #2E4360;
             fill: #2E4360;
         }
 
         .rsvp-body-copy {
             font-family: 'Montserrat', sans-serif;
-            font-size: clamp(0.43rem, 0.86vw, 0.84rem);
+            font-size: clamp(0.45rem, 0.94vw, 0.9rem);
             font-weight: 400;
-            line-height: 1.42;
+            line-height: 1.48;
             color: #3E4856;
-            max-width: 92%;
+            max-width: 90%;
             margin: 0 auto;
+        }
+
+        .rsvp-steps-strip {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(6px, 1.2vw, 16px);
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(0.38rem, 0.72vw, 0.68rem);
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #5F7E9B;
         }
 
         .rsvp-deadline-copy {
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-style: italic;
-            font-size: clamp(0.54rem, 1.1vw, 1.06rem);
+            font-size: clamp(0.56rem, 1.2vw, 1.14rem);
             font-weight: 600;
             color: #1E2E45;
             margin: 0 auto;
@@ -229,27 +256,26 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: clamp(4px, 0.55vw, 9px);
-            margin-top: clamp(1px, 0.25vw, 5px);
-            padding: clamp(5px, 0.72vw, 12px) clamp(15px, 2.3vw, 38px);
+            gap: clamp(5px, 0.6vw, 10px);
+            padding: clamp(6px, 0.85vw, 14px) clamp(18px, 2.6vw, 42px);
             border-radius: 9999px;
-            background: linear-gradient(135deg, #243752 0%, #344E72 100%);
+            background: linear-gradient(135deg, #1E2E45 0%, #344E72 100%);
             color: #FFFFFF;
             font-family: 'Montserrat', sans-serif;
             font-weight: 600;
-            font-size: clamp(0.47rem, 0.84vw, 0.82rem);
-            letter-spacing: 0.2em;
+            font-size: clamp(0.48rem, 0.88vw, 0.85rem);
+            letter-spacing: 0.22em;
             text-transform: uppercase;
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            box-shadow: 0 8px 20px rgba(30, 46, 69, 0.26);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 10px 24px rgba(30, 46, 69, 0.28);
             cursor: pointer;
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.25s ease;
         }
 
         .rsvp-cta-btn:hover {
             transform: translateY(-2px) scale(1.02);
-            box-shadow: 0 12px 28px rgba(30, 46, 69, 0.36);
-            background: linear-gradient(135deg, #1A293E 0%, #2C4465 100%);
+            box-shadow: 0 14px 30px rgba(30, 46, 69, 0.38);
+            background: linear-gradient(135deg, #162234 0%, #2B4263 100%);
         }
 
         .rsvp-cta-btn:active {
@@ -261,36 +287,36 @@
                 left: 35.1%;
                 top: 56.15%;
                 width: 63.2%;
-                height: 6.15%;
-                padding: 1.4% 3.5%;
-                gap: 2.5px;
-            }
-            .rsvp-stationery-border {
-                inset: 3.5% 2.6%;
+                height: 6.2%;
+                padding: 2.2% 4%;
             }
             .rsvp-kicker {
-                font-size: 0.41rem;
+                font-size: 0.42rem;
                 letter-spacing: 0.24em;
             }
             .rsvp-heading {
-                font-size: 0.78rem;
+                font-size: 0.8rem;
                 letter-spacing: 0.05em;
             }
             .rsvp-divider {
-                width: 38%;
+                width: 40%;
             }
             .rsvp-body-copy {
-                font-size: 0.40rem;
-                line-height: 1.25;
+                font-size: 0.41rem;
+                line-height: 1.28;
+            }
+            .rsvp-steps-strip {
+                font-size: 0.35rem;
+                letter-spacing: 0.1em;
+                gap: 4px;
             }
             .rsvp-deadline-copy {
-                font-size: 0.48rem;
+                font-size: 0.5rem;
             }
             .rsvp-cta-btn {
-                margin-top: 1px;
-                padding: 4px 13px;
-                font-size: 0.42rem;
-                letter-spacing: 0.14em;
+                padding: 4.5px 14px;
+                font-size: 0.43rem;
+                letter-spacing: 0.15em;
             }
         }
 
@@ -463,7 +489,12 @@
         <!-- Stationery-Matched White RSVP Card Overlay -->
         <section class="rsvp-overlay-zone" aria-label="RSVP Section">
             <div class="rsvp-stationery-border" aria-hidden="true"></div>
-            <p class="rsvp-kicker">Kindly Respond</p>
+            <span class="rsvp-corner rsvp-corner-tl" aria-hidden="true"></span>
+            <span class="rsvp-corner rsvp-corner-tr" aria-hidden="true"></span>
+            <span class="rsvp-corner rsvp-corner-bl" aria-hidden="true"></span>
+            <span class="rsvp-corner rsvp-corner-br" aria-hidden="true"></span>
+
+            <p class="rsvp-kicker">Kindly Respond &bull; 06.19.2027</p>
             <h1 class="rsvp-heading">We Reserve Seats For You</h1>
             <div class="rsvp-divider" aria-hidden="true">
                 <span></span>
@@ -473,6 +504,13 @@
             <p class="rsvp-body-copy">
                 We cannot wait to finally say I do! To ensure an unforgettable and elegant evening, our wedding will be a formal, adults-only celebration.
             </p>
+            <div class="rsvp-steps-strip" aria-hidden="true">
+                <span>1. Search Name</span>
+                <span>&bull;</span>
+                <span>2. Confirm Seats</span>
+                <span>&bull;</span>
+                <span>3. Save Pass</span>
+            </div>
             <p class="rsvp-deadline-copy">Please confirm your attendance on or before April 19, 2027</p>
             <button id="openRsvpBtn"
                     type="button"

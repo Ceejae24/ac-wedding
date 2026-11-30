@@ -1,4 +1,100 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Adrian &amp; Cristine — June 19, 2027</title>
+
+    <!-- Open Graph / Social Share Preview -->
+    <meta property="og:title" content="Adrian & Cristine — Wedding Invitation">
+    <meta property="og:description" content="Saturday, June 19, 2027 • Manila. Kindly confirm your attendance on or before April 19, 2027.">
+    <meta property="og:type" content="website">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="logo1.png">
+
+    <!-- Editorial Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --navy: #1E3250;
+            --navy-deep: #132136;
+            --slate-blue: #466185;
+            --paper: #FBF9F5;
+            --paper-warm: #F4EFE6;
+            --ink: #1F242D;
+            --muted: #5C6573;
+            --border-soft: rgba(30, 50, 80, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            background-color: #2A1E16;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--ink);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .font-serif-editorial {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        /* =========================================================
+           SOFT LINEN ENTRANCE PRELOADER
+        ========================================================= */
+        #weddingPreloader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at center, #FCFBF8 0%, #F2ECE1 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.65s ease, visibility 0.65s ease;
+        }
+
+        #weddingPreloader.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .preloader-heart {
+            width: 44px;
+            height: 44px;
+            border-radius: 9999px;
+            background: rgba(30, 50, 80, 0.08);
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: softPulse 1.6s ease-in-out infinite;
+        }
+
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(1.12); opacity: 1; }
+        }
+
         /* =========================================================
            FULL-BLEED FLAT-LAY STAGE
         ========================================================= */
@@ -184,7 +280,254 @@
             z-index: 15;
             padding: 0.85% 1.6% 1.1%;
         }
-<!-- ... existing code ... -->
+
+        .video-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 0.25rem;
+            margin-bottom: 0.35%;
+            color: #FFFFFF;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        .video-frame-shell {
+            position: relative;
+            width: 100%;
+            flex: 1;
+            border-radius: clamp(8px, 1vw, 16px);
+            overflow: hidden;
+            background: #090D16;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+        }
+
+        /* Hide YouTube native chrome, titles, and top/bottom edges */
+        .yt-crop-stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .yt-crop-stage iframe,
+        .yt-crop-stage video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 136%;
+            transform: translate(-50%, -50%);
+            border: 0;
+        }
+
+        /* Clean high-res poster cover before playback */
+        .yt-poster-cover {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            background: #090D16;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        .yt-poster-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            filter: brightness(0.92);
+        }
+
+        .yt-poster-cover.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Interactive glass click-shield & minimal cinema controls */
+        .yt-glass-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, rgba(10, 16, 28, 0.06) 0%, rgba(10, 16, 28, 0.34) 100%);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .yt-glass-overlay.is-playing {
+            background: transparent;
+            pointer-events: none;
+        }
+
+        .yt-center-play-btn {
+            width: clamp(46px, 5vw, 76px);
+            height: clamp(46px, 5vw, 76px);
+            border-radius: 9999px;
+            background: #FBF9F5;
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), 0 0 0 5px rgba(255, 255, 255, 0.22);
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+
+        .yt-glass-overlay:hover .yt-center-play-btn {
+            transform: scale(1.07);
+        }
+
+        .yt-glass-overlay.is-playing .yt-center-play-btn {
+            opacity: 0;
+            transform: scale(0.88);
+            pointer-events: none;
+        }
+
+        .yt-controls-bar {
+            position: absolute;
+            bottom: clamp(8px, 1.1vw, 18px);
+            left: clamp(10px, 1.4vw, 22px);
+            right: clamp(10px, 1.4vw, 22px);
+            z-index: 8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .yt-pill-btn {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15, 23, 38, 0.78);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 9999px;
+            padding: clamp(4px, 0.5vw, 8px) clamp(10px, 1.1vw, 16px);
+            font-size: clamp(0.5rem, 0.72vw, 0.75rem);
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .yt-pill-btn:hover {
+            background: rgba(30, 50, 80, 0.94);
+            transform: translateY(-1px);
+        }
+
+        /* =========================================================
+           FLOATING DOCK (AMBIENT MUSIC + LIVE COUNTDOWN)
+        ========================================================= */
+        .floating-dock {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 45;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dock-pill {
+            background: rgba(251, 249, 245, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(30, 50, 80, 0.16);
+            box-shadow: 0 12px 32px rgba(15, 23, 38, 0.24);
+            color: var(--navy);
+            border-radius: 9999px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .dock-pill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 36px rgba(15, 23, 38, 0.3);
+        }
+
+        .music-bars {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 12px;
+        }
+
+        .music-bars span {
+            width: 2.5px;
+            height: 4px;
+            background: var(--navy);
+            border-radius: 2px;
+            transition: height 0.2s ease;
+        }
+
+        .music-playing .music-bars span:nth-child(1) { animation: eqBar 0.8s ease-in-out infinite; }
+        .music-playing .music-bars span:nth-child(2) { animation: eqBar 0.6s ease-in-out infinite 0.15s; }
+        .music-playing .music-bars span:nth-child(3) { animation: eqBar 0.9s ease-in-out infinite 0.3s; }
+
+        @keyframes eqBar {
+            0%, 100% { height: 4px; }
+            50% { height: 12px; }
+        }
+
+        /* =========================================================
+           MODAL BACKDROP & EDITORIAL PAPER SHEET
+        ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: rgba(15, 21, 32, 0.68);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+            animation: fadeInBackdrop 0.22s ease forwards;
+        }
+
+        @keyframes fadeInBackdrop {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-sheet {
+            position: relative;
+            width: 100%;
+            max-width: 740px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--paper);
+            border-radius: 24px;
+            border: 1px solid rgba(30, 50, 80, 0.14);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+            animation: slideUpSheet 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUpSheet {
+            from { opacity: 0; transform: translateY(18px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-sheet::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .modal-sheet::-webkit-scrollbar-thumb {
+            background: rgba(30, 50, 80, 0.2);
+            border-radius: 9999px;
+        }
+
         /* Toast Notification */
         #toastBanner {
             position: fixed;
@@ -213,12 +556,1225 @@
             opacity: 1;
             visibility: visible;
         }
-<!-- ... existing code ... -->
+
+        /* Printable Master List Styling */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printSeatingSheet, #printSeatingSheet * {
+                visibility: visible;
+            }
+            #printSeatingSheet {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #FFFFFF;
+                color: #000000;
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Soft Linen Entrance Preloader -->
+    <div id="weddingPreloader">
+        <div class="preloader-heart mb-4">
+            <i data-lucide="heart" class="w-5 h-5 fill-current"></i>
+        </div>
+        <p class="font-serif-editorial text-2xl sm:text-3xl text-[#1E3250] tracking-wide">Adrian &amp; Cristine</p>
+        <p class="text-[11px] uppercase tracking-[0.26em] text-[#5C6573] mt-1.5">06.19.2027 &bull; Manila</p>
+    </div>
+
+    <!-- Immediate safety fallback so preloader always dismisses smoothly -->
+    <script>
+        setTimeout(function () {
+            var el = document.getElementById("weddingPreloader");
+            if (el) el.classList.add("fade-out");
+        }, 650);
+    </script>
+
+    <!-- Non-Blocking Toast Feedback -->
+    <div id="toastBanner" role="status" aria-live="polite">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300"></i>
+        <span id="toastMessage">Saved</span>
+    </div>
+
+    <!-- =========================================================
+         MAIN EDITORIAL FLAT-LAY INVITATION STAGE
+    ========================================================= -->
+    <main class="invitation-stage" id="invitationStage">
+        <img src="background.png" alt="Adrian and Cristine Wedding Invitation Flat-lay" class="invitation-bg-img">
+
+        <!-- Interactive RSVP Overlay Card (Maximized on White Stationery Card) -->
+        <section class="rsvp-overlay-zone" aria-label="RSVP Invitation Card">
+            <p class="rsvp-kicker">Kindly Respond</p>
+            <h1 class="rsvp-heading">WE HAVE RESERVED SEATS FOR YOU</h1>
+            <div class="rsvp-divider">
+                <i data-lucide="heart" class="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current"></i>
+            </div>
+            <p class="rsvp-body-copy">
+                As we prepare to exchange our vows, your presence is the greatest gift we could ask for. In keeping with an intimate, formal evening, our celebration is exclusively for adults.
+            </p>
+            <div class="rsvp-steps-strip">
+                <span>Find Your Name</span>
+                <span>&bull;</span>
+                <span>Confirm Attendance</span>
+                <span>&bull;</span>
+                <span>Save Digital Pass</span>
+            </div>
+            <p class="rsvp-deadline">Kindly confirm your attendance on or before April 19, 2027</p>
+            <button type="button" onclick="openRsvpModal('search')" class="rsvp-cta-btn">
+                <span>Confirm RSVP</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+            </button>
+        </section>
+
+        <!-- Interactive Prenup Film Showcase (Aligned & Centered Inside Bottom Frosted Card) -->
+        <section class="video-overlay-zone" aria-label="Our Prenup Film">
+            <div class="video-header-bar">
+                <span class="text-[9px] sm:text-xs font-bold tracking-[0.22em] uppercase">Our Prenup Film</span>
+                <span class="font-serif-editorial italic text-xs sm:text-lg">Adrian &amp; Cristine</span>
+            </div>
+
+            <div class="video-frame-shell" id="videoFrameShell">
+                <!-- Cropped YouTube / MP4 Layer -->
+                <div class="yt-crop-stage" id="ytCropStage"></div>
+
+                <!-- Clean High-Res Poster Cover -->
+                <div class="yt-poster-cover" id="ytPosterCover">
+                    <img id="ytPosterImg" src="https://i.ytimg.com/vi/sdcPIzZUryA/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/sdcPIzZUryA/hqdefault.jpg';" alt="Adrian & Cristine Prenup Film">
+                </div>
+
+                <!-- Interactive Click Shield & Center Play Icon -->
+                <div class="yt-glass-overlay" id="ytGlassOverlay" onclick="togglePrenupPlayback()">
+                    <div class="yt-center-play-btn" aria-label="Play Prenup Film">
+                        <i data-lucide="play" class="w-5 h-5 sm:w-7 sm:h-7 fill-current ml-0.5"></i>
+                    </div>
+                </div>
+
+                <!-- Minimal Glass Cinema Controls -->
+                <div class="yt-controls-bar">
+                    <button type="button" class="yt-pill-btn" onclick="togglePrenupPlayback()">
+                        <i data-lucide="play" id="ytPlayIcon" class="w-3 h-3 fill-current"></i>
+                        <span id="ytPlayLabel">Play Film</span>
+                    </button>
+
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <button type="button" class="yt-pill-btn" onclick="togglePrenupMute()">
+                            <i data-lucide="volume-2" id="ytMuteIcon" class="w-3 h-3"></i>
+                            <span id="ytMuteLabel">Sound On</span>
+                        </button>
+                        <button type="button" class="yt-pill-btn" onclick="togglePrenupFullscreen()">
+                            <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                            <span>Full</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================================
+         FLOATING AMBIENT MUSIC & LIVE COUNTDOWN DOCK
+    ========================================================= -->
+    <div class="floating-dock">
+        <button type="button" id="ambientMusicBtn" onclick="toggleAmbientMusic()" class="dock-pill w-11 h-11 flex items-center justify-center cursor-pointer" title="Toggle Ambient Wedding Piano" aria-label="Toggle Ambient Wedding Piano">
+            <div class="music-bars" id="musicBars">
+                <span></span><span></span><span></span>
+            </div>
+        </button>
+
+        <button type="button" onclick="openRsvpModal('search')" class="dock-pill px-4 py-2.5 flex items-center gap-3 cursor-pointer text-left">
+            <div class="w-7 h-7 rounded-full bg-[#1E3250] text-white flex items-center justify-center shrink-0">
+                <i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i>
+            </div>
+            <div>
+                <div id="countdownTimerText" class="text-xs sm:text-sm font-bold tracking-tight text-[#1E3250] leading-tight">
+                    Loading...
+                </div>
+                <div class="text-[10px] font-semibold tracking-[0.16em] uppercase text-[#5C6573]">
+                    Tap to RSVP
+                </div>
+            </div>
+        </button>
+    </div>
+
+    <!-- =========================================================
+         GUEST RSVP & VENUES MODAL
+    ========================================================= -->
+    <div class="modal-backdrop" id="rsvpModalBackdrop" onclick="handleBackdropClick(event)">
+        <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalCoupleTitle">
+            <!-- Sticky Top Header -->
+            <div class="sticky top-0 z-20 bg-[#FBF9F5]/95 backdrop-blur-md border-b border-[#1E3250]/10 px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3.5">
+                    <!-- Secret Host Console Trigger (Tap Monogram) -->
+                    <button type="button" onclick="openHostLogin()" class="w-11 h-11 rounded-full bg-[#F4EFE6] border border-[#1E3250]/15 flex items-center justify-center hover:bg-[#1E3250] hover:text-white transition-colors cursor-pointer" title="Adrian & Cristine">
+                        <img src="logo1.png" alt="A & C" class="w-7 h-7 object-contain">
+                    </button>
+                    <div>
+                        <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-[#466185]">June 19, 2027 &bull; Manila</p>
+                        <h2 id="modalCoupleTitle" class="font-serif-editorial text-2xl font-semibold text-[#1E3250] leading-none mt-0.5">Adrian &amp; Cristine</h2>
+                    </div>
+                </div>
+
+                <button type="button" onclick="closeRsvpModal()" class="w-9 h-9 rounded-full bg-[#F4EFE6] text-[#1E3250] hover:bg-[#1E3250] hover:text-white flex items-center justify-center transition-colors cursor-pointer" aria-label="Close Modal">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Modal Navigation Tabs -->
+            <div class="px-6 pt-5">
+                <div class="grid grid-cols-2 bg-[#EFEAE1] p-1 rounded-2xl">
+                    <button type="button" id="tabFindBtn" onclick="switchModalTab('search')" class="py-2.5 px-4 rounded-xl text-xs font-bold tracking-[0.16em] uppercase transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer">
+                        Find Invitation
+                    </button>
+                    <button type="button" id="tabVenuesBtn" onclick="switchModalTab('venues')" class="py-2.5 px-4 rounded-xl text-xs font-bold tracking-[0.16em] uppercase transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer">
+                        Venues &amp; Date
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 1: FIND INVITATION & ONE-TAP RSVP DETAIL -->
+            <div id="findInvitationView" class="p-6">
+                <!-- Search Container -->
+                <div id="guestSearchContainer" class="bg-white rounded-2xl border border-[#1E3250]/10 p-5 sm:p-6 shadow-sm">
+                    <h3 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#1E3250]">Find Your Reserved Seat</h3>
+                    <p class="text-xs sm:text-sm text-[#5C6573] mt-1">Search by your first name or surname to view your party's allocation.</p>
+
+                    <div class="relative mt-4">
+                        <i data-lucide="search" class="w-4 h-4 text-[#5C6573] absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="guestSearchInput" oninput="renderGuestSearchResults()" placeholder="Enter your first name or surname..." class="w-full pl-11 pr-10 py-3.5 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-sm text-[#1F242D] focus:outline-none focus:border-[#1E3250] focus:bg-white transition-all">
+                        <button type="button" id="clearSearchBtn" onclick="clearGuestSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-[#5C6573] hover:text-[#1E3250]">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div id="guestSearchResults" class="mt-4 space-y-2.5 max-h-[52vh] overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Selected Party RSVP Form & Official Digital Seat Pass -->
+                <div id="selectedPartyPanel" class="hidden"></div>
+            </div>
+
+            <!-- TAB 2: MINIMALISTIC VENUES & DATE -->
+            <div id="venuesDateView" class="hidden p-6">
+                <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-5 sm:p-6 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#1E3250]/10">
+                        <div>
+                            <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185]">Wedding Date</p>
+                            <h3 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#1E3250] mt-0.5">Saturday, June 19, 2027</h3>
+                        </div>
+                        <button type="button" onclick="downloadCalendarIcs()" class="inline-flex items-center gap-2 bg-[#1E3250] text-white text-xs font-bold tracking-[0.14em] uppercase px-4 py-2.5 rounded-xl hover:bg-[#132136] transition-colors cursor-pointer">
+                            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                            <span>+ Add to Calendar</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Ceremony Card -->
+                        <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-5 flex flex-col justify-between gap-4">
+                            <div>
+                                <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#466185]">2:00 PM &bull; Wedding Ceremony</p>
+                                <h4 id="ceremonyVenueDisplay" class="font-serif-editorial text-2xl font-semibold text-[#1E3250] mt-1.5 leading-snug">Our Lady of Remedios Parish, Malate Church</h4>
+                            </div>
+                            <a id="ceremonyMapLink" href="https://maps.google.com/?q=Our+Lady+of+Remedios+Parish+Malate+Church+Manila" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-white border border-[#1E3250]/20 text-xs font-bold tracking-[0.14em] uppercase text-[#1E3250] hover:bg-[#1E3250] hover:text-white transition-colors">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                                <span>Open Google Maps</span>
+                            </a>
+                        </div>
+
+                        <!-- Reception Card -->
+                        <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-5 flex flex-col justify-between gap-4">
+                            <div>
+                                <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#466185]">5:00 PM &bull; Dinner &amp; Dancing</p>
+                                <h4 id="receptionVenueDisplay" class="font-serif-editorial text-2xl font-semibold text-[#1E3250] mt-1.5 leading-snug">PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila</h4>
+                            </div>
+                            <a id="receptionMapLink" href="https://maps.google.com/?q=PCA+Complex+Plaza+Dilao+Canonigo+St+Paco+Manila" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-white border border-[#1E3250]/20 text-xs font-bold tracking-[0.14em] uppercase text-[#1E3250] hover:bg-[#1E3250] hover:text-white transition-colors">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                                <span>Open Google Maps</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         PRIVATE HOST CONSOLE MODAL (PASSCODE: 06202016)
+    ========================================================= -->
+    <div class="modal-backdrop" id="hostModalBackdrop" onclick="if(event.target===this) closeHostModal()">
+        <div class="modal-sheet max-w-4xl">
+            <div class="sticky top-0 z-20 bg-[#1E3250] text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-sky-200">Private Host Console</p>
+                    <h2 class="font-serif-editorial text-2xl font-semibold">Adrian &amp; Cristine &mdash; Guest &amp; Table Manager</h2>
+                </div>
+                <button type="button" onclick="closeHostModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Passcode Gate -->
+            <div id="hostPasscodeGate" class="p-8 text-center max-w-md mx-auto">
+                <div class="w-12 h-12 rounded-full bg-[#1E3250]/10 text-[#1E3250] flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="lock" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-serif-editorial text-2xl font-semibold text-[#1E3250]">Host Access Required</h3>
+                <p class="text-xs text-[#5C6573] mt-1">Enter your couple passcode to manage guests, tables, maps, and Google Sheets sync.</p>
+                <input type="password" id="hostPasscodeInput" onkeydown="if(event.key==='Enter') verifyHostPasscode()" placeholder="Enter passcode" class="mt-4 w-full text-center tracking-[0.3em] py-3 px-4 rounded-xl border border-[#1E3250]/20 bg-white text-sm focus:outline-none focus:border-[#1E3250]">
+                <p id="hostPasscodeError" class="hidden text-xs text-rose-600 mt-2">Incorrect passcode. Please try again.</p>
+                <button type="button" onclick="verifyHostPasscode()" class="mt-4 w-full py-3 rounded-xl bg-[#1E3250] text-white text-xs font-bold tracking-[0.18em] uppercase hover:bg-[#132136] cursor-pointer">
+                    Unlock Dashboard
+                </button>
+            </div>
+
+            <!-- Unlocked Host Dashboard -->
+            <div id="hostDashboardBody" class="hidden p-6 space-y-6">
+                <!-- Live Tally Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4">
+                        <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#5C6573]">Total Reserved</p>
+                        <p id="statTotalReserved" class="font-serif-editorial text-3xl font-bold text-[#1E3250] mt-1">0</p>
+                    </div>
+                    <div class="bg-emerald-50/80 rounded-2xl border border-emerald-200 p-4">
+                        <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-emerald-700">Confirmed</p>
+                        <p id="statConfirmed" class="font-serif-editorial text-3xl font-bold text-emerald-800 mt-1">0</p>
+                    </div>
+                    <div class="bg-amber-50/80 rounded-2xl border border-amber-200 p-4">
+                        <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-700">Pending</p>
+                        <p id="statPending" class="font-serif-editorial text-3xl font-bold text-amber-800 mt-1">0</p>
+                    </div>
+                    <div class="bg-rose-50/80 rounded-2xl border border-rose-200 p-4">
+                        <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-rose-700">Declined</p>
+                        <p id="statDeclined" class="font-serif-editorial text-3xl font-bold text-rose-800 mt-1">0</p>
+                    </div>
+                </div>
+
+                <!-- Two-Way Google Sheets Sync + Venue Maps -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Google Sheets 2-Way Sync -->
+                    <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Google Sheets 2-Way Sync</h4>
+                            <button type="button" onclick="copyAppsScriptCode()" class="text-[11px] font-semibold text-[#466185] hover:text-[#1E3250] underline cursor-pointer">
+                                Copy 2-Way Script (doGet/doPost)
+                            </button>
+                        </div>
+                        <input type="url" id="webhookUrlInput" placeholder="Paste Google Apps Script Web App URL..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" onclick="saveWebhookUrl()" class="py-2 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer">
+                                Save URL
+                            </button>
+                            <button type="button" onclick="pushFullRosterToSheet()" class="py-2 rounded-xl bg-emerald-700 text-white text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer">
+                                Push All Rows
+                            </button>
+                            <button type="button" onclick="pullLiveGoogleSheetRsvps(true)" class="py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] border border-[#1E3250]/15 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer">
+                                Pull Sheet
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Venues & Google Maps Links Editor -->
+                    <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 space-y-2.5">
+                        <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Ceremony &amp; Reception Maps</h4>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="ceremonyNameInput" placeholder="Ceremony Venue Name" class="px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
+                            <input type="url" id="ceremonyUrlInput" placeholder="Ceremony Google Maps URL" class="px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
+                            <input type="text" id="receptionNameInput" placeholder="Reception Venue Name" class="px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
+                            <input type="url" id="receptionUrlInput" placeholder="Reception Google Maps URL" class="px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
+                        </div>
+                        <button type="button" onclick="saveVenueSettings()" class="w-full py-2 rounded-xl bg-[#1E3250] text-white text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
+                            Update Venues &amp; Map Links
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Prenup Video Link Updater -->
+                <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Prenup Film Link</h4>
+                        <p class="text-[11px] text-[#5C6573]">Paste any YouTube URL or .mp4 file</p>
+                    </div>
+                    <div class="flex flex-1 max-w-md gap-2">
+                        <input type="text" id="videoUrlInput" placeholder="https://www.youtube.com/watch?v=..." class="flex-1 px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
+                        <button type="button" onclick="saveVideoSettings()" class="px-4 py-2 rounded-xl bg-[#1E3250] text-white text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
+                            Update Film
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add New Party + Export / Print Controls -->
+                <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Guest Roster &amp; Table Seating</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="exportRsvpCsv()" class="px-3 py-1.5 rounded-lg bg-[#F4EFE6] text-[#1E3250] text-[11px] font-bold uppercase tracking-wider cursor-pointer">
+                                Export CSV
+                            </button>
+                            <button type="button" onclick="printMasterSeatingList()" class="px-3 py-1.5 rounded-lg bg-[#1E3250] text-white text-[11px] font-bold uppercase tracking-wider cursor-pointer">
+                                Print Seating List
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Add Party Form -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2 border-t border-[#1E3250]/10">
+                        <input type="text" id="newPartyLabel" placeholder="Party / Household Name" class="sm:col-span-4 px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
+                        <input type="text" id="newPartyGuests" placeholder="Guest Names (comma separated)" class="sm:col-span-4 px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
+                        <input type="text" id="newPartyTable" placeholder="Table # (e.g. VIP 1, Table 7)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-[#1E3250]/20 text-xs bg-[#FBF9F5]">
+                        <button type="button" onclick="addNewParty()" class="sm:col-span-2 py-2 rounded-xl bg-emerald-700 text-white text-[11px] font-bold uppercase tracking-wider cursor-pointer">
+                            + Add
+                        </button>
+                    </div>
+
+                    <!-- Host Roster Filter -->
+                    <input type="text" id="hostRosterFilter" oninput="renderHostRosterTable()" placeholder="Filter roster by guest name or table..." class="w-full px-3.5 py-2 rounded-xl border border-[#1E3250]/15 text-xs bg-[#FBF9F5]">
+
+                    <!-- Roster Table -->
+                    <div class="overflow-x-auto max-h-[38vh] border border-[#1E3250]/10 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="bg-[#F4EFE6] text-[#1E3250] sticky top-0">
+                                <tr>
+                                    <th class="py-2.5 px-3 font-bold">Party &amp; Guests</th>
+                                    <th class="py-2.5 px-3 font-bold">Table Assignment</th>
+                                    <th class="py-2.5 px-3 font-bold">Status</th>
+                                    <th class="py-2.5 px-3 font-bold text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hostRosterTbody" class="divide-y divide-[#1E3250]/10"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Print Seating Sheet Container -->
+    <div id="printSeatingSheet" class="hidden"></div>
+
+    <!-- =========================================================
+         APPLICATION JAVASCRIPT
+    ========================================================= -->
+    <script>
+        /* ---------------------------------------------------------
+           1. STORAGE KEYS & DEFAULT CONFIG
+        --------------------------------------------------------- */
+        const STORAGE_KEYS = {
+            ROSTER: "ac_wedding_roster_v7",
+            WEBHOOK: "ac_wedding_webhook_v4",
+            VIDEO: "ac_wedding_video_v4",
+            VENUES: "ac_wedding_venues_v4"
+        };
+
+        const HOST_PASSCODE = "06202016";
+        const WEDDING_DATE_ISO = "2027-06-19T14:00:00+08:00";
+        const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyC9BI_RsSBPtatfFjSMJx7-5Kh3_zBbU4JI1EBW-A00YhsQJaqHvIkQ8antf2U_s1C/exec";
+
+        const DEFAULT_VENUES = {
+            ceremonyName: "Our Lady of Remedios Parish, Malate Church",
+            ceremonyUrl: "https://maps.google.com/?q=Our+Lady+of+Remedios+Parish+Malate+Church+Manila",
+            receptionName: "PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila",
+            receptionUrl: "https://maps.google.com/?q=PCA+Complex+Plaza+Dilao+Canonigo+St+Paco+Manila"
+        };
+
+        const DEFAULT_VIDEO_CONFIG = {
+            type: "youtube",
+            youtubeId: "sdcPIzZUryA",
+            mp4Url: ""
+        };
+
+        /* ---------------------------------------------------------
+           2. COMPLETE GUEST DATABASE (112 PARTIES / 164 SEATS + TABLES)
+        --------------------------------------------------------- */
+        const DEFAULT_PARTIES = [
+            { id: "p-001", partyLabel: "Girlie Agustin", guests: ["Girlie Agustin"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-002", partyLabel: "Ms. Ami Alba & Mr. Del Alba", guests: ["Ms. Ami Alba", "Mr. Del Alba"], group: "Invited Guest", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-003", partyLabel: "Mr. Arnold Alba", guests: ["Mr. Arnold Alba"], group: "Invited Guest", tableTag: "Table 13", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-004", partyLabel: "Arthur Alba", guests: ["Arthur Alba"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-005", partyLabel: "Mrs. Gen Alba", guests: ["Mrs. Gen Alba"], group: "Invited Guest", tableTag: "Table 13", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-006", partyLabel: "Mrs. Jenny Alba", guests: ["Mrs. Jenny Alba"], group: "Invited Guest", tableTag: "Table 13", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-007", partyLabel: "Mrs. Leleng Alba", guests: ["Mrs. Leleng Alba"], group: "Invited Guest", tableTag: "Table 13", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-008", partyLabel: "Ms. Wilma Amerna & Mr. Marlon Amerna", guests: ["Ms. Wilma Amerna", "Mr. Marlon Amerna"], group: "Cristine's Family Friend", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-009", partyLabel: "Ian Andrew", guests: ["Ian Andrew"], group: "Cristine's Friend", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-010", partyLabel: "Reymel Aquino", guests: ["Reymel Aquino"], group: "Cristine's Family Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-011", partyLabel: "Alecks Aracan", guests: ["Alecks Aracan"], group: "Cristine's Wedding Party", tableTag: "Table 5", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-012", partyLabel: "Ruel Austerio", guests: ["Ruel Austerio"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-013", partyLabel: "Harley Bagos & Nhadine Bagos", guests: ["Harley Bagos", "Nhadine Bagos"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-014", partyLabel: "Kate Baladad", guests: ["Kate Baladad"], group: "Both", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-015", partyLabel: "Brandon Balbada", guests: ["Brandon Balbada"], group: "Cristine's Friend", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-016", partyLabel: "Mrs. Teresita Balbuena & Mr. Fernando Valbuena", guests: ["Mrs. Teresita Balbuena", "Mr. Fernando Valbuena"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-017", partyLabel: "Ina Balilla", guests: ["Ina Balilla"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-018", partyLabel: "Eunice Banares", guests: ["Eunice Banares"], group: "Cristine's Wedding Party", tableTag: "Table 5", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-019", partyLabel: "Michael Bautista & Rachel Bautista", guests: ["Michael Bautista", "Rachel Bautista"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-020", partyLabel: "Jovelleene Beatingo & Ron Briones", guests: ["Jovelleene Beatingo", "Ron Briones"], group: "Cristine's Wedding Party", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-021", partyLabel: "Mr. Narsal Belarmino & Guest", guests: ["Mr. Narsal Belarmino", "Narsal Belarmino's Guest"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-022", partyLabel: "Jayman Bernal", guests: ["Jayman Bernal"], group: "Cristine's Friend", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-023", partyLabel: "Jesus Biagtan & Ligaya Biagtan", guests: ["Jesus Biagtan", "Ligaya Biagtan"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-024", partyLabel: "Jay Ann Bonggot & Jann Dela Paz", guests: ["Jay Ann Bonggot", "Jann Dela Paz"], group: "Cristine's Wedding Party", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-025", partyLabel: "Mathew Bueno", guests: ["Mathew Bueno"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-026", partyLabel: "Jennifer Capati & Family", guests: ["Jennifer Capati", "Jennifer Capati's Guest", "Aki Mamador"], group: "Adrian's Friend", tableTag: "Table 8", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-027", partyLabel: "Atty. Pao Casim", guests: ["Atty. Pao Casim"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-028", partyLabel: "Chris Cometa & Luisa Cometa", guests: ["Chris Cometa", "Luisa Cometa"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-029", partyLabel: "Mr. Christian Cruz", guests: ["Mr. Christian Cruz"], group: "Invited Guest", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-030", partyLabel: "Kimberly Daiz", guests: ["Kimberly Daiz"], group: "Adrian's Friend", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-031", partyLabel: "Clarabelle Dalimit", guests: ["Clarabelle Dalimit"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-032", partyLabel: "Mr. Edward Dangan & Family", guests: ["Mr. Edward Dangan", "Mrs. Jazel Dangan", "Ethan Dangan", "Evan Dangan", "Ellie Dangan"], group: "Adrian's Family Friend", tableTag: "Table 7", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-033", partyLabel: "Isay De Guzman & Timothy De Guzman", guests: ["Isay De Guzman", "Timothy De Guzman"], group: "Adrian's Family Friend", tableTag: "Table 7", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-034", partyLabel: "Virginia Del Rosario", guests: ["Virginia Del Rosario"], group: "Adrian's Friend", tableTag: "Table 8", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-035", partyLabel: "Edward Discaliar & Razel Discaliar", guests: ["Edward Discaliar", "Razel Discaliar"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-036", partyLabel: "Maribeth Doroin", guests: ["Maribeth Doroin"], group: "Adrian's Friend", tableTag: "Table 11", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-037", partyLabel: "Mr. Jabin Ferrera", guests: ["Mr. Jabin Ferrera"], group: "Adrian's Wedding Party", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-038", partyLabel: "Edgar Francisco", guests: ["Edgar Francisco"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-039", partyLabel: "Ronniel Gamboa", guests: ["Ronniel Gamboa"], group: "Adrian's Friend", tableTag: "Table 11", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-040", partyLabel: "Alma Gerarcas", guests: ["Alma Gerarcas"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-041", partyLabel: "Mr. Antonio Geromiano & Guest", guests: ["Mr. Antonio Geromiano", "Antonio Geromiano's Guest"], group: "Invited Guest", tableTag: "Table 2", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-042", partyLabel: "Mr. Edgar Geromiano & Mrs. Annaliza Geromiano", guests: ["Mr. Edgar Geromiano", "Mrs. Annaliza Geromiano"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-043", partyLabel: "Mrs. Michelle Gobot & Mr. Lito Gobot", guests: ["Mrs. Michelle Gobot", "Mr. Lito Gobot"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-044", partyLabel: "Joana Grospe", guests: ["Joana Grospe"], group: "Invited Guest", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-045", partyLabel: "Jomari Gulayao & Guest", guests: ["Jomari Gulayao", "Jomari Gulayao's Guest"], group: "Adrian's Wedding Party", tableTag: "Table 11", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-046", partyLabel: "Samuel Hermosura", guests: ["Samuel Hermosura"], group: "Adrian's Wedding Party", tableTag: "Table 11", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-047", partyLabel: "Alicia Higashi & Mr. Lee Quintangon", guests: ["Alicia Higashi", "Mr. Lee Quintangon"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-048", partyLabel: "Mrs. Myra Ignacio & Mr. Ronnie Salvador", guests: ["Mrs. Myra Ignacio", "Mr. Ronnie Salvador"], group: "Both", tableTag: "Table 10", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-049", partyLabel: "Azumi Iwai & Jim Aquino", guests: ["Azumi Iwai", "Jim Aquino"], group: "Cristine's Wedding Party", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-050", partyLabel: "Sofia Jeffers & Family", guests: ["Sofia Jeffers", "Sofia Jeffers's Guest", "Miguel Jeffers"], group: "Cristine's Family Friend", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-051", partyLabel: "Mrs. Jlyn Michelle Johnson & Family", guests: ["Mrs. Jlyn Michelle Johnson", "Mr. Tom Johnson", "Makena Johnson", "Kimari Johnson", "Issabela Johnson"], group: "Cristine's Family", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-052", partyLabel: "Imelda Lacdao", guests: ["Imelda Lacdao"], group: "Adrian's Friend", tableTag: "Table 8", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-053", partyLabel: "Dante Lastrilla & Christy Lastrilla", guests: ["Dante Lastrilla", "Christy Lastrilla"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-054", partyLabel: "Arnold Laudato & Family", guests: ["Arnold Laudato", "Linda Laudato", "Ben Laudato"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-055", partyLabel: "Althea Liu", guests: ["Althea Liu"], group: "Adrian's Wedding Party", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-056", partyLabel: "Mary Grace Llantero & Michael Porcincula", guests: ["Mary Grace Llantero", "Michael Porcincula"], group: "Cristine's Wedding Party", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-057", partyLabel: "Angelica Lozada", guests: ["Angelica Lozada"], group: "Both", tableTag: "Table 5", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-058", partyLabel: "Maecee Lu & Guest", guests: ["Maecee Lu", "Maecee Lu's Guest"], group: "Cristine's Wedding Party", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-059", partyLabel: "Clariben Magnayon", guests: ["Clariben Magnayon"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-060", partyLabel: "Eya Manabat", guests: ["Eya Manabat"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-061", partyLabel: "Nanding Manabat", guests: ["Nanding Manabat"], group: "Cristine's Family", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-062", partyLabel: "Jonathan Mananes", guests: ["Jonathan Mananes"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-063", partyLabel: "Raffy Mangubat", guests: ["Raffy Mangubat"], group: "Cristine's Friend", tableTag: "Table 5", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-064", partyLabel: "Ms. Jheck Modales", guests: ["Ms. Jheck Modales"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-065", partyLabel: "Mr. Danilo Mojica & Ms. Kimberly Dais", guests: ["Mr. Danilo Mojica", "Ms. Kimberly Dais"], group: "Adrian's Wedding Party", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-066", partyLabel: "Mrs. Jhena Morato", guests: ["Mrs. Jhena Morato"], group: "Adrian's Family Friend", tableTag: "Table 7", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-067", partyLabel: "Allan Mike Natividad", guests: ["Allan Mike Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-068", partyLabel: "Diana Natividad", guests: ["Diana Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-069", partyLabel: "Gem Natividad", guests: ["Gem Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-070", partyLabel: "Iking Natividad & Jane Natividad", guests: ["Iking Natividad", "Jane Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-071", partyLabel: "Katherine Natividad", guests: ["Katherine Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-072", partyLabel: "Marlene Natividad", guests: ["Marlene Natividad"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-073", partyLabel: "Tina Natividad & Kagawad", guests: ["Tina Natividad", "Kagawad"], group: "Invited Guest", tableTag: "Table 9", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-074", partyLabel: "Melchor Nelmida & Criselda Nelmida", guests: ["Melchor Nelmida", "Criselda Nelmida"], group: "Adrian's Family Friend", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-075", partyLabel: "Bianca Oruga & Earl Oruga", guests: ["Bianca Oruga", "Earl Oruga"], group: "Cristine's Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-076", partyLabel: "Andrei Pacheco", guests: ["Andrei Pacheco"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-077", partyLabel: "Ms. Cha Parra", guests: ["Ms. Cha Parra"], group: "Invited Guest", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-078", partyLabel: "Mr. Ranel Posia", guests: ["Mr. Ranel Posia"], group: "Adrian's Wedding Party", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-079", partyLabel: "Matthew Quirante", guests: ["Matthew Quirante"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-080", partyLabel: "Abi Ramos & Ejay Pega", guests: ["Abi Ramos", "Ejay Pega"], group: "Cristine's Wedding Party", tableTag: "Table 5", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-081", partyLabel: "Jerry Relano & Nelly Relano", guests: ["Jerry Relano", "Nelly Relano"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-082", partyLabel: "Bianca Rellora", guests: ["Bianca Rellora"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-083", partyLabel: "Arnessa Resueno", guests: ["Arnessa Resueno"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-084", partyLabel: "Dhell Rosal", guests: ["Dhell Rosal"], group: "Adrian's Friend", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-085", partyLabel: "Andria Rosales", guests: ["Andria Rosales"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-086", partyLabel: "Nichole Sales & Arjie Duma", guests: ["Nichole Sales", "Arjie Duma"], group: "Invited Guest", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-087", partyLabel: "Primo Sarancalao", guests: ["Primo Sarancalao"], group: "Invited Guest", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-088", partyLabel: "Mrs. Rose Sargan & Guest", guests: ["Mrs. Rose Sargan", "Rose Sargan's Guest"], group: "Invited Guest", tableTag: "Table 2", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-089", partyLabel: "Jim Siaron", guests: ["Jim Siaron"], group: "Invited Guest", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-090", partyLabel: "Cristine Sicson & Adrian Agustin", guests: ["Cristine Sicson", "Adrian Agustin"], group: "Bride & Groom", tableTag: "MAIN", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-091", partyLabel: "Czedrick Sicson", guests: ["Czedrick Sicson"], group: "Invited Guest", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-092", partyLabel: "Ella Sicson", guests: ["Ella Sicson"], group: "Invited Guest", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-093", partyLabel: "Jhun Sicson", guests: ["Jhun Sicson"], group: "Invited Guest", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-094", partyLabel: "Mina Sicson", guests: ["Mina Sicson"], group: "Invited Guest", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-095", partyLabel: "Mr. Mintherey Sicson", guests: ["Mr. Mintherey Sicson"], group: "Cristine's Family", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-096", partyLabel: "Thery Sicson", guests: ["Thery Sicson"], group: "Invited Guest", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-097", partyLabel: "Mr. Gerry Sumalinog & Ms. Nerissa Sarangay", guests: ["Mr. Gerry Sumalinog", "Ms. Nerissa Sarangay"], group: "Invited Guest", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-098", partyLabel: "Ms. Ailene Tabagan", guests: ["Ms. Ailene Tabagan"], group: "Invited Guest", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-099", partyLabel: "Chito Tanega", guests: ["Chito Tanega"], group: "Invited Guest", tableTag: "Table 10", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-100", partyLabel: "Joyce Ann Tanega", guests: ["Joyce Ann Tanega"], group: "Invited Guest", tableTag: "Table 10", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-101", partyLabel: "Lyla Tanega & Family", guests: ["Lyla Tanega", "Jason Tanega", "Kiel Tanega"], group: "Adrian's Family", tableTag: "Table 10", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-102", partyLabel: "Jennifer Tiburcio", guests: ["Jennifer Tiburcio"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-103", partyLabel: "Mrs. Jas Tizon & Guest", guests: ["Mrs. Jas Tizon", "Jas Tizon's Guest"], group: "Invited Guest", tableTag: "Table 11", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-104", partyLabel: "Kyce Tizon & Chrisanta Valencia", guests: ["Kyce Tizon", "Chrisanta Valencia"], group: "Adrian's Wedding Party", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-105", partyLabel: "Ms. Camille Triumpo & Mr. Joshua Camangyan", guests: ["Ms. Camille Triumpo", "Mr. Joshua Camangyan"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-106", partyLabel: "Abby Ursua", guests: ["Abby Ursua"], group: "Invited Guest", tableTag: "Table 5", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-107", partyLabel: "Ms. Maki Van Eker & Mr. Lyle Fontelo", guests: ["Ms. Maki Van Eker", "Mr. Lyle Fontelo"], group: "Invited Guest", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-108", partyLabel: "George Villaflor", guests: ["George Villaflor"], group: "Invited Guest", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-109", partyLabel: "Badeth Villanueva", guests: ["Badeth Villanueva"], group: "Invited Guest", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-110", partyLabel: "Angeline Villaruel & Guest", guests: ["Angeline Villaruel", "Angeline Villaruel's Guest"], group: "Adrian's Friend", tableTag: "", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-111", partyLabel: "Mr. Jovenal Ylarde", guests: ["Mr. Jovenal Ylarde"], group: "Invited Guest", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
+            { id: "p-112", partyLabel: "Carina Zamesa & Family", guests: ["Carina Zamesa", "Borsi Zamesa", "Borsia Zamesa", "Fiel Zamesa", "Prisca Zamesa"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], contact: "", message: "" }
+        ];
+
+        /* ---------------------------------------------------------
+           3. STATE MANAGEMENT
+        --------------------------------------------------------- */
         let rosterState = [];
         let selectedPartyId = null;
         let editingHostPartyId = null;
         let venueConfig = { ...DEFAULT_VENUES };
-<!-- ... existing code ... -->
+        let videoConfig = { ...DEFAULT_VIDEO_CONFIG };
+        let isVideoPlaying = false;
+        let isVideoMuted = false;
+
+        function getWebhookUrl() {
+            const saved = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
+            return (saved && saved.trim()) ? saved.trim() : DEFAULT_WEBHOOK_URL;
+        }
+
+        function loadState() {
+            try {
+                const savedRoster = localStorage.getItem(STORAGE_KEYS.ROSTER);
+                const parsed = savedRoster ? JSON.parse(savedRoster) : null;
+                rosterState = (Array.isArray(parsed) && parsed.length > 0) ? parsed : structuredClone(DEFAULT_PARTIES);
+            } catch (e) {
+                rosterState = structuredClone(DEFAULT_PARTIES);
+            }
+
+            try {
+                const savedVenues = localStorage.getItem(STORAGE_KEYS.VENUES);
+                if (savedVenues) venueConfig = { ...DEFAULT_VENUES, ...JSON.parse(savedVenues) };
+            } catch (e) {}
+
+            try {
+                const savedVideo = localStorage.getItem(STORAGE_KEYS.VIDEO);
+                if (savedVideo) videoConfig = { ...DEFAULT_VIDEO_CONFIG, ...JSON.parse(savedVideo) };
+            } catch (e) {}
+
+            applyVenueConfigToUi();
+        }
+
+        function saveRosterState() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.ROSTER, JSON.stringify(rosterState));
+            } catch (e) {}
+        }
+
+        function showToast(msg) {
+            const banner = document.getElementById("toastBanner");
+            const label = document.getElementById("toastMessage");
+            if (!banner || !label) return;
+            label.textContent = msg;
+            banner.classList.add("show");
+            setTimeout(() => banner.classList.remove("show"), 2800);
+        }
+
+        /* ---------------------------------------------------------
+           4. COUNTDOWN TIMER
+        --------------------------------------------------------- */
+        function updateCountdown() {
+            const target = new Date(WEDDING_DATE_ISO).getTime();
+            const now = Date.now();
+            const diff = Math.max(0, target - now);
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / (1000 * 60)) % 60);
+
+            const el = document.getElementById("countdownTimerText");
+            if (el) {
+                el.textContent = diff === 0
+                    ? "Today Is Our Wedding Day!"
+                    : `${days}d ${hours}h ${mins}m Until I Do`;
+            }
+        }
+
+        /* ---------------------------------------------------------
+           5. AMBIENT WEDDING PIANO (WEB AUDIO API)
+        --------------------------------------------------------- */
+        let audioCtx = null;
+        let pianoTimer = null;
+        let isMusicPlaying = false;
+
+        function playGentleChord(freqs) {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            freqs.forEach((f, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(f, now + idx * 0.14);
+
+                gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+                gain.gain.exponentialRampToValueAtTime(0.025, now + idx * 0.14 + 0.18);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 2.8);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + idx * 0.14);
+                osc.stop(now + idx * 0.14 + 2.9);
+            });
+        }
+
+        function toggleAmbientMusic() {
+            const btn = document.getElementById("ambientMusicBtn");
+            if (!isMusicPlaying) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === "suspended") audioCtx.resume();
+
+                const progression = [
+                    [261.63, 329.63, 392.00, 493.88],
+                    [220.00, 261.63, 329.63, 392.00],
+                    [174.61, 220.00, 261.63, 349.23],
+                    [196.00, 246.94, 293.66, 392.00]
+                ];
+                let step = 0;
+                playGentleChord(progression[0]);
+                pianoTimer = setInterval(() => {
+                    step = (step + 1) % progression.length;
+                    playGentleChord(progression[step]);
+                }, 3200);
+
+                isMusicPlaying = true;
+                btn.classList.add("music-playing");
+                showToast("Ambient wedding piano on");
+            } else {
+                clearInterval(pianoTimer);
+                isMusicPlaying = false;
+                btn.classList.remove("music-playing");
+                showToast("Ambient piano paused");
+            }
+        }
+
+        /* ---------------------------------------------------------
+           6. PRENUP FILM PLAYER (iOS & DESKTOP)
+        --------------------------------------------------------- */
+        function extractYouTubeId(url) {
+            if (!url) return "";
+            const trimmed = url.trim();
+            if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+            const match = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/))([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : "";
+        }
+
+        function initPrenupPlayer() {
+            const stage = document.getElementById("ytCropStage");
+            const posterImg = document.getElementById("ytPosterImg");
+            if (!stage) return;
+
+            if (videoConfig.type === "mp4" && videoConfig.mp4Url) {
+                stage.innerHTML = `<video id="mp4DirectVideo" src="${escapeHtml(videoConfig.mp4Url)}" playsinline loop style="width:100%;height:100%;object-fit:cover;"></video>`;
+                return;
+            }
+
+            const vidId = videoConfig.youtubeId || "sdcPIzZUryA";
+            if (posterImg) {
+                posterImg.src = `https://i.ytimg.com/vi/${vidId}/maxresdefault.jpg`;
+                posterImg.onerror = function () {
+                    this.onerror = null;
+                    this.src = `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`;
+                };
+            }
+
+            stage.innerHTML = `<iframe id="ytDirectFrame" src="https://www.youtube.com/embed/${vidId}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+        }
+
+        function setVideoUiPlaying(playing) {
+            isVideoPlaying = playing;
+            const poster = document.getElementById("ytPosterCover");
+            const overlay = document.getElementById("ytGlassOverlay");
+            const label = document.getElementById("ytPlayLabel");
+            if (poster) poster.classList.toggle("is-hidden", playing);
+            if (overlay) overlay.classList.toggle("is-playing", playing);
+            if (label) label.textContent = playing ? "Reset" : "Play Film";
+        }
+
+        function togglePrenupPlayback() {
+            const stage = document.getElementById("ytCropStage");
+            if (!stage) return;
+
+            if (videoConfig.type === "mp4" && videoConfig.mp4Url) {
+                const vid = document.getElementById("mp4DirectVideo");
+                if (!vid) return;
+                if (vid.paused) {
+                    vid.play();
+                    setVideoUiPlaying(true);
+                } else {
+                    vid.pause();
+                    setVideoUiPlaying(false);
+                }
+                return;
+            }
+
+            const vidId = videoConfig.youtubeId || "sdcPIzZUryA";
+            if (!isVideoPlaying) {
+                stage.innerHTML = `<iframe id="ytDirectFrame" src="https://www.youtube.com/embed/${vidId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+                setVideoUiPlaying(true);
+            } else {
+                stage.innerHTML = `<iframe id="ytDirectFrame" src="https://www.youtube.com/embed/${vidId}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+                setVideoUiPlaying(false);
+            }
+        }
+
+        function togglePrenupMute() {
+            const label = document.getElementById("ytMuteLabel");
+            if (videoConfig.type === "mp4") {
+                const vid = document.getElementById("mp4DirectVideo");
+                if (vid) {
+                    vid.muted = !vid.muted;
+                    isVideoMuted = vid.muted;
+                    if (label) label.textContent = isVideoMuted ? "Muted" : "Sound On";
+                }
+                return;
+            }
+
+            const frame = document.getElementById("ytDirectFrame");
+            if (!frame || !frame.contentWindow) return;
+
+            if (isVideoMuted) {
+                frame.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}', '*');
+                isVideoMuted = false;
+                if (label) label.textContent = "Sound On";
+            } else {
+                frame.contentWindow.postMessage('{"event":"command","func":"mute","args":""}', '*');
+                isVideoMuted = true;
+                if (label) label.textContent = "Muted";
+            }
+        }
+
+        function togglePrenupFullscreen() {
+            const shell = document.getElementById("videoFrameShell");
+            if (!shell) return;
+            if (!document.fullscreenElement) {
+                if (shell.requestFullscreen) shell.requestFullscreen();
+                else if (shell.webkitRequestFullscreen) shell.webkitRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        /* ---------------------------------------------------------
+           7. MODAL NAVIGATION & VENUES
+        --------------------------------------------------------- */
+        function openRsvpModal(tab = "search", preselectId = null) {
+            const modal = document.getElementById("rsvpModalBackdrop");
+            modal.classList.add("open");
+            switchModalTab(tab);
+
+            if (preselectId) {
+                selectPartyForRsvp(preselectId);
+            } else {
+                backToGuestSearch();
+                renderGuestSearchResults();
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeRsvpModal() {
+            document.getElementById("rsvpModalBackdrop").classList.remove("open");
+        }
+
+        function handleBackdropClick(e) {
+            if (e.target.id === "rsvpModalBackdrop") closeRsvpModal();
+        }
+
+        function switchModalTab(tab) {
+            const findView = document.getElementById("findInvitationView");
+            const venuesView = document.getElementById("venuesDateView");
+            const tabFind = document.getElementById("tabFindBtn");
+            const tabVenues = document.getElementById("tabVenuesBtn");
+
+            if (tab === "venues") {
+                findView.classList.add("hidden");
+                venuesView.classList.remove("hidden");
+                tabVenues.className = "py-2.5 px-4 rounded-xl text-xs font-bold tracking-[0.16em] uppercase transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer";
+                tabFind.className = "py-2.5 px-4 rounded-xl text-xs font-bold tracking-[0.16em] uppercase transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer";
+            } else {
+                venuesView.classList.add("hidden");
+                findView.classList.remove("hidden");
+                tabFind.className = "py-2.5 px-4 rounded-xl text-xs font-bold tracking-[0.16em] uppercase transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer";
+                tabVenues.className = "py-2.5 px-4 rounded-xl text-xs font-bold tracking-[0.16em] uppercase transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer";
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function applyVenueConfigToUi() {
+            const cName = document.getElementById("ceremonyVenueDisplay");
+            const cLink = document.getElementById("ceremonyMapLink");
+            const rName = document.getElementById("receptionVenueDisplay");
+            const rLink = document.getElementById("receptionMapLink");
+
+            if (cName) cName.textContent = venueConfig.ceremonyName || DEFAULT_VENUES.ceremonyName;
+            if (cLink) cLink.href = venueConfig.ceremonyUrl || DEFAULT_VENUES.ceremonyUrl;
+            if (rName) rName.textContent = venueConfig.receptionName || DEFAULT_VENUES.receptionName;
+            if (rLink) rLink.href = venueConfig.receptionUrl || DEFAULT_VENUES.receptionUrl;
+        }
+
+        function downloadCalendarIcs() {
+            const icsContent = [
+                "BEGIN:VCALENDAR",
+                "VERSION:2.0",
+                "PRODID:-//Adrian & Cristine Wedding//EN",
+                "BEGIN:VEVENT",
+                "DTSTART:20270619T060000Z",
+                "DTEND:20270619T140000Z",
+                "SUMMARY:Adrian & Cristine Wedding",
+                "DESCRIPTION:Wedding Ceremony at Our Lady of Remedios Parish, Malate Church (2:00 PM) followed by Dinner & Dancing at PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila (5:00 PM).",
+                "LOCATION:Our Lady of Remedios Parish, Malate Church, Manila",
+                "END:VEVENT",
+                "END:VCALENDAR"
+            ].join("\r\n");
+
+            const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Adrian-and-Cristine-Wedding.ics";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Wedding calendar event downloaded");
+        }
+
+        /* ---------------------------------------------------------
+           8. GUEST SEARCH & ONE-TAP RSVP SUBMISSION + SEAT PASS
+        --------------------------------------------------------- */
+        function clearGuestSearch() {
+            const input = document.getElementById("guestSearchInput");
+            if (input) input.value = "";
+            renderGuestSearchResults();
+        }
+
+        function renderGuestSearchResults() {
+            const input = document.getElementById("guestSearchInput");
+            const resultsBox = document.getElementById("guestSearchResults");
+            const clearBtn = document.getElementById("clearSearchBtn");
+            if (!input || !resultsBox) return;
+
+            const query = input.value.trim().toLowerCase();
+            if (clearBtn) clearBtn.classList.toggle("hidden", query.length === 0);
+
+            if (!query) {
+                resultsBox.innerHTML = `
+                    <div class="text-center py-8 px-4 rounded-2xl bg-[#FBF9F5] border border-dashed border-[#1E3250]/15">
+                        <p class="font-serif-editorial text-xl text-[#1E3250]">Type your name above to begin</p>
+                        <p class="text-xs text-[#5C6573] mt-1">Showing your reserved seats and digital wedding pass.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const matches = rosterState.filter(party => {
+                const inLabel = party.partyLabel.toLowerCase().includes(query);
+                const inGuests = party.guests.some(g => g.toLowerCase().includes(query));
+                return inLabel || inGuests;
+            });
+
+            if (matches.length === 0) {
+                resultsBox.innerHTML = `
+                    <div class="text-center py-8 px-4 rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/10">
+                        <p class="font-serif-editorial text-xl text-[#1E3250]">No matching invitation found</p>
+                        <p class="text-xs text-[#5C6573] mt-1">Try searching by your surname or first name only.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            resultsBox.innerHTML = matches.map(party => {
+                const seatCount = party.guests.length;
+                const badgeClass = party.status === "confirmed"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : party.status === "declined"
+                        ? "bg-rose-100 text-rose-800"
+                        : "bg-sky-100 text-[#1E3250]";
+
+                const badgeText = party.status === "confirmed"
+                    ? `CONFIRMED (${party.attendingGuests.length}/${seatCount})`
+                    : party.status === "declined"
+                        ? "DECLINED"
+                        : `${seatCount} ${seatCount === 1 ? "SEAT" : "SEATS"} RESERVED`;
+
+                return `
+                    <button type="button" onclick="selectPartyForRsvp('${party.id}')" class="w-full text-left p-4 rounded-2xl bg-[#FBF9F5] hover:bg-white border border-[#1E3250]/12 hover:border-[#1E3250]/40 transition-all flex items-center justify-between gap-3 cursor-pointer shadow-2xs">
+                        <div>
+                            <p class="font-serif-editorial text-xl sm:text-2xl font-semibold text-[#1E3250] leading-tight">${escapeHtml(party.partyLabel)}</p>
+                            <p class="text-xs text-[#5C6573] mt-1">${party.guests.map(escapeHtml).join(" &bull; ")}</p>
+                        </div>
+                        <span class="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-bold tracking-[0.12em] uppercase ${badgeClass}">
+                            ${badgeText}
+                        </span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function backToGuestSearch() {
+            selectedPartyId = null;
+            const searchBox = document.getElementById("guestSearchContainer");
+            const panel = document.getElementById("selectedPartyPanel");
+            if (searchBox) searchBox.classList.remove("hidden");
+            if (panel) {
+                panel.classList.add("hidden");
+                panel.innerHTML = "";
+            }
+        }
+
+        function selectPartyForRsvp(partyId) {
+            const party = rosterState.find(p => p.id === partyId);
+            if (!party) return;
+
+            selectedPartyId = partyId;
+            const searchBox = document.getElementById("guestSearchContainer");
+            const panel = document.getElementById("selectedPartyPanel");
+            if (searchBox) searchBox.classList.add("hidden");
+            if (!panel) return;
+
+            panel.classList.remove("hidden");
+
+            const prechecked = party.attendingGuests && party.attendingGuests.length > 0
+                ? new Set(party.attendingGuests)
+                : new Set(party.guests);
+
+            const checkboxesHtml = party.guests.map(guestName => {
+                const checked = prechecked.has(guestName) ? "checked" : "";
+                return `
+                    <label class="flex items-center justify-between p-3.5 rounded-xl bg-[#FBF9F5] border border-[#1E3250]/15 cursor-pointer hover:border-[#1E3250]/40 transition-colors">
+                        <span class="text-sm font-medium text-[#1F242D]">${escapeHtml(guestName)}</span>
+                        <input type="checkbox" name="attendingGuestCheck" value="${escapeHtml(guestName)}" ${checked} class="w-4 h-4 accent-[#1E3250] rounded">
+                    </label>
+                `;
+            }).join("");
+
+            const tableBadgeHtml = party.tableTag
+                ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.16em] uppercase"><i data-lucide="utensils" class="w-3 h-3"></i> Table ${escapeHtml(party.tableTag)}</span>`
+                : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4EFE6] text-[#466185] text-[10px] font-bold tracking-[0.16em] uppercase">Table Assignment Soon</span>`;
+
+            const seatPassHtml = party.status === "confirmed" ? `
+                <div class="mt-6 rounded-2xl bg-gradient-to-br from-[#1E3250] to-[#122036] text-white p-5 sm:p-6 shadow-lg border border-white/15">
+                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
+                        <div>
+                            <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-sky-200">Official Wedding Seat Pass</p>
+                            <h4 class="font-serif-editorial text-2xl font-semibold mt-0.5">${escapeHtml(party.partyLabel)}</h4>
+                        </div>
+                        <div class="text-right">
+                            <span class="px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-200 text-[10px] font-bold tracking-[0.14em] uppercase">
+                                ${party.attendingGuests.length} Confirmed
+                            </span>
+                            ${party.tableTag ? `<p class="text-xs font-bold text-amber-200 mt-1.5 tracking-wider uppercase">Table: ${escapeHtml(party.tableTag)}</p>` : ""}
+                        </div>
+                    </div>
+
+                    <div class="mt-3 text-xs text-white/90 space-y-1">
+                        <p><strong class="text-sky-200">Attending:</strong> ${party.attendingGuests.map(escapeHtml).join(", ")}</p>
+                        <p><strong class="text-sky-200">Date &amp; Time:</strong> Saturday, June 19, 2027 &bull; 2:00 PM Ceremony</p>
+                    </div>
+
+                    <button type="button" onclick="downloadSeatPassPng('${party.id}')" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-white text-[#1E3250] text-xs font-bold tracking-[0.16em] uppercase hover:bg-sky-50 transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Save Pass Image (PNG)</span>
+                    </button>
+                </div>
+            ` : "";
+
+            panel.innerHTML = `
+                <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-5 sm:p-6 shadow-sm">
+                    <button type="button" onclick="backToGuestSearch()" class="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.14em] uppercase text-[#466185] hover:text-[#1E3250] mb-4 cursor-pointer">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        <span>Search Another Name</span>
+                    </button>
+
+                    <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#1E3250]/10">
+                        <div>
+                            <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185]">Reserved Invitation</p>
+                            <h3 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#1E3250] mt-0.5">${escapeHtml(party.partyLabel)}</h3>
+                        </div>
+                        <div class="flex flex-col items-end gap-1.5">
+                            <span class="px-3 py-1 rounded-full bg-sky-100 text-[#1E3250] text-[10px] font-bold tracking-[0.14em] uppercase">
+                                ${party.guests.length} ${party.guests.length === 1 ? "Seat" : "Seats"} Reserved
+                            </span>
+                            ${tableBadgeHtml}
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <p class="text-xs font-bold tracking-[0.14em] uppercase text-[#1E3250] mb-2.5">Select Guests Attending:</p>
+                        <div class="space-y-2">
+                            ${checkboxesHtml}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                        <div>
+                            <label class="block text-[10px] font-bold tracking-[0.16em] uppercase text-[#5C6573] mb-1">Mobile / Email (Optional)</label>
+                            <input type="text" id="rsvpContactInput" value="${escapeHtml(party.contact || "")}" placeholder="For wedding updates" class="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold tracking-[0.16em] uppercase text-[#5C6573] mb-1">Note for Adrian &amp; Cristine</label>
+                            <input type="text" id="rsvpMessageInput" value="${escapeHtml(party.message || "")}" placeholder="Leave a wedding wish..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+                        <button type="button" onclick="submitPartyRsvp('${party.id}', 'confirmed')" class="py-3.5 px-5 rounded-xl bg-[#1E3250] text-white text-xs font-bold tracking-[0.16em] uppercase hover:bg-[#132136] transition-colors cursor-pointer">
+                            Joyfully Accept
+                        </button>
+                        <button type="button" onclick="submitPartyRsvp('${party.id}', 'declined')" class="py-3.5 px-5 rounded-xl bg-[#F4EFE6] text-[#1E3250] border border-[#1E3250]/20 text-xs font-bold tracking-[0.16em] uppercase hover:bg-rose-50 hover:text-rose-800 hover:border-rose-200 transition-colors cursor-pointer">
+                            Regretfully Decline
+                        </button>
+                    </div>
+
+                    ${seatPassHtml}
+                </div>
+            `;
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function submitPartyRsvp(partyId, decision) {
+            const party = rosterState.find(p => p.id === partyId);
+            if (!party) return;
+
+            const checkedBoxes = Array.from(document.querySelectorAll('input[name="attendingGuestCheck"]:checked'));
+            const selectedNames = checkedBoxes.map(cb => cb.value);
+
+            if (decision === "confirmed" && selectedNames.length === 0) {
+                showToast("Please select at least one guest attending");
+                return;
+            }
+
+            party.status = decision;
+            party.attendingGuests = decision === "confirmed" ? selectedNames : [];
+            party.contact = (document.getElementById("rsvpContactInput")?.value || "").trim();
+            party.message = (document.getElementById("rsvpMessageInput")?.value || "").trim();
+            party.updatedAt = new Date().toISOString();
+
+            saveRosterState();
+            syncToGoogleSheets(party);
+            selectPartyForRsvp(partyId);
+            showToast(decision === "confirmed" ? "Attendance confirmed! Your seat pass is ready." : "RSVP response recorded. Thank you!");
+        }
+
+        /* ---------------------------------------------------------
+           9. DIGITAL SEAT PASS PNG GENERATOR (CANVAS)
+        --------------------------------------------------------- */
+        function downloadSeatPassPng(partyId) {
+            const party = rosterState.find(p => p.id === partyId);
+            if (!party) return;
+
+            const canvas = document.createElement("canvas");
+            canvas.width = 1080;
+            canvas.height = 640;
+            const ctx = canvas.getContext("2d");
+
+            ctx.fillStyle = "#FBF9F5";
+            ctx.fillRect(0, 0, 1080, 640);
+
+            ctx.strokeStyle = "#1E3250";
+            ctx.lineWidth = 6;
+            ctx.strokeRect(32, 32, 1016, 576);
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(46, 46, 988, 548);
+
+            ctx.fillStyle = "#466185";
+            ctx.font = "bold 20px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("OFFICIAL WEDDING SEAT PASS", 540, 110);
+
+            ctx.fillStyle = "#1E3250";
+            ctx.font = "italic 54px Georgia, serif";
+            ctx.fillText("Adrian & Cristine", 540, 175);
+
+            ctx.fillStyle = "#5C6573";
+            ctx.font = "bold 18px sans-serif";
+            ctx.fillText("SATURDAY, JUNE 19, 2027  •  2:00 PM CEREMONY  •  MANILA", 540, 218);
+
+            ctx.beginPath();
+            ctx.moveTo(180, 250);
+            ctx.lineTo(900, 250);
+            ctx.strokeStyle = "rgba(30,50,80,0.2)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = "#1E3250";
+            ctx.font = "bold 40px Georgia, serif";
+            ctx.fillText(party.partyLabel, 540, 320);
+
+            ctx.fillStyle = "#374151";
+            ctx.font = "24px sans-serif";
+            const guestLine = `Confirmed (${party.attendingGuests.length}): ${party.attendingGuests.join(", ")}`;
+            ctx.fillText(guestLine.slice(0, 72), 540, 375);
+
+            const tableText = party.tableTag ? `ASSIGNED TABLE: ${party.tableTag.toUpperCase()}` : "ADULTS-ONLY FORMAL CELEBRATION";
+            ctx.fillStyle = "#1E3250";
+            ctx.fillRect(310, 425, 460, 58);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "bold 22px sans-serif";
+            ctx.fillText(tableText, 540, 462);
+
+            ctx.fillStyle = "#5C6573";
+            ctx.font = "italic 20px Georgia, serif";
+            ctx.fillText("Please present this pass at reception check-in.", 540, 545);
+
+            const link = document.createElement("a");
+            link.download = `Seat-Pass-${party.partyLabel.replace(/[^a-zA-Z0-9]/g, "-")}.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+            showToast("Wedding Seat Pass saved to device");
+        }
+
+        /* ---------------------------------------------------------
+           10. PRIVATE HOST CONSOLE & TWO-WAY GOOGLE SHEETS SYNC
+        --------------------------------------------------------- */
+        function openHostLogin() {
+            document.getElementById("hostModalBackdrop").classList.add("open");
+            document.getElementById("hostPasscodeGate").classList.remove("hidden");
+            document.getElementById("hostDashboardBody").classList.add("hidden");
+            document.getElementById("hostPasscodeError").classList.add("hidden");
+            document.getElementById("hostPasscodeInput").value = "";
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeHostModal() {
+            document.getElementById("hostModalBackdrop").classList.remove("open");
+        }
+
+        function verifyHostPasscode() {
+            const val = document.getElementById("hostPasscodeInput").value.trim();
+            if (val === HOST_PASSCODE) {
+                document.getElementById("hostPasscodeGate").classList.add("hidden");
+                document.getElementById("hostDashboardBody").classList.remove("hidden");
+
+                document.getElementById("webhookUrlInput").value = getWebhookUrl();
+                document.getElementById("ceremonyNameInput").value = venueConfig.ceremonyName || "";
+                document.getElementById("ceremonyUrlInput").value = venueConfig.ceremonyUrl || "";
+                document.getElementById("receptionNameInput").value = venueConfig.receptionName || "";
+                document.getElementById("receptionUrlInput").value = venueConfig.receptionUrl || "";
+                document.getElementById("videoUrlInput").value = videoConfig.type === "mp4"
+                    ? videoConfig.mp4Url
+                    : `https://www.youtube.com/watch?v=${videoConfig.youtubeId || "sdcPIzZUryA"}`;
+
+                refreshHostDashboard();
+            } else {
+                document.getElementById("hostPasscodeError").classList.remove("hidden");
+            }
+        }
+
+        function refreshHostDashboard() {
+            let totalReserved = 0;
+            let confirmed = 0;
+            let declined = 0;
+            let pending = 0;
+
+            rosterState.forEach(p => {
+                const seats = p.guests.length;
+                totalReserved += seats;
+                if (p.status === "confirmed") {
+                    confirmed += p.attendingGuests.length;
+                    declined += Math.max(0, seats - p.attendingGuests.length);
+                } else if (p.status === "declined") {
+                    declined += seats;
+                } else {
+                    pending += seats;
+                }
+            });
+
+            document.getElementById("statTotalReserved").textContent = totalReserved;
+            document.getElementById("statConfirmed").textContent = confirmed;
+            document.getElementById("statPending").textContent = pending;
+            document.getElementById("statDeclined").textContent = declined;
+
+            renderHostRosterTable();
+        }
+
         function renderHostRosterTable() {
             const tbody = document.getElementById("hostRosterTbody");
             const filter = (document.getElementById("hostRosterFilter")?.value || "").trim().toLowerCase();
@@ -326,4 +1882,322 @@
             refreshHostDashboard();
             showToast(`Updated ${party.partyLabel}`);
         }
-<!-- ... existing code ... -->
+
+        function updatePartyTableTag(partyId, newTag) {
+            const party = rosterState.find(p => p.id === partyId);
+            if (!party) return;
+            party.tableTag = newTag.trim();
+            saveRosterState();
+            syncToGoogleSheets(party);
+            showToast(`Table updated for ${party.partyLabel}`);
+        }
+
+        function addNewParty() {
+            const label = document.getElementById("newPartyLabel").value.trim();
+            const guestsRaw = document.getElementById("newPartyGuests").value.trim();
+            const tableTag = document.getElementById("newPartyTable").value.trim();
+
+            if (!label || !guestsRaw) {
+                showToast("Enter both a Party Name and Guest Names");
+                return;
+            }
+
+            const guests = guestsRaw.split(",").map(s => s.trim()).filter(Boolean);
+            const newParty = {
+                id: "p-" + Date.now(),
+                partyLabel: label,
+                guests,
+                group: "Added Guest",
+                tableTag,
+                status: "pending",
+                attendingGuests: [],
+                contact: "",
+                message: ""
+            };
+            rosterState.unshift(newParty);
+
+            saveRosterState();
+            syncToGoogleSheets(newParty);
+            document.getElementById("newPartyLabel").value = "";
+            document.getElementById("newPartyGuests").value = "";
+            document.getElementById("newPartyTable").value = "";
+            refreshHostDashboard();
+            showToast("New party added to roster");
+        }
+
+        function deleteParty(partyId) {
+            rosterState = rosterState.filter(p => p.id !== partyId);
+            saveRosterState();
+            refreshHostDashboard();
+            showToast("Party removed");
+        }
+
+        function copyInviteLink(partyId) {
+            const url = `${window.location.origin}${window.location.pathname}?guest=${encodeURIComponent(partyId)}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url);
+            }
+            showToast("Personal invite link copied!");
+        }
+
+        function saveVenueSettings() {
+            venueConfig = {
+                ceremonyName: document.getElementById("ceremonyNameInput").value.trim() || DEFAULT_VENUES.ceremonyName,
+                ceremonyUrl: document.getElementById("ceremonyUrlInput").value.trim() || DEFAULT_VENUES.ceremonyUrl,
+                receptionName: document.getElementById("receptionNameInput").value.trim() || DEFAULT_VENUES.receptionName,
+                receptionUrl: document.getElementById("receptionUrlInput").value.trim() || DEFAULT_VENUES.receptionUrl
+            };
+            localStorage.setItem(STORAGE_KEYS.VENUES, JSON.stringify(venueConfig));
+            applyVenueConfigToUi();
+            showToast("Venues & Google Maps links updated");
+        }
+
+        function saveVideoSettings() {
+            const raw = (document.getElementById("videoUrlInput")?.value || "").trim();
+            if (!raw) return;
+            const ytId = extractYouTubeId(raw);
+            if (ytId) {
+                videoConfig = { type: "youtube", youtubeId: ytId, mp4Url: "" };
+            } else {
+                videoConfig = { type: "mp4", youtubeId: "", mp4Url: raw };
+            }
+            localStorage.setItem(STORAGE_KEYS.VIDEO, JSON.stringify(videoConfig));
+            setVideoUiPlaying(false);
+            initPrenupPlayer();
+            showToast("Prenup film updated!");
+        }
+
+        function saveWebhookUrl() {
+            const url = document.getElementById("webhookUrlInput").value.trim();
+            localStorage.setItem(STORAGE_KEYS.WEBHOOK, url);
+            showToast("Google Sheets Web App URL saved");
+        }
+
+        async function syncToGoogleSheets(party) {
+            const url = getWebhookUrl();
+            if (!url) return;
+            try {
+                await fetch(url, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(party)
+                });
+            } catch (e) {}
+        }
+
+        async function pushFullRosterToSheet() {
+            const url = getWebhookUrl();
+            if (!url) {
+                showToast("Paste your Google Apps Script URL first");
+                return;
+            }
+            showToast(`Sending ${rosterState.length} rows to Google Sheets...`);
+            try {
+                await fetch(url, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ bulk: true, rows: rosterState })
+                });
+                showToast("All guest rows pushed! Refresh your Google Sheet.");
+            } catch (e) {
+                showToast("Could not push rows to Google Sheet");
+            }
+        }
+
+        async function pullLiveGoogleSheetRsvps(notify = false) {
+            const url = getWebhookUrl();
+            if (!url) {
+                if (notify) showToast("Paste your Google Apps Script URL first");
+                return;
+            }
+            try {
+                const res = await fetch(url, { method: "GET", redirect: "follow" });
+                const rows = await res.json();
+                if (Array.isArray(rows)) {
+                    let updatedCount = 0;
+                    rows.forEach(remote => {
+                        const local = rosterState.find(p => p.id === remote.id || p.partyLabel === remote.partyLabel);
+                        if (local) {
+                            if (remote.status) local.status = remote.status;
+                            if (Array.isArray(remote.attendingGuests)) local.attendingGuests = remote.attendingGuests;
+                            if (remote.tableTag !== undefined) local.tableTag = String(remote.tableTag);
+                            if (remote.contact) local.contact = remote.contact;
+                            if (remote.message) local.message = remote.message;
+                            updatedCount++;
+                        }
+                    });
+                    saveRosterState();
+                    refreshHostDashboard();
+                    if (notify) showToast(`Pulled ${updatedCount} rows from Google Sheets!`);
+                }
+            } catch (e) {
+                if (notify) showToast("Ensure Web App access is set to 'Anyone' in Google Apps Script");
+            }
+        }
+
+        function copyAppsScriptCode() {
+            const code = `function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = sheet.getDataRange().getValues();
+  if (data.length <= 1) {
+    return ContentService.createTextOutput(JSON.stringify([])).setMimeType(ContentService.MimeType.JSON);
+  }
+  var headers = data[0];
+  var rows = [];
+  for (var i = 1; i < data.length; i++) {
+    var obj = {};
+    for (var j = 0; j < headers.length; j++) {
+      obj[headers[j]] = data[i][j];
+    }
+    if (typeof obj.attendingGuests === "string" && obj.attendingGuests) {
+      obj.attendingGuests = obj.attendingGuests.split(",").map(function(s){ return s.trim(); });
+    } else if (!Array.isArray(obj.attendingGuests)) {
+      obj.attendingGuests = [];
+    }
+    rows.push(obj);
+  }
+  return ContentService.createTextOutput(JSON.stringify(rows)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function upsertPartyRow(sheet, payload) {
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["id", "partyLabel", "tableTag", "status", "attendingGuests", "contact", "message", "updatedAt"]);
+  }
+  var data = sheet.getDataRange().getValues();
+  var rowIndex = -1;
+  for (var i = 1; i < data.length; i++) {
+    if (data[i][0] === payload.id) { rowIndex = i + 1; break; }
+  }
+  var rowValues = [
+    payload.id,
+    payload.partyLabel,
+    payload.tableTag || "",
+    payload.status || "pending",
+    (payload.attendingGuests || []).join(", "),
+    payload.contact || "",
+    payload.message || "",
+    new Date().toISOString()
+  ];
+  if (rowIndex > 0) {
+    sheet.getRange(rowIndex, 1, 1, rowValues.length).setValues([rowValues]);
+  } else {
+    sheet.appendRow(rowValues);
+  }
+}
+
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var payload = JSON.parse(e.postData.contents);
+  if (payload.bulk && Array.isArray(payload.rows)) {
+    for (var k = 0; k < payload.rows.length; k++) {
+      upsertPartyRow(sheet, payload.rows[k]);
+    }
+  } else {
+    upsertPartyRow(sheet, payload);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code);
+            }
+            showToast("Updated 2-Way Google Apps Script copied!");
+        }
+
+        function exportRsvpCsv() {
+            const headers = ["Party Label", "Guests", "Table Assignment", "Status", "Attending Count", "Attending Names", "Contact", "Message"];
+            const lines = [headers.join(",")];
+            rosterState.forEach(p => {
+                const row = [
+                    `"${p.partyLabel.replace(/"/g, '""')}"`,
+                    `"${p.guests.join("; ").replace(/"/g, '""')}"`,
+                    `"${(p.tableTag || "").replace(/"/g, '""')}"`,
+                    p.status,
+                    p.attendingGuests.length,
+                    `"${p.attendingGuests.join("; ").replace(/"/g, '""')}"`,
+                    `"${(p.contact || "").replace(/"/g, '""')}"`,
+                    `"${(p.message || "").replace(/"/g, '""')}"`
+                ];
+                lines.push(row.join(","));
+            });
+            const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Adrian-Cristine-Wedding-RSVP.csv";
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function printMasterSeatingList() {
+            const container = document.getElementById("printSeatingSheet");
+            if (!container) return;
+
+            const rowsHtml = rosterState.map(p => `
+                <tr style="border-bottom:1px solid #ddd;">
+                    <td style="padding:8px;"><strong>${escapeHtml(p.partyLabel)}</strong></td>
+                    <td style="padding:8px;">${p.guests.map(escapeHtml).join(", ")}</td>
+                    <td style="padding:8px;">${escapeHtml(p.tableTag || "Unassigned")}</td>
+                    <td style="padding:8px; text-transform:uppercase;">${p.status} (${p.attendingGuests.length}/${p.guests.length})</td>
+                </tr>
+            `).join("");
+
+            container.innerHTML = `
+                <h1 style="font-family:Georgia,serif; font-size:24px; margin-bottom:4px;">Adrian &amp; Cristine &mdash; Master Guest &amp; Table Seating List</h1>
+                <p style="font-size:12px; color:#555; margin-bottom:16px;">Saturday, June 19, 2027 &bull; Manila</p>
+                <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
+                    <thead>
+                        <tr style="background:#f3f4f6; border-bottom:2px solid #1E3250;">
+                            <th style="padding:8px;">Party / Household</th>
+                            <th style="padding:8px;">Guests</th>
+                            <th style="padding:8px;">Table</th>
+                            <th style="padding:8px;">RSVP Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+            `;
+            container.classList.remove("hidden");
+            window.print();
+            container.classList.add("hidden");
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        /* ---------------------------------------------------------
+           11. BOOTSTRAP ON LOAD
+        --------------------------------------------------------- */
+        document.addEventListener("DOMContentLoaded", () => {
+            loadState();
+            updateCountdown();
+            setInterval(updateCountdown, 30000);
+            initPrenupPlayer();
+            if (window.lucide) lucide.createIcons();
+
+            // Automatically sync latest RSVPs from Google Sheets in the background
+            pullLiveGoogleSheetRsvps(false);
+
+            // Check for direct ?guest= invite link
+            const params = new URLSearchParams(window.location.search);
+            const guestParam = params.get("guest");
+            if (guestParam) {
+                openRsvpModal("search", guestParam);
+            }
+
+            // Dismiss preloader cleanly
+            setTimeout(() => {
+                const preloader = document.getElementById("weddingPreloader");
+                if (preloader) preloader.classList.add("fade-out");
+            }, 550);
+        });
+    </script>
+</body>
+</html>

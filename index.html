@@ -655,34 +655,72 @@
                     </div>
 
                     <!-- Quick Save-the-Date & Directions Bar -->
-                    <div class="max-w-xl mx-auto rounded-2xl border border-slate-200/90 bg-white/90 px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 shadow-2xs">
-                        <div class="text-left">
-                            <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#3B5577]">Ceremony &amp; Reception</p>
-                            <p id="quickVenueLabel" class="text-xs font-semibold text-[#1E2E45]">Saturday, June 19, 2027 • 2:00 PM</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="max-w-xl mx-auto rounded-2xl border border-slate-200/90 bg-white/95 px-4 py-3.5 space-y-2.5 shadow-2xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                            <div class="text-left">
+                                <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#3B5577]">Saturday, June 19, 2027</p>
+                                <p class="text-xs font-semibold text-[#1E2E45]">Ceremony &amp; Reception Venues</p>
+                            </div>
                             <button type="button"
                                     onclick="downloadWeddingIcs()"
-                                    class="px-2.5 py-1.5 rounded-lg bg-[#3B5577]/10 hover:bg-[#3B5577] text-[#3B5577] hover:text-white text-[11px] font-semibold transition inline-flex items-center gap-1 cursor-pointer">
+                                    class="px-3 py-1.5 rounded-lg bg-[#3B5577] hover:bg-[#243854] text-white text-[11px] font-semibold transition inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">
                                 <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
                                 <span>Add to Calendar</span>
                             </button>
-                            <a id="quickGoogleMapsLink"
-                               href="https://maps.google.com/?q=Manila,+Philippines"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-[#3B5577] text-slate-700 hover:text-[#3B5577] text-[11px] font-semibold transition inline-flex items-center gap-1">
-                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#3B5577]"></i>
-                                <span>Google Maps</span>
-                            </a>
-                            <a id="quickWazeLink"
-                               href="https://waze.com/ul?q=Manila,+Philippines&navigate=yes"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-[#3B5577] text-slate-700 hover:text-[#3B5577] text-[11px] font-semibold transition inline-flex items-center gap-1">
-                                <i data-lucide="navigation" class="w-3.5 h-3.5 text-[#3B5577]"></i>
-                                <span>Waze</span>
-                            </a>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
+                            <!-- Ceremony: Malate Church -->
+                            <div class="rounded-xl bg-slate-50/90 border border-slate-200/70 p-2.5 space-y-1.5">
+                                <p class="text-[10px] font-bold tracking-[0.15em] uppercase text-[#3B5577]">Ceremony • 2:00 PM</p>
+                                <p id="quickCeremonyLabel" class="text-[11px] font-semibold text-[#1E2E45] leading-snug">
+                                    Our Lady of Remedios Parish (Malate Church)
+                                </p>
+                                <div class="flex items-center gap-1.5 pt-0.5">
+                                    <a id="quickCeremonyMapsLink"
+                                       href="https://maps.google.com/?q=Our+Lady+of+Remedios+Parish+Malate+Church+Manila"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-[#3B5577] text-slate-700 hover:text-[#3B5577] text-[10px] font-semibold transition inline-flex items-center gap-1">
+                                        <i data-lucide="map-pin" class="w-3 h-3 text-rose-600"></i>
+                                        <span>Maps</span>
+                                    </a>
+                                    <a id="quickCeremonyWazeLink"
+                                       href="https://waze.com/ul?q=Our+Lady+of+Remedios+Parish+Malate+Church+Manila&navigate=yes"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-[#3B5577] text-slate-700 hover:text-[#3B5577] text-[10px] font-semibold transition inline-flex items-center gap-1">
+                                        <i data-lucide="navigation" class="w-3 h-3 text-sky-600"></i>
+                                        <span>Waze</span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Reception: PCA Complex -->
+                            <div class="rounded-xl bg-slate-50/90 border border-slate-200/70 p-2.5 space-y-1.5">
+                                <p class="text-[10px] font-bold tracking-[0.15em] uppercase text-[#3B5577]">Reception • 5:00 PM</p>
+                                <p id="quickReceptionLabel" class="text-[11px] font-semibold text-[#1E2E45] leading-snug">
+                                    PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila
+                                </p>
+                                <div class="flex items-center gap-1.5 pt-0.5">
+                                    <a id="quickReceptionMapsLink"
+                                       href="https://maps.google.com/?q=PCA+Complex+Plaza+Dilao+Canonigo+St+Paco+Manila"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-[#3B5577] text-slate-700 hover:text-[#3B5577] text-[10px] font-semibold transition inline-flex items-center gap-1">
+                                        <i data-lucide="map-pin" class="w-3 h-3 text-rose-600"></i>
+                                        <span>Maps</span>
+                                    </a>
+                                    <a id="quickReceptionWazeLink"
+                                       href="https://waze.com/ul?q=PCA+Complex+Plaza+Dilao+Canonigo+St+Paco+Manila&navigate=yes"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-[#3B5577] text-slate-700 hover:text-[#3B5577] text-[10px] font-semibold transition inline-flex items-center gap-1">
+                                        <i data-lucide="navigation" class="w-3 h-3 text-sky-600"></i>
+                                        <span>Waze</span>
+                                    </a>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -799,7 +837,7 @@
                         </div>
 
                         <!-- Save to Calendar & Venue Pins -->
-                        <div class="pt-3 border-t border-emerald-200/80 space-y-2.5">
+                        <div class="pt-3 border-t border-emerald-200/80 space-y-3">
                             <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-emerald-900">
                                 Save the Date &amp; Venue Directions
                             </p>
@@ -819,23 +857,53 @@
                                     <span>Google Calendar</span>
                                 </a>
                             </div>
-                            <div class="flex flex-wrap items-center justify-center gap-2">
-                                <a id="confirmGoogleMapsLink"
-                                   href="https://maps.google.com/?q=Manila,+Philippines"
-                                   target="_blank"
-                                   rel="noopener noreferrer"
-                                   class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-semibold transition inline-flex items-center gap-1.5">
-                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-600"></i>
-                                    <span>Open in Google Maps</span>
-                                </a>
-                                <a id="confirmWazeLink"
-                                   href="https://waze.com/ul?q=Manila,+Philippines&navigate=yes"
-                                   target="_blank"
-                                   rel="noopener noreferrer"
-                                   class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-semibold transition inline-flex items-center gap-1.5">
-                                    <i data-lucide="navigation" class="w-3.5 h-3.5 text-sky-600"></i>
-                                    <span>Navigate with Waze</span>
-                                </a>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left pt-1">
+                                <div class="rounded-xl bg-white/90 border border-emerald-200/90 p-3 space-y-1.5">
+                                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#3B5577]">Ceremony • 2:00 PM</p>
+                                    <p class="text-xs font-semibold text-[#1E2E45]">Our Lady of Remedios Parish (Malate Church)</p>
+                                    <div class="flex items-center gap-1.5 pt-0.5">
+                                        <a id="confirmCeremonyMapsLink"
+                                           href="https://maps.google.com/?q=Our+Lady+of+Remedios+Parish+Malate+Church+Manila"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-[11px] font-semibold transition inline-flex items-center gap-1">
+                                            <i data-lucide="map-pin" class="w-3 h-3 text-rose-600"></i>
+                                            <span>Google Maps</span>
+                                        </a>
+                                        <a id="confirmCeremonyWazeLink"
+                                           href="https://waze.com/ul?q=Our+Lady+of+Remedios+Parish+Malate+Church+Manila&navigate=yes"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-[11px] font-semibold transition inline-flex items-center gap-1">
+                                            <i data-lucide="navigation" class="w-3 h-3 text-sky-600"></i>
+                                            <span>Waze</span>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-white/90 border border-emerald-200/90 p-3 space-y-1.5">
+                                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#3B5577]">Reception • 5:00 PM</p>
+                                    <p class="text-xs font-semibold text-[#1E2E45]">PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila</p>
+                                    <div class="flex items-center gap-1.5 pt-0.5">
+                                        <a id="confirmReceptionMapsLink"
+                                           href="https://maps.google.com/?q=PCA+Complex+Plaza+Dilao+Canonigo+St+Paco+Manila"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-[11px] font-semibold transition inline-flex items-center gap-1">
+                                            <i data-lucide="map-pin" class="w-3 h-3 text-rose-600"></i>
+                                            <span>Google Maps</span>
+                                        </a>
+                                        <a id="confirmReceptionWazeLink"
+                                           href="https://waze.com/ul?q=PCA+Complex+Plaza+Dilao+Canonigo+St+Paco+Manila&navigate=yes"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-[11px] font-semibold transition inline-flex items-center gap-1">
+                                            <i data-lucide="navigation" class="w-3 h-3 text-sky-600"></i>
+                                            <span>Waze</span>
+                                        </a>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -901,21 +969,25 @@
                     <!-- Venue & Google Maps / Waze Pin Settings -->
                     <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
                         <p class="text-xs font-semibold text-slate-700">
-                            Venue Location &amp; Map Pins (for Calendar, Google Maps &amp; Waze)
+                            Ceremony &amp; Reception Locations (Google Maps &amp; Waze Pins)
                         </p>
                         <div class="space-y-2">
-                            <input id="venueNameInput"
+                            <input id="ceremonyVenueInput"
                                    type="text"
-                                   placeholder="Venue Name &amp; Address (e.g., Manila Cathedral / Reception Venue)"
+                                   placeholder="Ceremony Venue (e.g., Our Lady of Remedios Parish, Malate Church)"
+                                   class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#3B5577]">
+                            <input id="receptionVenueInput"
+                                   type="text"
+                                   placeholder="Reception Venue (e.g., PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila)"
                                    class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#3B5577]">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <input id="googleMapsUrlInput"
                                        type="url"
-                                       placeholder="Google Maps Pin URL (Optional — auto-generates from venue)"
+                                       placeholder="Custom Reception Google Maps Link (Optional)"
                                        class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#3B5577]">
                                 <input id="wazeUrlInput"
                                        type="url"
-                                       placeholder="Waze Pin URL (Optional — auto-generates from venue)"
+                                       placeholder="Custom Reception Waze Link (Optional)"
                                        class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#3B5577]">
                             </div>
                             <div class="flex items-center justify-between">
@@ -923,7 +995,7 @@
                                 <button id="saveVenueSettingsBtn"
                                         type="button"
                                         class="px-4 py-2 rounded-xl bg-[#243854] hover:bg-[#19283D] text-white text-xs font-semibold cursor-pointer">
-                                    Save Venue &amp; Pins
+                                    Save Venues &amp; Pins
                                 </button>
                             </div>
                         </div>
@@ -1099,181 +1171,26 @@ function doPost(e) {
         const STORAGE_KEY = "adrian_cristine_rsvp_db_v4";
         const VIDEO_URL_STORAGE_KEY = "adrian_cristine_prenup_video_v3";
         const SHEET_URL_STORAGE_KEY = "adrian_cristine_sheets_webhook_v3";
-        const VENUE_STORAGE_KEY = "adrian_cristine_venue_settings_v1";
+        const VENUE_STORAGE_KEY = "adrian_cristine_venue_settings_v2";
         const DEFAULT_GOOGLE_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyC9BI_RsSBPtatfFjSMJx7-5Kh3_zBbU4JI1EBW-A00YhsQJaqHvIkQ8antf2U_s1C/exec";
         const DEFAULT_PRENUP_VIDEO_URL = "https://www.youtube.com/watch?v=sdcPIzZUryA";
         const DEFAULT_VENUE_SETTINGS = {
-            venueName: "Manila, Philippines (Ceremony 2:00 PM • Reception 5:00 PM)",
+            ceremonyVenue: "Our Lady of Remedios Parish (Malate Church), Manila",
+            receptionVenue: "PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila",
             googleMapsUrl: "",
             wazeUrl: ""
         };
         // Wedding Date: June 19, 2027 at 2:00 PM Philippine Standard Time (UTC+8)
         const WEDDING_START_ISO = "2027-06-19T14:00:00+08:00";
-
-        const DEFAULT_HOUSEHOLDS = [
-            { id: "hh-1", groupName: "Girlie Agustin", members: [{ name: "Girlie Agustin", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-2", groupName: "Ms. Ami Alba & Mr. Del", members: [{ name: "Ms. Ami Alba", status: "pending", contact: "" }, { name: "Mr. Del", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-3", groupName: "Mr. Arnold Alba", members: [{ name: "Mr. Arnold Alba", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-4", groupName: "Arthur Alba", members: [{ name: "Arthur Alba", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-5", groupName: "Mrs. Gen Alba", members: [{ name: "Mrs. Gen Alba", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-6", groupName: "Mrs. Jenny Alba", members: [{ name: "Mrs. Jenny Alba", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-7", groupName: "Mrs. Leleng Alba", members: [{ name: "Mrs. Leleng Alba", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-8", groupName: "Ms. Wilma Amerna & Mr. Marlon Amerna", members: [{ name: "Ms. Wilma Amerna", status: "pending", contact: "" }, { name: "Mr. Marlon Amerna", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-9", groupName: "Ian Andrew", members: [{ name: "Ian Andrew", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-10", groupName: "Reymel Aquino", members: [{ name: "Reymel Aquino", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-11", groupName: "Alecks Aracan", members: [{ name: "Alecks Aracan", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-12", groupName: "Ruel Austerio", members: [{ name: "Ruel Austerio", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-13", groupName: "Harley Bagos & Nhadine Bagos", members: [{ name: "Harley Bagos", status: "pending", contact: "" }, { name: "Nhadine Bagos", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-14", groupName: "Kate Baladad", members: [{ name: "Kate Baladad", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-15", groupName: "Brandon Balbada", members: [{ name: "Brandon Balbada", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-16", groupName: "Mrs. Teresita Balbuena & Mr. Fernando Valbuena", members: [{ name: "Mrs. Teresita Balbuena", status: "pending", contact: "" }, { name: "Mr. Fernando Valbuena", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-17", groupName: "Ina Balilla", members: [{ name: "Ina Balilla", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-18", groupName: "Eunice Banares", members: [{ name: "Eunice Banares", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-19", groupName: "Michael Bautista & Rachel Bautista", members: [{ name: "Michael Bautista", status: "pending", contact: "" }, { name: "Rachel Bautista", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-20", groupName: "Jovelleene Beatingo & Ron Briones", members: [{ name: "Jovelleene Beatingo", status: "pending", contact: "" }, { name: "Ron Briones", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-21", groupName: "Mr. Narsal Belarmino & Guest", members: [{ name: "Mr. Narsal Belarmino", status: "pending", contact: "" }, { name: "Guest of Mr. Narsal Belarmino", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-22", groupName: "Jayman Bernal", members: [{ name: "Jayman Bernal", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-23", groupName: "Jesus Biagtan & Ligaya Biagtan", members: [{ name: "Jesus Biagtan", status: "pending", contact: "" }, { name: "Ligaya Biagtan", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-24", groupName: "Jay Ann Bonggot & Jann Dela Paz", members: [{ name: "Jay Ann Bonggot", status: "pending", contact: "" }, { name: "Jann Dela Paz", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-25", groupName: "Mathew Bueno", members: [{ name: "Mathew Bueno", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-26", groupName: "Jennifer Capati & Family", members: [{ name: "Jennifer Capati", status: "pending", contact: "" }, { name: "Guest of Jennifer Capati", status: "pending", contact: "" }, { name: "Aki Mamador", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-27", groupName: "Atty. Pao Casim", members: [{ name: "Atty. Pao Casim", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-28", groupName: "Chris Cometa & Luisa Cometa", members: [{ name: "Chris Cometa", status: "pending", contact: "" }, { name: "Luisa Cometa", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-29", groupName: "Mr. Christian Cruz", members: [{ name: "Mr. Christian Cruz", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-30", groupName: "Kimberly Daiz", members: [{ name: "Kimberly Daiz", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-31", groupName: "Clarabelle Dalimit", members: [{ name: "Clarabelle Dalimit", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-32", groupName: "The Dangan Family", members: [{ name: "Mr. Edward Dangan", status: "pending", contact: "" }, { name: "Mrs. Jazel Dangan", status: "pending", contact: "" }, { name: "Ethan Dangan", status: "pending", contact: "" }, { name: "Evan Dangan", status: "pending", contact: "" }, { name: "Ellie Dangan", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-33", groupName: "Isay De Guzman & Timothy", members: [{ name: "Isay De Guzman", status: "pending", contact: "" }, { name: "Timothy", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-34", groupName: "Virginia Del Rosario", members: [{ name: "Virginia Del Rosario", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-35", groupName: "Edward Discaliar & Razel Discaliar", members: [{ name: "Edward Discaliar", status: "pending", contact: "" }, { name: "Razel Discaliar", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-36", groupName: "Maribeth Doroin", members: [{ name: "Maribeth Doroin", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-37", groupName: "Mr. Jabin Ferrera", members: [{ name: "Mr. Jabin Ferrera", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-38", groupName: "Edgar Francisco", members: [{ name: "Edgar Francisco", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-39", groupName: "Ronniel Gamboa", members: [{ name: "Ronniel Gamboa", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-40", groupName: "Alma Gerarcas", members: [{ name: "Alma Gerarcas", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-41", groupName: "Mr. Antonio Geromiano & Guest", members: [{ name: "Mr. Antonio Geromiano", status: "pending", contact: "" }, { name: "Guest of Mr. Antonio Geromiano", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-42", groupName: "Mr. Edgar Geromiano & Mrs. Annaliza Geromiano", members: [{ name: "Mr. Edgar Geromiano", status: "pending", contact: "" }, { name: "Mrs. Annaliza Geromiano", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-43", groupName: "Mrs. Michelle Gobot & Mr. Lito Gobot", members: [{ name: "Mrs. Michelle Gobot", status: "pending", contact: "" }, { name: "Mr. Lito Gobot", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-44", groupName: "Joana Grospe", members: [{ name: "Joana Grospe", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-45", groupName: "Jomari Gulayao & Guest", members: [{ name: "Jomari Gulayao", status: "pending", contact: "" }, { name: "Guest of Jomari Gulayao", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-46", groupName: "Samuel Hermosura", members: [{ name: "Samuel Hermosura", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-47", groupName: "Alicia Higashi & Mr. Lee Quintangon", members: [{ name: "Alicia Higashi", status: "pending", contact: "" }, { name: "Mr. Lee Quintangon", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-48", groupName: "Mrs. Myra Ignacio & Mr. Ronnie Salvador", members: [{ name: "Mrs. Myra Ignacio", status: "pending", contact: "" }, { name: "Mr. Ronnie Salvador", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-49", groupName: "Azumi Iwai & Jim Aquino", members: [{ name: "Azumi Iwai", status: "pending", contact: "" }, { name: "Jim Aquino", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-50", groupName: "Sofia Jeffers & Family", members: [{ name: "Sofia Jeffers", status: "pending", contact: "" }, { name: "Guest of Sofia Jeffers", status: "pending", contact: "" }, { name: "Miguel Jeffers", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-51", groupName: "The Johnson Family", members: [{ name: "Mrs. Jlyn Michelle Johnson", status: "pending", contact: "" }, { name: "Mr. Tom Johnson", status: "pending", contact: "" }, { name: "Makena Johnson", status: "pending", contact: "" }, { name: "Kimari Johnson", status: "pending", contact: "" }, { name: "Issabela Johnson", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-52", groupName: "Imelda Lacdao", members: [{ name: "Imelda Lacdao", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-53", groupName: "Dante Lastrilla & Christy Lastrilla", members: [{ name: "Dante Lastrilla", status: "pending", contact: "" }, { name: "Christy Lastrilla", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-54", groupName: "The Laudato Family", members: [{ name: "Arnold Laudato", status: "pending", contact: "" }, { name: "Linda Laudato", status: "pending", contact: "" }, { name: "Ben Laudato", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-55", groupName: "Althea Liu", members: [{ name: "Althea Liu", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-56", groupName: "Mary Grace Llantero & Michael Porcincula", members: [{ name: "Mary Grace Llantero", status: "pending", contact: "" }, { name: "Michael Porcincula", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-57", groupName: "Angelica Lozada", members: [{ name: "Angelica Lozada", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-58", groupName: "Maecee Lu & Guest", members: [{ name: "Maecee Lu", status: "pending", contact: "" }, { name: "Guest of Maecee Lu", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-59", groupName: "Clariben Magnayon", members: [{ name: "Clariben Magnayon", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-60", groupName: "Eya Manabat", members: [{ name: "Eya Manabat", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-61", groupName: "Nanding Manabat", members: [{ name: "Nanding Manabat", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-62", groupName: "Jonathan Mananes", members: [{ name: "Jonathan Mananes", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-63", groupName: "Raffy Mangubat", members: [{ name: "Raffy Mangubat", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-64", groupName: "Ms. Jheck Modales", members: [{ name: "Ms. Jheck Modales", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-65", groupName: "Mr. Danilo Mojica & Ms. Kimberly Dais", members: [{ name: "Mr. Danilo Mojica", status: "pending", contact: "" }, { name: "Ms. Kimberly Dais", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-66", groupName: "Mrs. Jhena Morato", members: [{ name: "Mrs. Jhena Morato", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-67", groupName: "Allan Mike Natividad", members: [{ name: "Allan Mike Natividad", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-68", groupName: "Diana Natividad", members: [{ name: "Diana Natividad", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-69", groupName: "Gem Natividad", members: [{ name: "Gem Natividad", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-70", groupName: "Iking Natividad & Jane Natividad", members: [{ name: "Iking Natividad", status: "pending", contact: "" }, { name: "Jane Natividad", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-71", groupName: "Katherine Natividad", members: [{ name: "Katherine Natividad", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-72", groupName: "Marlene Natividad", members: [{ name: "Marlene Natividad", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-73", groupName: "Tina Natividad & Kagawad", members: [{ name: "Tina Natividad", status: "pending", contact: "" }, { name: "Kagawad", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-74", groupName: "Melchor Nelmida & Criselda Nelmida", members: [{ name: "Melchor Nelmida", status: "pending", contact: "" }, { name: "Criselda Nelmida", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-75", groupName: "Bianca Oruga & Earl Oruga", members: [{ name: "Bianca Oruga", status: "pending", contact: "" }, { name: "Earl Oruga", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-76", groupName: "Andrei Pacheco", members: [{ name: "Andrei Pacheco", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-77", groupName: "Ms. Cha Parra", members: [{ name: "Ms. Cha Parra", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-78", groupName: "Mr. Ranel Posia", members: [{ name: "Mr. Ranel Posia", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-79", groupName: "Matthew Quirante", members: [{ name: "Matthew Quirante", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-80", groupName: "Abi Ramos & Ejay Pega", members: [{ name: "Abi Ramos", status: "pending", contact: "" }, { name: "Ejay Pega", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-81", groupName: "Jerry Relano & Nelly Relano", members: [{ name: "Jerry Relano", status: "pending", contact: "" }, { name: "Nelly Relano", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-82", groupName: "Bianca Rellora", members: [{ name: "Bianca Rellora", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-83", groupName: "Arnessa Resueno", members: [{ name: "Arnessa Resueno", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-84", groupName: "Dhell Rosal", members: [{ name: "Dhell Rosal", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-85", groupName: "Andria Rosales", members: [{ name: "Andria Rosales", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-86", groupName: "Nichole Sales & Arjie Duma", members: [{ name: "Nichole Sales", status: "pending", contact: "" }, { name: "Arjie Duma", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-87", groupName: "Primo Sarancalao", members: [{ name: "Primo Sarancalao", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-88", groupName: "Mrs. Rose Sargan & Guest", members: [{ name: "Mrs. Rose Sargan", status: "pending", contact: "" }, { name: "Guest of Mrs. Rose Sargan", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-89", groupName: "Jim Siaron", members: [{ name: "Jim Siaron", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-90", groupName: "Cristine Sicson & Adrian Agustin", members: [{ name: "Cristine Sicson", status: "pending", contact: "adrianagustin1920@gmail.com" }, { name: "Adrian Agustin", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-91", groupName: "Czedrick Sicson", members: [{ name: "Czedrick Sicson", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-92", groupName: "Ella Sicson", members: [{ name: "Ella Sicson", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-93", groupName: "Jhun Sicson", members: [{ name: "Jhun Sicson", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-94", groupName: "Mina Sicson", members: [{ name: "Mina Sicson", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-95", groupName: "Mr. Mintherey Sicson", members: [{ name: "Mr. Mintherey Sicson", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-96", groupName: "Thery Sicson", members: [{ name: "Thery Sicson", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-97", groupName: "Mr. Gerry Sumalinog & Ms. Nerissa Sarangay", members: [{ name: "Mr. Gerry Sumalinog", status: "pending", contact: "" }, { name: "Ms. Nerissa Sarangay", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-98", groupName: "Ms. Ailene Tabagan", members: [{ name: "Ms. Ailene Tabagan", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-99", groupName: "Chito Tanega", members: [{ name: "Chito Tanega", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-100", groupName: "Joyce Ann Tanega", members: [{ name: "Joyce Ann Tanega", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-101", groupName: "The Tanega Family", members: [{ name: "Lyla Tanega", status: "pending", contact: "" }, { name: "Jason Tanega", status: "pending", contact: "" }, { name: "Kiel Tanega", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-102", groupName: "Jennifer Tiburcio", members: [{ name: "Jennifer Tiburcio", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-103", groupName: "Mrs. Jas Tizon & Guest", members: [{ name: "Mrs. Jas Tizon", status: "pending", contact: "" }, { name: "Guest of Mrs. Jas Tizon", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-104", groupName: "Kyce Tizon & Chrisanta Valencia", members: [{ name: "Kyce Tizon", status: "pending", contact: "" }, { name: "Chrisanta Valencia", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-105", groupName: "Ms. Camille Triumpo & Mr. Joshua Camangyan", members: [{ name: "Ms. Camille Triumpo", status: "pending", contact: "" }, { name: "Mr. Joshua Camangyan", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-106", groupName: "Abby Ursua", members: [{ name: "Abby Ursua", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-107", groupName: "Ms. Maki Van Eker & Mr. Lyle Fontelo", members: [{ name: "Ms. Maki Van Eker", status: "pending", contact: "" }, { name: "Mr. Lyle Fontelo", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-108", groupName: "George Villaflor", members: [{ name: "George Villaflor", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-109", groupName: "Badeth Villanueva", members: [{ name: "Badeth Villanueva", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-110", groupName: "Angeline Villaruel & Guest", members: [{ name: "Angeline Villaruel", status: "pending", contact: "" }, { name: "Guest of Angeline Villaruel", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-111", groupName: "Mr. Jovenal Ylarde", members: [{ name: "Mr. Jovenal Ylarde", status: "pending", contact: "" }], updatedAt: null },
-            { id: "hh-112", groupName: "The Zamesa Family", members: [{ name: "Carina Zamesa", status: "pending", contact: "" }, { name: "Borsi Zamesa", status: "pending", contact: "" }, { name: "Borsia Zamesa", status: "pending", contact: "" }, { name: "Fiel Zamesa", status: "pending", contact: "" }, { name: "Prisca Zamesa", status: "pending", contact: "" }], updatedAt: null }
-        ];
-
-        // =========================================================================
-        // STATE MANAGEMENT
-        // =========================================================================
-        let households = [];
-        let selectedHouseholdId = null;
-        let isHostUnlocked = false;
-        let editingHostHouseholdId = null;
-        let editingGuestMemberIdx = null;
-
-        function loadHouseholds() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        return parsed;
-                    }
-                }
-            } catch (e) {
-                console.warn("Could not read local guest list:", e);
-            }
-            return JSON.parse(JSON.stringify(DEFAULT_HOUSEHOLDS));
-        }
-
-        function saveHouseholds() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(households));
-            } catch (e) {
-                console.warn("Could not save local guest list:", e);
-            }
-        }
-
-        function getWebhookUrl() {
-            const saved = localStorage.getItem(SHEET_URL_STORAGE_KEY);
-            return (saved && saved.trim()) ? saved.trim() : DEFAULT_GOOGLE_SHEETS_WEBHOOK_URL;
-        }
-
-        function getPrenupVideoUrl() {
-            const saved = localStorage.getItem(VIDEO_URL_STORAGE_KEY);
-            return (saved && saved.trim()) ? saved.trim() : DEFAULT_PRENUP_VIDEO_URL;
-        }
-
+// ... existing code ... -->
         function getVenueSettings() {
             try {
                 const raw = localStorage.getItem(VENUE_STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     return {
-                        venueName: parsed.venueName || DEFAULT_VENUE_SETTINGS.venueName,
+                        ceremonyVenue: parsed.ceremonyVenue || DEFAULT_VENUE_SETTINGS.ceremonyVenue,
+                        receptionVenue: parsed.receptionVenue || DEFAULT_VENUE_SETTINGS.receptionVenue,
                         googleMapsUrl: parsed.googleMapsUrl || "",
                         wazeUrl: parsed.wazeUrl || ""
                     };
@@ -1286,32 +1203,53 @@ function doPost(e) {
 
         function applyVenueLinks() {
             const settings = getVenueSettings();
-            const encodedVenue = encodeURIComponent(settings.venueName);
-            const gmapsHref = settings.googleMapsUrl.trim() || `https://maps.google.com/?q=${encodedVenue}`;
-            const wazeHref = settings.wazeUrl.trim() || `https://waze.com/ul?q=${encodedVenue}&navigate=yes`;
+            const encodedCeremony = encodeURIComponent(settings.ceremonyVenue);
+            const encodedReception = encodeURIComponent(settings.receptionVenue);
+
+            const ceremonyGmaps = `https://maps.google.com/?q=${encodedCeremony}`;
+            const ceremonyWaze = `https://waze.com/ul?q=${encodedCeremony}&navigate=yes`;
+            const receptionGmaps = settings.googleMapsUrl.trim() || `https://maps.google.com/?q=${encodedReception}`;
+            const receptionWaze = settings.wazeUrl.trim() || `https://waze.com/ul?q=${encodedReception}&navigate=yes`;
 
             const gCalTitle = encodeURIComponent("Adrian & Cristine Wedding");
-            const gCalDetails = encodeURIComponent("Formal, adults-only wedding celebration of Adrian Agustin & Cristine Sicson. Ceremony begins at 2:00 PM.");
-            const gCalLocation = encodeURIComponent(settings.venueName);
+            const gCalDetails = encodeURIComponent(
+                `Formal, adults-only wedding celebration of Adrian Agustin & Cristine Sicson.\n\n` +
+                `Ceremony (2:00 PM): ${settings.ceremonyVenue}\n` +
+                `Reception (5:00 PM): ${settings.receptionVenue}`
+            );
+            const gCalLocation = encodeURIComponent(`${settings.ceremonyVenue} / ${settings.receptionVenue}`);
             // June 19, 2027 2:00 PM - 10:00 PM PHT (UTC+8 => 06:00Z - 14:00Z)
             const gCalHref = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${gCalTitle}&dates=20270619T060000Z/20270619T140000Z&details=${gCalDetails}&location=${gCalLocation}`;
 
-            const quickGmaps = document.getElementById("quickGoogleMapsLink");
-            const quickWaze = document.getElementById("quickWazeLink");
-            const confirmGmaps = document.getElementById("confirmGoogleMapsLink");
-            const confirmWaze = document.getElementById("confirmWazeLink");
-            const confirmGcal = document.getElementById("confirmGoogleCalendarLink");
+            const quickCeremonyLabel = document.getElementById("quickCeremonyLabel");
+            const quickReceptionLabel = document.getElementById("quickReceptionLabel");
+            if (quickCeremonyLabel) quickCeremonyLabel.textContent = settings.ceremonyVenue;
+            if (quickReceptionLabel) quickReceptionLabel.textContent = settings.receptionVenue;
 
-            if (quickGmaps) quickGmaps.href = gmapsHref;
-            if (quickWaze) quickWaze.href = wazeHref;
-            if (confirmGmaps) confirmGmaps.href = gmapsHref;
-            if (confirmWaze) confirmWaze.href = wazeHref;
+            ["quickCeremonyMapsLink", "confirmCeremonyMapsLink"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.href = ceremonyGmaps;
+            });
+            ["quickCeremonyWazeLink", "confirmCeremonyWazeLink"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.href = ceremonyWaze;
+            });
+            ["quickReceptionMapsLink", "confirmReceptionMapsLink"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.href = receptionGmaps;
+            });
+            ["quickReceptionWazeLink", "confirmReceptionWazeLink"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.href = receptionWaze;
+            });
+
+            const confirmGcal = document.getElementById("confirmGoogleCalendarLink");
             if (confirmGcal) confirmGcal.href = gCalHref;
         }
 
         function downloadWeddingIcs() {
             const settings = getVenueSettings();
-            const cleanLocation = settings.venueName.replace(/[\r\n,]+/g, " ");
+            const cleanLocation = `${settings.ceremonyVenue} / ${settings.receptionVenue}`.replace(/[\r\n,]+/g, " ");
             const icsLines = [
                 "BEGIN:VCALENDAR",
                 "VERSION:2.0",
@@ -1325,12 +1263,12 @@ function doPost(e) {
                 "DTEND:20270619T140000Z",
                 "SUMMARY:Adrian & Cristine Wedding",
                 `LOCATION:${cleanLocation}`,
-                "DESCRIPTION:Formal, adults-only wedding celebration of Adrian Agustin & Cristine Sicson. Ceremony at 2:00 PM, Cocktails at 4:30 PM, Reception at 5:00 PM.",
+                `DESCRIPTION:Formal, adults-only wedding celebration of Adrian Agustin & Cristine Sicson. Ceremony at 2:00 PM (${settings.ceremonyVenue}), Cocktails at 4:30 PM, Reception at 5:00 PM (${settings.receptionVenue}).`,
                 "STATUS:CONFIRMED",
                 "BEGIN:VALARM",
                 "TRIGGER:-P1D",
                 "ACTION:DISPLAY",
-                "DESCRIPTION:Reminder: Adrian & Cristine Wedding Tomorrow at 2:00 PM",
+                "DESCRIPTION:Reminder: Adrian & Cristine Wedding Tomorrow at 2:00 PM (Malate Church)",
                 "END:VALARM",
                 "END:VEVENT",
                 "END:VCALENDAR"
@@ -1343,762 +1281,21 @@ function doPost(e) {
             a.click();
             URL.revokeObjectURL(url);
         }
-
-        // =========================================================================
-        // LIVE COUNTDOWN PILL (COUNTS DOWN TO JUNE 19, 2027 • 2:00 PM PHT)
-        // =========================================================================
-        function initLiveCountdown() {
-            const headlineEl = document.getElementById("countdownHeadline");
-            if (!headlineEl) return;
-
-            const targetMs = new Date(WEDDING_START_ISO).getTime();
-
-            function updateTick() {
-                const nowMs = Date.now();
-                const diff = targetMs - nowMs;
-
-                if (diff <= 0) {
-                    headlineEl.textContent = "Today We Say I Do!";
-                    return;
-                }
-
-                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-                const mins = Math.floor((diff / (1000 * 60)) % 60);
-
-                headlineEl.textContent = `${days}d ${hours}h ${mins}m Until I Do`;
-            }
-
-            updateTick();
-            setInterval(updateTick, 30000);
-        }
-
-        // =========================================================================
-        // SMOOTH PRELOADER: PRELOADS & DECODES FULL IMAGE BEFORE FADING OUT
-        // =========================================================================
-        function initEntrance() {
-            const preloader = document.getElementById("preloaderOverlay");
-            const main = document.getElementById("invitationMain");
-            const bgImg = document.getElementById("canvaDesignImg");
-            const fallbackEl = document.getElementById("missingImageFallback");
-            const startTime = Date.now();
-            const minDisplayMs = 1500;
-            let revealed = false;
-
-            function revealInvitation(foundSrc) {
-                if (revealed) return;
-                revealed = true;
-
-                if (foundSrc && bgImg) {
-                    bgImg.src = foundSrc;
-                } else if (!foundSrc && bgImg && fallbackEl) {
-                    bgImg.classList.add("hidden");
-                    fallbackEl.classList.remove("hidden");
-                }
-
-                const elapsed = Date.now() - startTime;
-                const remaining = Math.max(0, minDisplayMs - elapsed);
-
-                setTimeout(() => {
-                    requestAnimationFrame(() => {
-                        requestAnimationFrame(() => {
-                            main.classList.add("is-ready");
-                            preloader.classList.add("fade-out");
-                        });
-                    });
-                }, remaining);
-            }
-
-            function tryLoadCandidate(urls, index) {
-                if (index >= urls.length) {
-                    revealInvitation(null);
-                    return;
-                }
-                const candidateUrl = urls[index];
-                const loader = new Image();
-                loader.onload = () => {
-                    if (typeof loader.decode === "function") {
-                        loader.decode()
-                            .then(() => revealInvitation(candidateUrl))
-                            .catch(() => revealInvitation(candidateUrl));
-                    } else {
-                        revealInvitation(candidateUrl);
-                    }
-                };
-                loader.onerror = () => {
-                    tryLoadCandidate(urls, index + 1);
-                };
-                loader.src = candidateUrl;
-            }
-
-            tryLoadCandidate(["background.webp", "background.png"], 0);
-            setTimeout(() => revealInvitation("background.png"), 25000);
-        }
-
-        // =========================================================================
-        // PRENUP VIDEO EMBED LOADER (YOUTUBE / GOOGLE DRIVE / MP4)
-        // =========================================================================
-        function toEmbedUrl(rawUrl) {
-            const url = (rawUrl || "").trim();
-            if (!url) return "";
-
-            const ytWatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
-            if (ytWatch && ytWatch[1]) {
-                return `https://www.youtube.com/embed/${ytWatch[1]}?rel=0&modestbranding=1`;
-            }
-
-            const driveMatch = url.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
-            if (driveMatch && driveMatch[1]) {
-                return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
-            }
-
-            return url;
-        }
-
-        function applyPrenupVideoSource(rawUrl) {
-            const iframe = document.getElementById("prenupYoutubeFrame");
-            const nativeVideo = document.getElementById("prenupNativeVideo");
-            const url = (rawUrl || "").trim();
-
-            if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
-                iframe.classList.add("hidden");
-                iframe.src = "";
-                nativeVideo.src = url;
-                nativeVideo.classList.remove("hidden");
-            } else {
-                nativeVideo.classList.add("hidden");
-                nativeVideo.pause();
-                nativeVideo.src = "";
-                iframe.src = toEmbedUrl(url);
-                iframe.classList.remove("hidden");
-            }
-        }
-
-        // =========================================================================
-        // TWO-WAY GOOGLE SHEETS SYNC (READ LIVE RESPONSES + WRITE NEW RSVPs)
-        // =========================================================================
-        async function syncFromGoogleSheets() {
-            const webhookUrl = getWebhookUrl();
-            if (!webhookUrl) return;
-            try {
-                const res = await fetch(webhookUrl, { method: "GET" });
-                const json = await res.json();
-                if (json && json.ok && Array.isArray(json.rows) && json.rows.length > 1) {
-                    const latestByGuest = {};
-                    for (let i = 1; i < json.rows.length; i++) {
-                        const row = json.rows[i];
-                        const guestName = String(row[2] || "").trim().toLowerCase();
-                        const statusRaw = String(row[3] || "").trim().toLowerCase();
-                        const contactRaw = String(row[4] || "").trim();
-                        if (guestName && (statusRaw === "attending" || statusRaw === "declined")) {
-                            latestByGuest[guestName] = { status: statusRaw, contact: contactRaw };
-                        }
-                    }
-
-                    let changed = false;
-                    households.forEach(hh => {
-                        hh.members.forEach(m => {
-                            const match = latestByGuest[m.name.trim().toLowerCase()];
-                            if (match && (m.status !== match.status || (match.contact && m.contact !== match.contact))) {
-                                m.status = match.status;
-                                if (match.contact) m.contact = match.contact;
-                                changed = true;
-                            }
-                        });
-                    });
-
-                    if (changed) {
-                        saveHouseholds();
-                        if (isHostUnlocked) renderHostRoster();
-                    }
-                }
-            } catch (err) {
-                console.warn("Google Sheets read sync skipped:", err);
-            }
-        }
-
-        async function pushRsvpToGoogleSheets(household, contactValue) {
-            const webhookUrl = getWebhookUrl();
-            if (!webhookUrl) return;
-            try {
-                await fetch(webhookUrl, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({
-                        groupName: household.groupName,
-                        members: household.members.map(m => ({
-                            name: m.name,
-                            status: m.status,
-                            contact: contactValue || m.contact || ""
-                        }))
-                    })
-                });
-            } catch (err) {
-                console.warn("Could not post RSVP to Google Sheets:", err);
-            }
-        }
-
-        // =========================================================================
-        // GUEST RSVP SEARCH, NAME EDITING & SELECTION UI
-        // =========================================================================
-        function renderSearchResults(query) {
-            const container = document.getElementById("searchResultsContainer");
-            const clearBtn = document.getElementById("clearSearchBtn");
-            const q = (query || "").trim().toLowerCase();
-
-            clearBtn.classList.toggle("hidden", q.length === 0);
-
-            if (!q) {
-                container.innerHTML = "";
-                return;
-            }
-
-            const matches = households.filter(hh => {
-                if (hh.groupName.toLowerCase().includes(q)) return true;
-                return hh.members.some(m => m.name.toLowerCase().includes(q));
-            }).slice(0, 15);
-
-            if (matches.length === 0) {
-                container.innerHTML = `
-                    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-600">
-                        No matching invitation found for "<strong>${escapeHtml(query)}</strong>". Please try searching by First Name or Surname, or contact Adrian &amp; Cristine directly.
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = matches.map(hh => {
-                const seatCount = hh.members.length;
-                const respondedCount = hh.members.filter(m => m.status !== "pending").length;
-                const badge = respondedCount === seatCount
-                    ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Confirmed</span>`
-                    : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#3B5577]/10 text-[#3B5577]">${seatCount} ${seatCount === 1 ? "Seat" : "Seats"}</span>`;
-
-                return `
-                    <button type="button"
-                            onclick="selectHousehold('${hh.id}')"
-                            class="w-full text-left rounded-2xl border border-slate-200/90 hover:border-[#3B5577] bg-white hover:bg-[#F8FAFC] px-4 py-3.5 transition flex items-center justify-between gap-3 shadow-xs cursor-pointer">
-                        <div>
-                            <p class="font-serif-editorial text-lg font-semibold text-[#1E2E45]">${escapeHtml(hh.groupName)}</p>
-                            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(hh.members.map(m => m.name).join(" • "))}</p>
-                        </div>
-                        <div class="shrink-0 flex items-center gap-2">
-                            ${badge}
-                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
-                        </div>
-                    </button>
-                `;
-            }).join("");
-
-            lucide.createIcons();
-        }
-
-        function renderSelectedHouseholdMembers() {
-            const hh = households.find(item => item.id === selectedHouseholdId);
-            if (!hh) return;
-
-            document.getElementById("selectedPartyTitle").textContent = hh.groupName;
-            document.getElementById("selectedSeatCountText").textContent =
-                `${hh.members.length} ${hh.members.length === 1 ? "seat" : "seats"} reserved in your party`;
-
-            const list = document.getElementById("partyMembersList");
-            list.innerHTML = hh.members.map((m, idx) => {
-                const currentStatus = m.status === "pending" ? "attending" : m.status;
-                const isEditing = editingGuestMemberIdx === idx;
-
-                if (isEditing) {
-                    return `
-                        <div class="rounded-xl bg-white border-2 border-[#3B5577]/40 p-3.5 space-y-2.5">
-                            <label class="block text-[11px] font-semibold text-[#3B5577] uppercase tracking-wider">Edit Guest Full Name (First Name &amp; Surname)</label>
-                            <div class="flex flex-col sm:flex-row gap-2">
-                                <input id="editMemberNameInput-${idx}"
-                                       type="text"
-                                       value="${escapeHtml(m.name)}"
-                                       placeholder="First Name &amp; Surname"
-                                       class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium text-slate-800 focus:outline-none focus:border-[#3B5577]">
-                                <div class="flex gap-1.5">
-                                    <button type="button"
-                                            onclick="saveEditedGuestMemberName(${idx})"
-                                            class="px-3 py-2 rounded-lg bg-[#3B5577] text-white text-xs font-semibold cursor-pointer">
-                                        Save Name
-                                    </button>
-                                    <button type="button"
-                                            onclick="cancelEditGuestMemberName()"
-                                            class="px-3 py-2 rounded-lg border border-slate-200 text-slate-600 text-xs font-semibold cursor-pointer">
-                                        Cancel
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }
-
-                return `
-                    <div class="rounded-xl bg-white border border-slate-200/90 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                        <div class="flex items-center gap-2">
-                            <span class="text-sm font-semibold text-[#1E2E45]">${escapeHtml(m.name)}</span>
-                            <button type="button"
-                                    onclick="startEditGuestMemberName(${idx})"
-                                    class="text-[11px] text-[#3B5577] hover:underline flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#3B5577]/8 cursor-pointer"
-                                    title="Edit guest name">
-                                <i data-lucide="pencil" class="w-3 h-3"></i>
-                                <span>Edit</span>
-                            </button>
-                        </div>
-                        <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto" role="group">
-                            <button type="button"
-                                    data-member-idx="${idx}"
-                                    data-choice="attending"
-                                    onclick="setMemberChoice(${idx}, 'attending')"
-                                    class="member-choice-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${currentStatus === 'attending' ? 'bg-[#3B5577] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
-                                Joyfully Accepts
-                            </button>
-                            <button type="button"
-                                    data-member-idx="${idx}"
-                                    data-choice="declined"
-                                    onclick="setMemberChoice(${idx}, 'declined')"
-                                    class="member-choice-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${currentStatus === 'declined' ? 'bg-slate-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
-                                Regretfully Declines
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-
-            lucide.createIcons();
-        }
-
-        function startEditGuestMemberName(idx) {
-            editingGuestMemberIdx = idx;
-            renderSelectedHouseholdMembers();
-            const inp = document.getElementById(`editMemberNameInput-${idx}`);
-            if (inp) {
-                inp.focus();
-                inp.select();
-            }
-        }
-
-        function cancelEditGuestMemberName() {
-            editingGuestMemberIdx = null;
-            renderSelectedHouseholdMembers();
-        }
-
-        function saveEditedGuestMemberName(idx) {
-            const hh = households.find(item => item.id === selectedHouseholdId);
-            const inp = document.getElementById(`editMemberNameInput-${idx}`);
-            if (!hh || !inp) return;
-
-            const updatedName = inp.value.trim();
-            if (updatedName) {
-                const oldName = hh.members[idx].name;
-                hh.members[idx].name = updatedName;
-                if (hh.groupName.includes(oldName)) {
-                    hh.groupName = hh.groupName.replace(oldName, updatedName);
-                }
-                saveHouseholds();
-            }
-            editingGuestMemberIdx = null;
-            renderSelectedHouseholdMembers();
-        }
-
-        function selectHousehold(id) {
-            const hh = households.find(item => item.id === id);
-            if (!hh) return;
-
-            selectedHouseholdId = id;
-            editingGuestMemberIdx = null;
-            document.getElementById("searchResultsContainer").innerHTML = "";
-            document.getElementById("rsvpSuccessBanner").classList.add("hidden");
-
-            const card = document.getElementById("householdRsvpCard");
-            card.classList.remove("hidden");
-
-            const existingContact = hh.members.find(m => m.contact)?.contact || "";
-            document.getElementById("guestContactInput").value = existingContact;
-            document.getElementById("guestPlusOneFirstInput").value = "";
-            document.getElementById("guestPlusOneLastInput").value = "";
-
-            hh.members.forEach(m => {
-                if (m.status === "pending") m.status = "attending";
-            });
-
-            renderSelectedHouseholdMembers();
-        }
-
-        function setMemberChoice(idx, choice) {
-            const hh = households.find(item => item.id === selectedHouseholdId);
-            if (!hh || !hh.members[idx]) return;
-            hh.members[idx].status = choice;
-
-            document.querySelectorAll(`.member-choice-btn[data-member-idx="${idx}"]`).forEach(btn => {
-                const isSelected = btn.dataset.choice === choice;
-                btn.className = `member-choice-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                    isSelected
-                        ? (choice === "attending" ? "bg-[#3B5577] text-white shadow-xs" : "bg-slate-700 text-white shadow-xs")
-                        : "text-slate-600 hover:text-slate-900"
-                }`;
-            });
-        }
-
-        // =========================================================================
-        // HOST TRACKER, SEARCH & INLINE EDITABLE ADMIN ROSTER
-        // =========================================================================
-        function renderHostRoster() {
-            let total = 0;
-            let attending = 0;
-            let pending = 0;
-
-            households.forEach(hh => {
-                hh.members.forEach(m => {
-                    total++;
-                    if (m.status === "attending") attending++;
-                    else if (m.status === "pending") pending++;
-                });
-            });
-
-            document.getElementById("statTotalReserved").textContent = total;
-            document.getElementById("statAttending").textContent = attending;
-            document.getElementById("statPending").textContent = pending;
-
+// ... existing code ... -->
             const venue = getVenueSettings();
-            document.getElementById("venueNameInput").value = venue.venueName;
+            document.getElementById("ceremonyVenueInput").value = venue.ceremonyVenue;
+            document.getElementById("receptionVenueInput").value = venue.receptionVenue;
             document.getElementById("googleMapsUrlInput").value = venue.googleMapsUrl;
             document.getElementById("wazeUrlInput").value = venue.wazeUrl;
 
             document.getElementById("prenupVideoUrlInput").value = getPrenupVideoUrl();
-            document.getElementById("googleSheetsWebhookInput").value = getWebhookUrl();
-
-            const rosterQuery = (document.getElementById("hostRosterSearchInput")?.value || "").trim().toLowerCase();
-            const filteredHouseholds = rosterQuery
-                ? households.filter(hh => {
-                    if (hh.groupName.toLowerCase().includes(rosterQuery)) return true;
-                    return hh.members.some(m =>
-                        m.name.toLowerCase().includes(rosterQuery) ||
-                        m.status.toLowerCase().includes(rosterQuery)
-                    );
-                })
-                : households;
-
-            const rosterEl = document.getElementById("hostRosterList");
-            if (filteredHouseholds.length === 0) {
-                rosterEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">No guests match "${escapeHtml(rosterQuery)}".</p>`;
-                return;
-            }
-
-            rosterEl.innerHTML = filteredHouseholds.map(hh => {
-                if (editingHostHouseholdId === hh.id) {
-                    const memberInputsHtml = hh.members.map((m, idx) => `
-                        <div class="flex items-center gap-1.5">
-                            <input type="text"
-                                   data-host-edit-member="${idx}"
-                                   value="${escapeHtml(m.name)}"
-                                   placeholder="First Name &amp; Surname"
-                                   class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-800">
-                            <select data-host-edit-status="${idx}" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-700 bg-white">
-                                <option value="pending" ${m.status === 'pending' ? 'selected' : ''}>Pending</option>
-                                <option value="attending" ${m.status === 'attending' ? 'selected' : ''}>Attending</option>
-                                <option value="declined" ${m.status === 'declined' ? 'selected' : ''}>Declined</option>
-                            </select>
-                            ${hh.members.length > 1 ? `<button type="button" onclick="removeMemberInHostEdit('${hh.id}', ${idx})" class="text-rose-500 hover:text-rose-700 px-1.5 text-xs font-bold cursor-pointer" title="Remove guest">&times;</button>` : ""}
-                        </div>
-                    `).join("");
-
-                    return `
-                        <div class="rounded-xl border-2 border-[#3B5577]/40 bg-slate-50 p-3.5 space-y-2.5">
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Party / Family Label</label>
-                                <input id="hostEditGroupNameInput"
-                                       type="text"
-                                       value="${escapeHtml(hh.groupName)}"
-                                       class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800">
-                            </div>
-                            <div class="space-y-1.5">
-                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Guests (First Name, Surname &amp; Status)</label>
-                                ${memberInputsHtml}
-                            </div>
-                            <div class="flex items-center gap-1.5 pt-1">
-                                <input id="hostAddPlusOneInput"
-                                       type="text"
-                                       placeholder="Add Plus-One / Family Member First &amp; Surname..."
-                                       class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
-                                <button type="button" onclick="addPlusOneInHostEdit('${hh.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-semibold cursor-pointer">
-                                    + Add Member
-                                </button>
-                            </div>
-                            <div class="flex justify-end gap-2 pt-1">
-                                <button type="button" onclick="cancelHostEdit()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-600 cursor-pointer">Cancel</button>
-                                <button type="button" onclick="saveHostEdit('${hh.id}')" class="px-3.5 py-1.5 rounded-lg bg-[#3B5577] text-white text-xs font-semibold cursor-pointer">Save Changes</button>
-                            </div>
-                        </div>
-                    `;
-                }
-
-                const membersHtml = hh.members.map(m => {
-                    const pillClass = m.status === "attending"
-                        ? "bg-emerald-100 text-emerald-800"
-                        : (m.status === "declined" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800");
-                    return `<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full ${pillClass} font-medium">${escapeHtml(m.name)} (${m.status})</span>`;
-                }).join(" ");
-
-                return `
-                    <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <p class="text-xs font-bold text-[#1E2E45]">${escapeHtml(hh.groupName)}</p>
-                            <div class="flex items-center gap-2.5">
-                                <button type="button" onclick="startHostEdit('${hh.id}')" class="text-[11px] font-semibold text-[#3B5577] hover:underline cursor-pointer">Edit</button>
-                                <button type="button" onclick="deleteHousehold('${hh.id}')" class="text-[11px] text-rose-500 hover:underline cursor-pointer">Remove</button>
-                            </div>
-                        </div>
-                        <div class="flex flex-wrap gap-1">${membersHtml}</div>
-                    </div>
-                `;
-            }).join("");
-        }
-
-        function startHostEdit(id) {
-            editingHostHouseholdId = id;
-            renderHostRoster();
-        }
-
-        function cancelHostEdit() {
-            editingHostHouseholdId = null;
-            renderHostRoster();
-        }
-
-        function addPlusOneInHostEdit(id) {
-            const hh = households.find(item => item.id === id);
-            const inp = document.getElementById("hostAddPlusOneInput");
-            if (!hh || !inp) return;
-            const nameVal = inp.value.trim();
-            if (!nameVal) return;
-
-            syncHostEditInputsToHousehold(hh);
-            hh.members.push({ name: nameVal, status: "pending", contact: "" });
-            saveHouseholds();
-            renderHostRoster();
-        }
-
-        function removeMemberInHostEdit(id, idx) {
-            const hh = households.find(item => item.id === id);
-            if (!hh || hh.members.length <= 1) return;
-            syncHostEditInputsToHousehold(hh);
-            hh.members.splice(idx, 1);
-            saveHouseholds();
-            renderHostRoster();
-        }
-
-        function syncHostEditInputsToHousehold(hh) {
-            const groupInp = document.getElementById("hostEditGroupNameInput");
-            if (groupInp && groupInp.value.trim()) {
-                hh.groupName = groupInp.value.trim();
-            }
-            document.querySelectorAll("[data-host-edit-member]").forEach(inp => {
-                const idx = Number(inp.dataset.hostEditMember);
-                if (hh.members[idx] && inp.value.trim()) {
-                    hh.members[idx].name = inp.value.trim();
-                }
-            });
-            document.querySelectorAll("[data-host-edit-status]").forEach(sel => {
-                const idx = Number(sel.dataset.hostEditStatus);
-                if (hh.members[idx]) {
-                    hh.members[idx].status = sel.value;
-                }
-            });
-        }
-
-        function saveHostEdit(id) {
-            const hh = households.find(item => item.id === id);
-            if (!hh) return;
-            syncHostEditInputsToHousehold(hh);
-            saveHouseholds();
-            editingHostHouseholdId = null;
-            renderHostRoster();
-        }
-
-        function deleteHousehold(id) {
-            households = households.filter(hh => hh.id !== id);
-            saveHouseholds();
-            renderHostRoster();
-        }
-
-        function exportGuestsCsv() {
-            const rows = [["Party / Family", "Guest Name", "Status", "Mobile / Email"]];
-            households.forEach(hh => {
-                hh.members.forEach(m => {
-                    rows.push([hh.groupName, m.name, m.status, m.contact || ""]);
-                });
-            });
-            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "adrian-cristine-wedding-rsvp.csv";
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-
-        function escapeHtml(str) {
-            return String(str || "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
-        }
-
-        // =========================================================================
-        // EVENT LISTENERS & INITIALIZATION
-        // =========================================================================
-        document.addEventListener("DOMContentLoaded", () => {
-            households = loadHouseholds();
-            lucide.createIcons();
-            initEntrance();
-            initLiveCountdown();
-            applyVenueLinks();
-            applyPrenupVideoSource(getPrenupVideoUrl());
-            syncFromGoogleSheets();
-
-            const modal = document.getElementById("rsvpModal");
-            const guestView = document.getElementById("guestRsvpView");
-            const pinGateView = document.getElementById("hostPinGateView");
-            const hostView = document.getElementById("hostTrackerView");
-
-            function showView(viewName) {
-                guestView.classList.toggle("hidden", viewName !== "guest");
-                pinGateView.classList.toggle("hidden", viewName !== "pin");
-                hostView.classList.toggle("hidden", viewName !== "host");
-            }
-
-            function openRsvpModal() {
-                modal.classList.remove("hidden");
-                modal.classList.add("flex");
-                showView("guest");
-                setTimeout(() => document.getElementById("guestSearchInput").focus(), 100);
-            }
-
-            document.getElementById("openRsvpModalBtn").addEventListener("click", openRsvpModal);
-            document.getElementById("floatingCountdownPill").addEventListener("click", openRsvpModal);
-
-            document.getElementById("closeRsvpModalBtn").addEventListener("click", () => {
-                modal.classList.add("hidden");
-                modal.classList.remove("flex");
-            });
-
-            modal.addEventListener("click", (e) => {
-                if (e.target === modal) {
-                    modal.classList.add("hidden");
-                    modal.classList.remove("flex");
-                }
-            });
-
-            const searchInput = document.getElementById("guestSearchInput");
-            searchInput.addEventListener("input", (e) => {
-                document.getElementById("householdRsvpCard").classList.add("hidden");
-                document.getElementById("rsvpSuccessBanner").classList.add("hidden");
-                renderSearchResults(e.target.value);
-            });
-
-            document.getElementById("clearSearchBtn").addEventListener("click", () => {
-                searchInput.value = "";
-                renderSearchResults("");
-                searchInput.focus();
-            });
-
-            document.getElementById("backToSearchBtn").addEventListener("click", () => {
-                document.getElementById("householdRsvpCard").classList.add("hidden");
-                searchInput.focus();
-            });
-
-            document.getElementById("addGuestPlusOneBtn").addEventListener("click", () => {
-                const hh = households.find(item => item.id === selectedHouseholdId);
-                if (!hh) return;
-
-                const first = document.getElementById("guestPlusOneFirstInput").value.trim();
-                const last = document.getElementById("guestPlusOneLastInput").value.trim();
-                const fullName = [first, last].filter(Boolean).join(" ");
-                if (!fullName) return;
-
-                const guestPlaceholder = hh.members.find(m => /^guest(\b|\s+of\b)/i.test(m.name.trim()));
-                if (guestPlaceholder) {
-                    guestPlaceholder.name = fullName;
-                    guestPlaceholder.status = "attending";
-                } else {
-                    hh.members.push({
-                        name: fullName,
-                        status: "attending",
-                        contact: ""
-                    });
-                }
-
-                document.getElementById("guestPlusOneFirstInput").value = "";
-                document.getElementById("guestPlusOneLastInput").value = "";
-                saveHouseholds();
-                renderSelectedHouseholdMembers();
-            });
-
-            document.getElementById("submitRsvpBtn").addEventListener("click", async () => {
-                const hh = households.find(item => item.id === selectedHouseholdId);
-                if (!hh) return;
-
-                const contactVal = document.getElementById("guestContactInput").value.trim();
-                hh.members.forEach(m => {
-                    m.contact = contactVal;
-                });
-                hh.updatedAt = new Date().toISOString();
-
-                saveHouseholds();
-                await pushRsvpToGoogleSheets(hh, contactVal);
-
-                const attendingNames = hh.members.filter(m => m.status === "attending").map(m => m.name);
-                document.getElementById("householdRsvpCard").classList.add("hidden");
-                const banner = document.getElementById("rsvpSuccessBanner");
-                banner.classList.remove("hidden");
-                lucide.createIcons();
-
-                document.getElementById("rsvpSuccessMessage").textContent = attendingNames.length > 0
-                    ? `We look forward to celebrating with ${attendingNames.join(", ")} on June 19, 2027!`
-                    : `Your response for ${hh.groupName} has been recorded. Thank you for letting us know!`;
-            });
-
-            // Host Admin PIN Gate & Controls
-            document.getElementById("toggleHostViewBtn").addEventListener("click", () => {
-                if (isHostUnlocked) {
-                    renderHostRoster();
-                    showView("host");
-                } else {
-                    document.getElementById("hostPinInput").value = "";
-                    document.getElementById("hostPinError").classList.add("hidden");
-                    showView("pin");
-                    setTimeout(() => document.getElementById("hostPinInput").focus(), 80);
-                }
-            });
-
-            document.getElementById("cancelPinBtn").addEventListener("click", () => showView("guest"));
-            document.getElementById("backToGuestViewBtn").addEventListener("click", () => showView("guest"));
-
-            document.getElementById("hostPinForm").addEventListener("submit", (e) => {
-                e.preventDefault();
-                const entered = document.getElementById("hostPinInput").value.trim();
-                if (entered === HOST_ADMIN_PIN) {
-                    isHostUnlocked = true;
-                    document.getElementById("hostToggleLabel").textContent = "Tracker";
-                    renderHostRoster();
-                    showView("host");
-                } else {
-                    document.getElementById("hostPinError").classList.remove("hidden");
-                }
-            });
-
-            document.getElementById("hostRosterSearchInput").addEventListener("input", () => {
-                renderHostRoster();
-            });
-
+// ... existing code ... -->
             document.getElementById("saveVenueSettingsBtn").addEventListener("click", () => {
-                const venueName = document.getElementById("venueNameInput").value.trim() || DEFAULT_VENUE_SETTINGS.venueName;
+                const ceremonyVenue = document.getElementById("ceremonyVenueInput").value.trim() || DEFAULT_VENUE_SETTINGS.ceremonyVenue;
+                const receptionVenue = document.getElementById("receptionVenueInput").value.trim() || DEFAULT_VENUE_SETTINGS.receptionVenue;
                 const googleMapsUrl = document.getElementById("googleMapsUrlInput").value.trim();
                 const wazeUrl = document.getElementById("wazeUrlInput").value.trim();
-                localStorage.setItem(VENUE_STORAGE_KEY, JSON.stringify({ venueName, googleMapsUrl, wazeUrl }));
+                localStorage.setItem(VENUE_STORAGE_KEY, JSON.stringify({ ceremonyVenue, receptionVenue, googleMapsUrl, wazeUrl }));
                 applyVenueLinks();
                 const fb = document.getElementById("venueSavedFeedback");
                 fb.classList.remove("opacity-0");

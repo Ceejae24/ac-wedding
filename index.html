@@ -357,57 +357,6 @@
             pointer-events: auto;
         }
 
-        /* Centered Play Button on Prenup Video Poster */
-        #prenupPosterOverlay {
-            position: absolute;
-            inset: 0;
-            z-index: 15;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #14181f;
-            cursor: pointer;
-            touch-action: manipulation;
-            transition: opacity 0.45s ease;
-        }
-
-        .prenup-play-trigger {
-            position: relative;
-            z-index: 20;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 12px 24px;
-            border-radius: 9999px;
-            background: rgba(255, 255, 255, 0.94);
-            color: #1E2E45;
-            font-family: 'Montserrat', sans-serif;
-            font-size: clamp(0.65rem, 1.05vw, 0.85rem);
-            font-weight: 700;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
-            transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
-            cursor: pointer;
-        }
-
-        .prenup-play-trigger:hover {
-            transform: scale(1.06);
-            background: #FFFFFF;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
-        }
-
-        @media (max-width: 640px) {
-            .prenup-play-trigger {
-                padding: 8px 16px;
-                gap: 6px;
-                font-size: 0.6rem;
-                letter-spacing: 0.12em;
-            }
-        }
-
         /* Modal Transitions & Custom Scrollbar */
         .modal-backdrop {
             opacity: 0;
@@ -527,22 +476,6 @@
                         referrerpolicy="strict-origin-when-cross-origin"
                         allowfullscreen>
                 </iframe>
-
-                <!-- Clean Custom Thumbnail Poster with Centered Play Button -->
-                <div id="prenupPosterOverlay" role="button" tabindex="0" aria-label="Play Prenup Film">
-                    <img id="prenupPosterImg"
-                         src="https://img.youtube.com/vi/sdcPIzZUryA/maxresdefault.jpg"
-                         onerror="this.onerror=null;this.src='https://img.youtube.com/vi/sdcPIzZUryA/hqdefault.jpg';"
-                         alt="Adrian & Cristine Prenup Film"
-                         class="absolute inset-0 w-full h-full object-cover opacity-90 transition-transform duration-700 hover:scale-105 pointer-events-none">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-black/15 to-black/20 pointer-events-none"></div>
-                    <span class="prenup-play-trigger pointer-events-none">
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current shrink-0" viewBox="0 0 24 24">
-                            <path d="M8 5v14l11-7z"/>
-                        </svg>
-                        <span>Watch Prenup Film</span>
-                    </span>
-                </div>
             </div>
         </section>
     </main>
@@ -1306,20 +1239,12 @@
             const cleanUrl = (url || DEFAULT_PRENUP_VIDEO_URL).trim();
             const ytId = extractYouTubeId(cleanUrl);
             const iframe = document.getElementById("prenupVideoIframe");
-            const poster = document.getElementById("prenupPosterOverlay");
 
             if (ytId) {
                 const autoParam = autoplay ? "1" : "0";
                 iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=${autoParam}&rel=0&modestbranding=1&playsinline=1&controls=1`;
-                document.getElementById("prenupPosterImg").src = `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`;
             } else {
                 iframe.src = cleanUrl;
-            }
-
-            if (autoplay) {
-                poster.style.display = "none";
-            } else {
-                poster.style.display = "flex";
             }
 
             document.getElementById("prenupVideoUrlInput").value = cleanUrl;
@@ -1925,20 +1850,6 @@
 
             renderSearchResults("");
             initEntrance();
-
-            // Prenup Video Tap-to-Play (iOS & Android Friendly)
-            const posterOverlay = document.getElementById("prenupPosterOverlay");
-            const triggerPrenupPlay = () => {
-                const currentUrl = localStorage.getItem(STORAGE_KEYS.VIDEO_URL) || DEFAULT_PRENUP_VIDEO_URL;
-                applyPrenupVideo(currentUrl, true);
-            };
-            posterOverlay.addEventListener("click", triggerPrenupPlay);
-            posterOverlay.addEventListener("keydown", (e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    triggerPrenupPlay();
-                }
-            });
 
             // Modal Triggers
             document.getElementById("openRsvpBtn").addEventListener("click", openRsvpModal);

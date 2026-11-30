@@ -374,6 +374,15 @@
                 left: 34.45%;
                 top: 55.68%;
                 width: 64.18%;
+                height: 7.74%;
+                padding: 4.5% 4%;
+            }
+            .rsvp-body-copy,
+            .rsvp-steps-strip {
+                display: none;
+            }
+        }
+
         /* Prenup Video Frame inside the Bottom Frosted Card */
         .video-overlay-zone {
             position: absolute;
@@ -2357,6 +2366,7 @@
             pullLiveGoogleSheetRsvps(true);
 
             // Auto-open personal guest invitation if ?guest= is in the URL
+            closeRsvpModal();
             const urlParams = new URLSearchParams(window.location.search);
             const deepGuestParam = (urlParams.get("guest") || "").trim();
             if (deepGuestParam) {

@@ -834,24 +834,24 @@
 
             <!-- Unlocked Host Dashboard -->
             <div id="hostDashboardBody" class="hidden p-6 space-y-6">
-                <!-- Live Tally Cards -->
+                <!-- Live Tally Cards (Clickable Status Filters) -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4">
+                    <button type="button" id="filterCardAll" onclick="setHostStatusFilter('all')" class="text-left bg-white rounded-2xl border border-[#1E3250]/10 p-4 cursor-pointer transition-all hover:shadow-md ring-2 ring-[#1E3250]">
                         <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#5C6573]">Total Reserved</p>
                         <p id="statTotalReserved" class="font-serif-editorial text-3xl font-bold text-[#1E3250] mt-1">0</p>
-                    </div>
-                    <div class="bg-emerald-50/80 rounded-2xl border border-emerald-200 p-4">
+                    </button>
+                    <button type="button" id="filterCardConfirmed" onclick="setHostStatusFilter('confirmed')" class="text-left bg-emerald-50/80 rounded-2xl border border-emerald-200 p-4 cursor-pointer transition-all hover:shadow-md">
                         <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-emerald-700">Confirmed</p>
                         <p id="statConfirmed" class="font-serif-editorial text-3xl font-bold text-emerald-800 mt-1">0</p>
-                    </div>
-                    <div class="bg-amber-50/80 rounded-2xl border border-amber-200 p-4">
+                    </button>
+                    <button type="button" id="filterCardPending" onclick="setHostStatusFilter('pending')" class="text-left bg-amber-50/80 rounded-2xl border border-amber-200 p-4 cursor-pointer transition-all hover:shadow-md">
                         <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-700">Pending</p>
                         <p id="statPending" class="font-serif-editorial text-3xl font-bold text-amber-800 mt-1">0</p>
-                    </div>
-                    <div class="bg-rose-50/80 rounded-2xl border border-rose-200 p-4">
+                    </button>
+                    <button type="button" id="filterCardDeclined" onclick="setHostStatusFilter('declined')" class="text-left bg-rose-50/80 rounded-2xl border border-rose-200 p-4 cursor-pointer transition-all hover:shadow-md">
                         <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-rose-700">Declined</p>
                         <p id="statDeclined" class="font-serif-editorial text-3xl font-bold text-rose-800 mt-1">0</p>
-                    </div>
+                    </button>
                 </div>
 
                 <!-- Two-Way Google Sheets Sync + Venue Maps -->
@@ -1111,6 +1111,7 @@
         let rosterState = [];
         let selectedPartyId = null;
         let editingHostPartyId = null;
+        let hostStatusFilter = "all";
         let venueConfig = { ...DEFAULT_VENUES };
         let videoConfig = { ...DEFAULT_VIDEO_CONFIG };
         let isVideoPlaying = false;
@@ -1781,6 +1782,12 @@
             if (!tbody) return;
 
             const filtered = rosterState.filter(p => {
+                if (hostStatusFilter === "confirmed" && p.status !== "confirmed") return false;
+                if (hostStatusFilter === "pending" && p.status !== "pending") return false;
+                if (hostStatusFilter === "declined") {
+                    const hasDeclined = p.status === "declined" || (p.status === "confirmed" && p.attendingGuests.length < p.guests.length);
+                    if (!hasDeclined) return false;
+                }
                 if (!filter) return true;
                 return p.partyLabel.toLowerCase().includes(filter)
                     || p.guests.some(g => g.toLowerCase().includes(filter))
@@ -1835,6 +1842,29 @@
                     </tr>
                 `;
             }).join("");
+        }
+
+        function setHostStatusFilter(status) {
+            hostStatusFilter = (hostStatusFilter === status && status !== "all") ? "all" : status;
+
+            const cardMap = {
+                all: { id: "filterCardAll", ring: "ring-2 ring-[#1E3250]" },
+                confirmed: { id: "filterCardConfirmed", ring: "ring-2 ring-emerald-600" },
+                pending: { id: "filterCardPending", ring: "ring-2 ring-amber-600" },
+                declined: { id: "filterCardDeclined", ring: "ring-2 ring-rose-600" }
+            };
+
+            Object.entries(cardMap).forEach(([key, cfg]) => {
+                const el = document.getElementById(cfg.id);
+                if (!el) return;
+                el.classList.remove("ring-2", "ring-[#1E3250]", "ring-emerald-600", "ring-amber-600", "ring-rose-600");
+                if (key === hostStatusFilter) {
+                    cfg.ring.split(" ").forEach(cls => el.classList.add(cls));
+                }
+            });
+
+            renderHostRosterTable();
+            document.getElementById("hostRosterTbody")?.closest(".overflow-x-auto")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
 
         function startEditParty(partyId) {

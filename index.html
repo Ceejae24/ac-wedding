@@ -753,6 +753,13 @@
                                     </button>
                                     <button id="successDownloadIcsBtn"
                                             type="button"
+                                            class="py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-wedding-navy text-[11px] font-semibold flex items-center justify-center gap-1.5 border border-stone-200 transition cursor-pointer">
+                                        <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                                        <span>Add to Calendar</span>
+                                    </button>
+                                </div>
+                            </div>
+
                             <div class="flex flex-wrap items-center justify-center gap-3 pt-2 border-t border-stone-100">
                                 <button id="editConfirmedRsvpBtn"
                                         type="button"
@@ -897,6 +904,20 @@
                             </div>
                             <div class="grid grid-cols-2 gap-2">
                                 <input id="newPrimaryFirstInput" type="text" placeholder="Primary First Name" class="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                                <input id="newPrimaryLastInput" type="text" placeholder="Primary Surname" class="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input id="newPlusOneInput" type="text" placeholder="Partner / Spouse (Optional)" class="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                                <input id="newPartyLabelInput" type="text" placeholder="Party Label (Optional)" class="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-stone-300 text-xs focus:outline-none focus:border-wedding-navy">
+                            </div>
+                            <div id="extraFamilyMembersContainer" class="space-y-2"></div>
+                            <button id="addPartyBtn"
+                                    type="button"
+                                    class="w-full py-2.5 rounded-xl bg-wedding-navy hover:bg-wedding-slate text-white text-xs font-semibold tracking-wider uppercase transition cursor-pointer">
+                                + Add Reserved Party
+                            </button>
+                        </div>
+
                         <!-- Invited Roster with Search, Wishes Filter, Edit & CSV Export -->
                         <div class="bg-white rounded-2xl p-4 border border-stone-200/80 space-y-2.5">
                             <div class="flex items-center justify-between gap-2">

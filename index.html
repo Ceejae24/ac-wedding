@@ -137,6 +137,36 @@
             100% { opacity: 0; transform: translateY(-14px) scale(0.7); }
         }
 
+        .preloader-hearts-loader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .preloader-hearts-loader svg {
+            width: 12px;
+            height: 12px;
+            fill: #5A82B0;
+            animation: heartDotBeat 1.4s ease-in-out infinite;
+        }
+
+        .preloader-hearts-loader svg:nth-child(2) {
+            fill: #1E3250;
+            animation-delay: 0.22s;
+        }
+
+        .preloader-hearts-loader svg:nth-child(3) {
+            fill: #5A82B0;
+            animation-delay: 0.44s;
+        }
+
+        @keyframes heartDotBeat {
+            0%, 100% { transform: scale(0.72); opacity: 0.38; }
+            50% { transform: scale(1.18); opacity: 1; }
+        }
+
         /* =========================================================
            FULL-BLEED FLAT-LAY STAGE
         ========================================================= */
@@ -487,28 +517,16 @@
             box-shadow: 0 16px 36px rgba(15, 23, 38, 0.3);
         }
 
-        .music-bars {
-            display: inline-flex;
-            align-items: flex-end;
-            gap: 2px;
-            height: 12px;
+        .music-playing {
+            background: #1E3250 !important;
+            color: #FBF9F5 !important;
+            border-color: #1E3250 !important;
+            animation: musicNotePulse 1.8s ease-in-out infinite;
         }
 
-        .music-bars span {
-            width: 2.5px;
-            height: 4px;
-            background: var(--navy);
-            border-radius: 2px;
-            transition: height 0.2s ease;
-        }
-
-        .music-playing .music-bars span:nth-child(1) { animation: eqBar 0.8s ease-in-out infinite; }
-        .music-playing .music-bars span:nth-child(2) { animation: eqBar 0.6s ease-in-out infinite 0.15s; }
-        .music-playing .music-bars span:nth-child(3) { animation: eqBar 0.9s ease-in-out infinite 0.3s; }
-
-        @keyframes eqBar {
-            0%, 100% { height: 4px; }
-            50% { height: 12px; }
+        @keyframes musicNotePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
         }
 
         /* =========================================================
@@ -662,9 +680,11 @@
             </svg>
         </div>
         <p class="font-serif-editorial text-2xl sm:text-3xl text-[#1E3250] tracking-wide">Adrian &amp; Cristine</p>
-        <p class="text-[11px] uppercase tracking-[0.26em] text-[#5C6573] mt-1.5">06.19.2027 &bull; Manila</p>
-        <div class="w-28 h-[2px] bg-[#1E3250]/12 rounded-full overflow-hidden mt-5">
-            <div class="h-full w-1/2 bg-[#1E3250]/65 rounded-full animate-pulse"></div>
+        <p class="text-[11px] uppercase tracking-[0.26em] text-[#5C6573] mt-1.5">06.19.2027</p>
+        <div class="preloader-hearts-loader" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
         </div>
     </div>
 
@@ -753,10 +773,8 @@
          FLOATING AMBIENT MUSIC & LIVE COUNTDOWN DOCK
     ========================================================= -->
     <div class="floating-dock">
-        <button type="button" id="ambientMusicBtn" onclick="toggleAmbientMusic()" class="dock-pill w-11 h-11 flex items-center justify-center cursor-pointer" title="Toggle Ambient Wedding Piano" aria-label="Toggle Ambient Wedding Piano">
-            <div class="music-bars" id="musicBars">
-                <span></span><span></span><span></span>
-            </div>
+        <button type="button" id="ambientMusicBtn" onclick="toggleAmbientMusic()" class="dock-pill w-11 h-11 flex items-center justify-center cursor-pointer" title="Play Risk It All (Piano Version)" aria-label="Play Risk It All Piano Version">
+            <i data-lucide="music" class="w-4 h-4"></i>
         </button>
 
         <button type="button" onclick="openRsvpModal('search')" class="dock-pill px-4 py-2.5 flex items-center gap-3 cursor-pointer text-left">
@@ -1018,281 +1036,49 @@
     ========================================================= -->
     <script>
         /* ---------------------------------------------------------
-           1. STORAGE KEYS & DEFAULT CONFIG
-        --------------------------------------------------------- */
-        const STORAGE_KEYS = {
-            ROSTER: "ac_wedding_roster_v7",
-            WEBHOOK: "ac_wedding_webhook_v3",
-            VIDEO: "ac_wedding_video_v4",
-            VENUES: "ac_wedding_venues_v3"
-        };
-
-        const HOST_PASSCODE = "06202016";
-        const WEDDING_DATE_ISO = "2027-06-19T14:00:00+08:00";
-        const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyC9BI_RsSBPtatfFjSMJx7-5Kh3_zBbU4JI1EBW-A00YhsQJaqHvIkQ8antf2U_s1C/exec";
-
-        const DEFAULT_VENUES = {
-            ceremonyName: "Our Lady of Remedios Parish, Malate Church",
-            ceremonyUrl: "https://maps.google.com/?q=Our+Lady+of+Remedios+Parish+Malate+Church+Manila",
-            receptionName: "PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila",
-            receptionUrl: "https://maps.google.com/?q=PCA+Complex+Plaza+Dilao+Canonigo+St+Paco+Manila"
-        };
-
-        const DEFAULT_VIDEO_CONFIG = {
-            type: "youtube",
-            youtubeId: "sdcPIzZUryA",
-            mp4Url: ""
-        };
-
-        /* ---------------------------------------------------------
-           2. COMPLETE GUEST DATABASE (112 PARTIES / 170 SEATS)
-        --------------------------------------------------------- */
-        const DEFAULT_PARTIES = [
-            { id: "p-001", partyLabel: "Girlie Agustin", guests: ["Girlie Agustin"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-002", partyLabel: "Ms. Ami Alba & Mr. Del Alba", guests: ["Ms. Ami Alba", "Mr. Del Alba"], group: "Invited Guest", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-003", partyLabel: "Mr. Arnold Alba", guests: ["Mr. Arnold Alba"], group: "Invited Guest", tableTag: "Table 13", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-004", partyLabel: "Arthur Alba", guests: ["Arthur Alba"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-005", partyLabel: "Mrs. Gen Alba", guests: ["Mrs. Gen Alba"], group: "Invited Guest", tableTag: "Table 13", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-006", partyLabel: "Mrs. Jenny Alba", guests: ["Mrs. Jenny Alba"], group: "Invited Guest", tableTag: "Table 13", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-007", partyLabel: "Mrs. Leleng Alba", guests: ["Mrs. Leleng Alba"], group: "Invited Guest", tableTag: "Table 13", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-008", partyLabel: "Ms. Wilma Amerna & Mr. Marlon Amerna", guests: ["Ms. Wilma Amerna", "Mr. Marlon Amerna"], group: "Cristine's Family Friend", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-009", partyLabel: "Ian Andrew", guests: ["Ian Andrew"], group: "Cristine's Friend", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-010", partyLabel: "Reymel Aquino", guests: ["Reymel Aquino"], group: "Cristine's Family Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-011", partyLabel: "Alecks Aracan", guests: ["Alecks Aracan"], group: "Cristine's Wedding Party", tableTag: "Table 5", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-012", partyLabel: "Ruel Austerio", guests: ["Ruel Austerio"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-013", partyLabel: "Harley Bagos & Nhadine Bagos", guests: ["Harley Bagos", "Nhadine Bagos"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-014", partyLabel: "Kate Baladad", guests: ["Kate Baladad"], group: "Both", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-015", partyLabel: "Brandon Balbada", guests: ["Brandon Balbada"], group: "Cristine's Friend", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-016", partyLabel: "Mrs. Teresita Balbuena & Mr. Fernando Valbuena", guests: ["Mrs. Teresita Balbuena", "Mr. Fernando Valbuena"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-017", partyLabel: "Ina Balilla", guests: ["Ina Balilla"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-018", partyLabel: "Eunice Banares", guests: ["Eunice Banares"], group: "Cristine's Wedding Party", tableTag: "Table 5", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-019", partyLabel: "Michael Bautista & Rachel Bautista", guests: ["Michael Bautista", "Rachel Bautista"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-020", partyLabel: "Jovelleene Beatingo & Ron Briones", guests: ["Jovelleene Beatingo", "Ron Briones"], group: "Cristine's Wedding Party", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-021", partyLabel: "Mr. Narsal Belarmino & Guest", guests: ["Mr. Narsal Belarmino", "Narsal Belarmino's Guest"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-022", partyLabel: "Jayman Bernal", guests: ["Jayman Bernal"], group: "Cristine's Friend", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-023", partyLabel: "Jesus Biagtan & Ligaya Biagtan", guests: ["Jesus Biagtan", "Ligaya Biagtan"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-024", partyLabel: "Jay Ann Bonggot & Jann Dela Paz", guests: ["Jay Ann Bonggot", "Jann Dela Paz"], group: "Cristine's Wedding Party", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-025", partyLabel: "Mathew Bueno", guests: ["Mathew Bueno"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-026", partyLabel: "Jennifer Capati & Family", guests: ["Jennifer Capati", "Jennifer Capati's Guest", "Aki Mamador"], group: "Adrian's Friend", tableTag: "Table 8", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-027", partyLabel: "Atty. Pao Casim", guests: ["Atty. Pao Casim"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-028", partyLabel: "Chris Cometa & Luisa Cometa", guests: ["Chris Cometa", "Luisa Cometa"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-029", partyLabel: "Mr. Christian Cruz", guests: ["Mr. Christian Cruz"], group: "Invited Guest", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-030", partyLabel: "Kimberly Daiz", guests: ["Kimberly Daiz"], group: "Adrian's Friend", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-031", partyLabel: "Clarabelle Dalimit", guests: ["Clarabelle Dalimit"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-032", partyLabel: "Mr. Edward Dangan & Family", guests: ["Mr. Edward Dangan", "Mrs. Jazel Dangan", "Ethan Dangan", "Evan Dangan", "Ellie Dangan"], group: "Adrian's Family Friend", tableTag: "Table 7", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-033", partyLabel: "Isay De Guzman & Timothy De Guzman", guests: ["Isay De Guzman", "Timothy De Guzman"], group: "Adrian's Family Friend", tableTag: "Table 7", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-034", partyLabel: "Virginia Del Rosario", guests: ["Virginia Del Rosario"], group: "Adrian's Friend", tableTag: "Table 8", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-035", partyLabel: "Edward Discaliar & Razel Discaliar", guests: ["Edward Discaliar", "Razel Discaliar"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-036", partyLabel: "Maribeth Doroin", guests: ["Maribeth Doroin"], group: "Adrian's Friend", tableTag: "Table 11", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-037", partyLabel: "Mr. Jabin Ferrera", guests: ["Mr. Jabin Ferrera"], group: "Adrian's Wedding Party", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-038", partyLabel: "Edgar Francisco", guests: ["Edgar Francisco"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-039", partyLabel: "Ronniel Gamboa", guests: ["Ronniel Gamboa"], group: "Adrian's Friend", tableTag: "Table 11", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-040", partyLabel: "Alma Gerarcas", guests: ["Alma Gerarcas"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-041", partyLabel: "Mr. Antonio Geromiano & Guest", guests: ["Mr. Antonio Geromiano", "Antonio Geromiano's Guest"], group: "Invited Guest", tableTag: "Table 2", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-042", partyLabel: "Mr. Edgar Geromiano & Mrs. Annaliza Geromiano", guests: ["Mr. Edgar Geromiano", "Mrs. Annaliza Geromiano"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-043", partyLabel: "Mrs. Michelle Gobot & Mr. Lito Gobot", guests: ["Mrs. Michelle Gobot", "Mr. Lito Gobot"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-044", partyLabel: "Joana Grospe", guests: ["Joana Grospe"], group: "Invited Guest", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-045", partyLabel: "Jomari Gulayao & Guest", guests: ["Jomari Gulayao", "Jomari Gulayao's Guest"], group: "Adrian's Wedding Party", tableTag: "Table 11", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-046", partyLabel: "Samuel Hermosura", guests: ["Samuel Hermosura"], group: "Adrian's Wedding Party", tableTag: "Table 11", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-047", partyLabel: "Alicia Higashi & Mr. Lee Quintangon", guests: ["Alicia Higashi", "Mr. Lee Quintangon"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-048", partyLabel: "Mrs. Myra Ignacio & Mr. Ronnie Salvador", guests: ["Mrs. Myra Ignacio", "Mr. Ronnie Salvador"], group: "Both", tableTag: "Table 10", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-049", partyLabel: "Azumi Iwai & Jim Aquino", guests: ["Azumi Iwai", "Jim Aquino"], group: "Cristine's Wedding Party", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-050", partyLabel: "Sofia Jeffers & Family", guests: ["Sofia Jeffers", "Sofia Jeffers's Guest", "Miguel Jeffers"], group: "Cristine's Family Friend", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-051", partyLabel: "Mrs. Jlyn Michelle Johnson & Family", guests: ["Mrs. Jlyn Michelle Johnson", "Mr. Tom Johnson", "Makena Johnson", "Kimari Johnson", "Issabela Johnson"], group: "Cristine's Family", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-052", partyLabel: "Imelda Lacdao", guests: ["Imelda Lacdao"], group: "Adrian's Friend", tableTag: "Table 8", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-053", partyLabel: "Dante Lastrilla & Christy Lastrilla", guests: ["Dante Lastrilla", "Christy Lastrilla"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-054", partyLabel: "Arnold Laudato & Family", guests: ["Arnold Laudato", "Linda Laudato", "Ben Laudato"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-055", partyLabel: "Althea Liu", guests: ["Althea Liu"], group: "Adrian's Wedding Party", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-056", partyLabel: "Mary Grace Llantero & Michael Porcincula", guests: ["Mary Grace Llantero", "Michael Porcincula"], group: "Cristine's Wedding Party", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-057", partyLabel: "Angelica Lozada", guests: ["Angelica Lozada"], group: "Both", tableTag: "Table 5", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-058", partyLabel: "Maecee Lu & Guest", guests: ["Maecee Lu", "Maecee Lu's Guest"], group: "Cristine's Wedding Party", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-059", partyLabel: "Clariben Magnayon", guests: ["Clariben Magnayon"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-060", partyLabel: "Eya Manabat", guests: ["Eya Manabat"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-061", partyLabel: "Nanding Manabat", guests: ["Nanding Manabat"], group: "Cristine's Family", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-062", partyLabel: "Jonathan Mananes", guests: ["Jonathan Mananes"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-063", partyLabel: "Raffy Mangubat", guests: ["Raffy Mangubat"], group: "Cristine's Friend", tableTag: "Table 5", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-064", partyLabel: "Ms. Jheck Modales", guests: ["Ms. Jheck Modales"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-065", partyLabel: "Mr. Danilo Mojica & Ms. Kimberly Dais", guests: ["Mr. Danilo Mojica", "Ms. Kimberly Dais"], group: "Adrian's Wedding Party", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-066", partyLabel: "Mrs. Jhena Morato", guests: ["Mrs. Jhena Morato"], group: "Adrian's Family Friend", tableTag: "Table 7", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-067", partyLabel: "Allan Mike Natividad", guests: ["Allan Mike Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-068", partyLabel: "Diana Natividad", guests: ["Diana Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-069", partyLabel: "Gem Natividad", guests: ["Gem Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-070", partyLabel: "Iking Natividad & Jane Natividad", guests: ["Iking Natividad", "Jane Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-071", partyLabel: "Katherine Natividad", guests: ["Katherine Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-072", partyLabel: "Marlene Natividad", guests: ["Marlene Natividad"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-073", partyLabel: "Tina Natividad & Kagawad", guests: ["Tina Natividad", "Kagawad"], group: "Invited Guest", tableTag: "Table 9", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-074", partyLabel: "Melchor Nelmida & Criselda Nelmida", guests: ["Melchor Nelmida", "Criselda Nelmida"], group: "Adrian's Family Friend", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-075", partyLabel: "Bianca Oruga & Earl Oruga", guests: ["Bianca Oruga", "Earl Oruga"], group: "Cristine's Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-076", partyLabel: "Andrei Pacheco", guests: ["Andrei Pacheco"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-077", partyLabel: "Ms. Cha Parra", guests: ["Ms. Cha Parra"], group: "Invited Guest", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-078", partyLabel: "Mr. Ranel Posia", guests: ["Mr. Ranel Posia"], group: "Adrian's Wedding Party", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-079", partyLabel: "Matthew Quirante", guests: ["Matthew Quirante"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-080", partyLabel: "Abi Ramos & Ejay Pega", guests: ["Abi Ramos", "Ejay Pega"], group: "Cristine's Wedding Party", tableTag: "Table 5", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-081", partyLabel: "Jerry Relano & Nelly Relano", guests: ["Jerry Relano", "Nelly Relano"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-082", partyLabel: "Bianca Rellora", guests: ["Bianca Rellora"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-083", partyLabel: "Arnessa Resueno", guests: ["Arnessa Resueno"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-084", partyLabel: "Dhell Rosal", guests: ["Dhell Rosal"], group: "Adrian's Friend", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-085", partyLabel: "Andria Rosales", guests: ["Andria Rosales"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-086", partyLabel: "Nichole Sales & Arjie Duma", guests: ["Nichole Sales", "Arjie Duma"], group: "Invited Guest", tableTag: "Table 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-087", partyLabel: "Primo Sarancalao", guests: ["Primo Sarancalao"], group: "Invited Guest", tableTag: "VIP 4", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-088", partyLabel: "Mrs. Rose Sargan & Guest", guests: ["Mrs. Rose Sargan", "Rose Sargan's Guest"], group: "Invited Guest", tableTag: "Table 2", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-089", partyLabel: "Jim Siaron", guests: ["Jim Siaron"], group: "Invited Guest", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-090", partyLabel: "Cristine Sicson & Adrian Agustin", guests: ["Cristine Sicson", "Adrian Agustin"], group: "Bride & Groom", tableTag: "MAIN", status: "pending", attendingGuests: [], contact: "adrianagustin1920@gmail.com", message: "" },
-            { id: "p-091", partyLabel: "Czedrick Sicson", guests: ["Czedrick Sicson"], group: "Invited Guest", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-092", partyLabel: "Ella Sicson", guests: ["Ella Sicson"], group: "Invited Guest", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-093", partyLabel: "Jhun Sicson", guests: ["Jhun Sicson"], group: "Invited Guest", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-094", partyLabel: "Mina Sicson", guests: ["Mina Sicson"], group: "Invited Guest", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-095", partyLabel: "Mr. Mintherey Sicson", guests: ["Mr. Mintherey Sicson"], group: "Cristine's Family", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-096", partyLabel: "Thery Sicson", guests: ["Thery Sicson"], group: "Invited Guest", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-097", partyLabel: "Mr. Gerry Sumalinog & Ms. Nerissa Sarangay", guests: ["Mr. Gerry Sumalinog", "Ms. Nerissa Sarangay"], group: "Invited Guest", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-098", partyLabel: "Ms. Ailene Tabagan", guests: ["Ms. Ailene Tabagan"], group: "Invited Guest", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-099", partyLabel: "Chito Tanega", guests: ["Chito Tanega"], group: "Invited Guest", tableTag: "Table 10", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-100", partyLabel: "Joyce Ann Tanega", guests: ["Joyce Ann Tanega"], group: "Invited Guest", tableTag: "Table 10", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-101", partyLabel: "Lyla Tanega & Family", guests: ["Lyla Tanega", "Jason Tanega", "Kiel Tanega"], group: "Adrian's Family", tableTag: "Table 10", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-102", partyLabel: "Jennifer Tiburcio", guests: ["Jennifer Tiburcio"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-103", partyLabel: "Mrs. Jas Tizon & Guest", guests: ["Mrs. Jas Tizon", "Jas Tizon's Guest"], group: "Invited Guest", tableTag: "Table 11", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-104", partyLabel: "Kyce Tizon & Chrisanta Valencia", guests: ["Kyce Tizon", "Chrisanta Valencia"], group: "Adrian's Wedding Party", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-105", partyLabel: "Ms. Camille Triumpo & Mr. Joshua Camangyan", guests: ["Ms. Camille Triumpo", "Mr. Joshua Camangyan"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-106", partyLabel: "Abby Ursua", guests: ["Abby Ursua"], group: "Invited Guest", tableTag: "Table 5", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-107", partyLabel: "Ms. Maki Van Eker & Mr. Lyle Fontelo", guests: ["Ms. Maki Van Eker", "Mr. Lyle Fontelo"], group: "Invited Guest", tableTag: "Table 1", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-108", partyLabel: "George Villaflor", guests: ["George Villaflor"], group: "Invited Guest", tableTag: "VIP 2", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-109", partyLabel: "Badeth Villanueva", guests: ["Badeth Villanueva"], group: "Invited Guest", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-110", partyLabel: "Angeline Villaruel & Guest", guests: ["Angeline Villaruel", "Angeline Villaruel's Guest"], group: "Adrian's Friend", tableTag: "", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-111", partyLabel: "Mr. Jovenal Ylarde", guests: ["Mr. Jovenal Ylarde"], group: "Invited Guest", tableTag: "Table 3", status: "pending", attendingGuests: [], contact: "", message: "" },
-            { id: "p-112", partyLabel: "Carina Zamesa & Family", guests: ["Carina Zamesa", "Borsi Zamesa", "Borsia Zamesa", "Fiel Zamesa", "Prisca Zamesa"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], contact: "", message: "" }
-        ];
-
-        /* ---------------------------------------------------------
-           3. STATE MANAGEMENT
-        --------------------------------------------------------- */
-        let rosterState = [];
-        let selectedPartyId = null;
-        let editingHostPartyId = null;
-        let hostStatusFilter = "all";
-        let venueConfig = { ...DEFAULT_VENUES };
-        let videoConfig = { ...DEFAULT_VIDEO_CONFIG };
-        let isVideoPlaying = false;
-        let isVideoMuted = false;
-
-        function getWebhookUrl() {
-            const saved = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
-            return (saved && saved.trim()) ? saved.trim() : DEFAULT_WEBHOOK_URL;
-        }
-
-        function loadState() {
-            try {
-                const savedRoster = localStorage.getItem(STORAGE_KEYS.ROSTER);
-                const parsed = savedRoster ? JSON.parse(savedRoster) : null;
-                rosterState = (Array.isArray(parsed) && parsed.length > 0) ? parsed : structuredClone(DEFAULT_PARTIES);
-            } catch (e) {
-                rosterState = structuredClone(DEFAULT_PARTIES);
-            }
-
-            try {
-                const savedVenues = localStorage.getItem(STORAGE_KEYS.VENUES);
-                if (savedVenues) venueConfig = { ...DEFAULT_VENUES, ...JSON.parse(savedVenues) };
-            } catch (e) {}
-
-            try {
-                const savedVideo = localStorage.getItem(STORAGE_KEYS.VIDEO);
-                if (savedVideo) videoConfig = { ...DEFAULT_VIDEO_CONFIG, ...JSON.parse(savedVideo) };
-            } catch (e) {}
-
-            applyVenueConfigToUi();
-        }
-
-        function saveRosterState() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.ROSTER, JSON.stringify(rosterState));
-            } catch (e) {}
-        }
-
-        function showToast(msg) {
-            const banner = document.getElementById("toastBanner");
-            const label = document.getElementById("toastMessage");
-            if (!banner || !label) return;
-            label.textContent = msg;
-            banner.classList.add("show");
-            setTimeout(() => banner.classList.remove("show"), 2800);
-        }
-
-        /* ---------------------------------------------------------
-           4. COUNTDOWN TIMER
-        --------------------------------------------------------- */
-        function updateCountdown() {
-            const target = new Date(WEDDING_DATE_ISO).getTime();
-            const now = Date.now();
-            const diff = Math.max(0, target - now);
-
-            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-            const mins = Math.floor((diff / (1000 * 60)) % 60);
-
-            const el = document.getElementById("countdownTimerText");
-            if (el) {
-                el.textContent = diff === 0
-                    ? "Today Is Our Wedding Day!"
-                    : `${days}d ${hours}h ${mins}m Until I Do`;
-            }
-        }
-
-        /* ---------------------------------------------------------
-           5. AUTOMATIC SOLO PIANO ("CAN'T HELP FALLING IN LOVE")
+           5. SOLO PIANO ("RISK IT ALL" — PIANO VERSION, CLICK TO PLAY)
         --------------------------------------------------------- */
         let audioCtx = null;
         let pianoTimer = null;
         let isMusicPlaying = false;
-        let userManuallyPausedMusic = false;
+        let userManuallyPausedMusic = true;
         let pianoStepIndex = 0;
 
-        // Expressive solo piano arrangement of "Can't Help Falling in Love" (Key of F Major, 6/8 waltz feel)
-        const CANT_HELP_FALLING_IN_LOVE = [
-            // "Wise men say..." (F - Am - Dm)
-            { m: 349.23, h: [174.61, 220.00, 261.63], d: 3 }, // F4 ("Wise")
-            { m: 523.25, h: [174.61, 261.63], d: 3 },         // C5 ("men")
-            { m: 349.23, h: [220.00, 261.63, 329.63], d: 4 }, // F4 ("say")
-            { m: 392.00, h: [220.00, 329.63], d: 1 },         // G4 ("on-")
-            { m: 440.00, h: [146.83, 220.00, 293.66], d: 3 }, // A4 ("ly")
-            { m: 466.16, h: [146.83, 293.66], d: 3 },         // Bb4 ("fools")
-            { m: 440.00, h: [146.83, 220.00, 293.66], d: 3 }, // A4 ("rush")
-            { m: 392.00, h: [130.81, 196.00, 261.63], d: 5 }, // G4 ("in...")
+        // Expressive solo piano arrangement of "Risk It All" (Key of G Major)
+        const RISK_IT_ALL_PIANO = [
+            // Verse motif — tender arpeggiated G - D/F# - Em7 - Cadd9
+            { m: 392.00, h: [196.00, 293.66, 392.00], d: 2 }, // G4
+            { m: 440.00, h: [196.00, 293.66], d: 2 },         // A4
+            { m: 493.88, h: [196.00, 293.66, 392.00], d: 3 }, // B4
+            { m: 440.00, h: [185.00, 293.66], d: 1.5 },       // A4
+            { m: 392.00, h: [185.00, 293.66, 369.99], d: 3.5 }, // G4
 
-            // "But I can't help..." (Bb - C - Dm - Bb)
-            { m: 261.63, h: [116.54, 174.61, 233.08], d: 3 }, // C4 ("But")
-            { m: 349.23, h: [116.54, 233.08], d: 3 },         // F4 ("I")
-            { m: 392.00, h: [130.81, 196.00, 261.63], d: 3 }, // G4 ("can't")
-            { m: 440.00, h: [146.83, 220.00, 293.66], d: 2 }, // A4 ("help")
-            { m: 466.16, h: [116.54, 174.61, 233.08], d: 2 }, // Bb4 ("fall-")
-            { m: 523.25, h: [116.54, 233.08], d: 2 },         // C5 ("ing")
+            { m: 392.00, h: [164.81, 246.94, 329.63], d: 2 }, // G4
+            { m: 440.00, h: [164.81, 246.94], d: 2 },         // A4
+            { m: 493.88, h: [164.81, 246.94, 392.00], d: 2.5 }, // B4
+            { m: 587.33, h: [130.81, 196.00, 293.66], d: 2.5 }, // D5
+            { m: 493.88, h: [130.81, 196.00, 329.63], d: 3.5 }, // B4
 
-            // "in love with you" (F - C - F)
-            { m: 440.00, h: [174.61, 220.00, 261.63], d: 3 }, // A4 ("in")
-            { m: 392.00, h: [130.81, 196.00, 261.63], d: 3 }, // G4 ("love")
-            { m: 349.23, h: [174.61, 220.00, 261.63], d: 5 }, // F4 ("with you...")
-            { m: 0,      h: [130.81, 196.00, 261.63], d: 2 }, // Gentle breath
+            // Pre-chorus rise — Am7 - Bm7 - Cadd9 - Dsus4
+            { m: 440.00, h: [110.00, 196.00, 261.63], d: 2 }, // A4
+            { m: 493.88, h: [110.00, 196.00], d: 2 },         // B4
+            { m: 523.25, h: [123.47, 220.00, 293.66], d: 2.5 }, // C5
+            { m: 587.33, h: [130.81, 196.00, 329.63], d: 2.5 }, // D5
+            { m: 659.25, h: [146.83, 220.00, 392.00], d: 3.5 }, // E5
 
-            // "Shall I stay..." (F - Am - Dm)
-            { m: 349.23, h: [174.61, 220.00, 261.63], d: 3 }, // F4 ("Shall")
-            { m: 523.25, h: [174.61, 261.63], d: 3 },         // C5 ("I")
-            { m: 349.23, h: [220.00, 261.63, 329.63], d: 4 }, // F4 ("stay?")
-            { m: 392.00, h: [220.00, 329.63], d: 1 },         // G4 ("Would")
-            { m: 440.00, h: [146.83, 220.00, 293.66], d: 3 }, // A4 ("it")
-            { m: 466.16, h: [146.83, 293.66], d: 3 },         // Bb4 ("be")
-            { m: 440.00, h: [146.83, 220.00, 293.66], d: 3 }, // A4 ("a")
-            { m: 392.00, h: [130.81, 196.00, 261.63], d: 5 }, // G4 ("sin...")
+            // Chorus — "I would risk it all..." (G - D - Em7 - Cadd9)
+            { m: 587.33, h: [196.00, 293.66, 392.00], d: 2 }, // D5
+            { m: 659.25, h: [196.00, 293.66], d: 2 },         // E5
+            { m: 739.99, h: [185.00, 293.66, 369.99], d: 2.5 }, // F#5
+            { m: 783.99, h: [185.00, 293.66], d: 2.5 },       // G5
+            { m: 659.25, h: [164.81, 246.94, 392.00], d: 3 }, // E5
+            { m: 587.33, h: [164.81, 246.94], d: 2 },         // D5
 
-            // "If I can't help..." (Bb - C - Dm - Bb)
-            { m: 261.63, h: [116.54, 174.61, 233.08], d: 3 }, // C4 ("If")
-            { m: 349.23, h: [116.54, 233.08], d: 3 },         // F4 ("I")
-            { m: 392.00, h: [130.81, 196.00, 261.63], d: 3 }, // G4 ("can't")
-            { m: 440.00, h: [146.83, 220.00, 293.66], d: 2 }, // A4 ("help")
-            { m: 466.16, h: [116.54, 174.61, 233.08], d: 2 }, // Bb4 ("fall-")
-            { m: 523.25, h: [116.54, 233.08], d: 2 },         // C5 ("ing")
-
-            // "in love with you" (F - C - F)
-            { m: 440.00, h: [174.61, 220.00, 261.63], d: 3 }, // A4 ("in")
-            { m: 392.00, h: [130.81, 196.00, 261.63], d: 3 }, // G4 ("love")
-            { m: 349.23, h: [174.61, 220.00, 261.63], d: 6 }  // F4 ("with you...")
+            { m: 493.88, h: [130.81, 196.00, 293.66], d: 2 }, // B4
+            { m: 587.33, h: [130.81, 196.00], d: 2 },         // D5
+            { m: 493.88, h: [196.00, 293.66, 392.00], d: 2.5 }, // B4
+            { m: 440.00, h: [146.83, 220.00, 369.99], d: 2.5 }, // A4
+            { m: 392.00, h: [196.00, 246.94, 293.66], d: 5 }  // G4
         ];
 
         function triggerPianoNote(freq, startTime, durationSec, peakGain, isMelody = false) {
@@ -1335,14 +1121,14 @@
         function scheduleNextPianoStep() {
             if (!isMusicPlaying || !audioCtx) return;
 
-            const step = CANT_HELP_FALLING_IN_LOVE[pianoStepIndex];
-            const beatSec = 0.44;
+            const step = RISK_IT_ALL_PIANO[pianoStepIndex];
+            const beatSec = 0.42;
             const stepSec = step.d * beatSec;
             const now = audioCtx.currentTime;
 
             if (Array.isArray(step.h)) {
                 step.h.forEach((hFreq, idx) => {
-                    triggerPianoNote(hFreq, now + idx * 0.16, stepSec + 0.5, idx === 0 ? 0.032 : 0.02, false);
+                    triggerPianoNote(hFreq, now + idx * 0.15, stepSec + 0.5, idx === 0 ? 0.032 : 0.02, false);
                 });
             }
 
@@ -1350,7 +1136,7 @@
                 triggerPianoNote(step.m, now + 0.02, stepSec + 0.4, 0.055, true);
             }
 
-            pianoStepIndex = (pianoStepIndex + 1) % CANT_HELP_FALLING_IN_LOVE.length;
+            pianoStepIndex = (pianoStepIndex + 1) % RISK_IT_ALL_PIANO.length;
             pianoTimer = setTimeout(scheduleNextPianoStep, stepSec * 1000);
         }
 
@@ -1368,7 +1154,7 @@
                 const btn = document.getElementById("ambientMusicBtn");
                 if (btn) btn.classList.add("music-playing");
                 scheduleNextPianoStep();
-                if (!silent) showToast("Playing: Can't Help Falling in Love (Piano)");
+                if (!silent) showToast("Playing: Risk It All (Piano Version)");
             } catch (e) {}
         }
 
@@ -1385,7 +1171,7 @@
                 userManuallyPausedMusic = false;
                 if (isMusicPlaying && audioCtx && audioCtx.state === "suspended") {
                     audioCtx.resume();
-                    showToast("Playing: Can't Help Falling in Love (Piano)");
+                    showToast("Playing: Risk It All (Piano Version)");
                 } else {
                     startCantHelpPiano(false);
                 }
@@ -1396,21 +1182,7 @@
         }
 
         function setupAutoPianoListeners() {
-            startCantHelpPiano(true);
-
-            const unlockEvents = ["pointerdown", "touchstart", "mousedown", "keydown", "click"];
-            const onFirstGesture = () => {
-                if (userManuallyPausedMusic) return;
-                if (!isMusicPlaying) {
-                    startCantHelpPiano(true);
-                } else if (audioCtx && audioCtx.state === "suspended") {
-                    audioCtx.resume();
-                }
-                if (audioCtx && audioCtx.state === "running") {
-                    unlockEvents.forEach(evt => window.removeEventListener(evt, onFirstGesture));
-                }
-            };
-            unlockEvents.forEach(evt => window.addEventListener(evt, onFirstGesture));
+            // Starts paused by default — plays only when the guest clicks the music icon
         }
 
         /* ---------------------------------------------------------
@@ -2447,33 +2219,60 @@ function doPost(e) {
 
         function waitForBackgroundAndReveal() {
             const bgImg = document.getElementById("invitationBgImg");
-            // Safety fallback so slow connections never stay stuck indefinitely
-            const safetyTimer = setTimeout(dismissWeddingPreloader, 8000);
+            let isRevealed = false;
+            // Generous fallback so slow connections still never stay locked forever
+            const safetyTimer = setTimeout(() => {
+                if (!isRevealed) {
+                    isRevealed = true;
+                    dismissWeddingPreloader();
+                }
+            }, 15000);
 
-            const revealWhenDecoded = () => {
-                if (bgImg && typeof bgImg.decode === "function") {
+            const revealAfterPaint = () => {
+                if (isRevealed) return;
+                // Wait two animation frames after decode so the GPU/browser finishes painting background.png
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        if (isRevealed) return;
+                        isRevealed = true;
+                        clearTimeout(safetyTimer);
+                        dismissWeddingPreloader();
+                    });
+                });
+            };
+
+            const decodeAndReveal = () => {
+                if (!bgImg) {
+                    revealAfterPaint();
+                    return;
+                }
+                if (typeof bgImg.decode === "function") {
                     bgImg.decode()
                         .catch(() => {})
-                        .finally(() => {
-                            clearTimeout(safetyTimer);
-                            requestAnimationFrame(dismissWeddingPreloader);
-                        });
+                        .finally(revealAfterPaint);
                 } else {
-                    clearTimeout(safetyTimer);
-                    requestAnimationFrame(dismissWeddingPreloader);
+                    revealAfterPaint();
                 }
             };
 
-            if (!bgImg) {
-                revealWhenDecoded();
-                return;
-            }
+            const checkImageReady = () => {
+                if (!bgImg) {
+                    revealAfterPaint();
+                    return;
+                }
+                if (bgImg.complete && bgImg.naturalWidth > 0 && bgImg.naturalHeight > 0) {
+                    decodeAndReveal();
+                } else {
+                    bgImg.addEventListener("load", decodeAndReveal, { once: true });
+                    bgImg.addEventListener("error", revealAfterPaint, { once: true });
+                }
+            };
 
-            if (bgImg.complete && bgImg.naturalWidth > 0) {
-                revealWhenDecoded();
+            if (document.readyState === "complete") {
+                checkImageReady();
             } else {
-                bgImg.addEventListener("load", revealWhenDecoded, { once: true });
-                bgImg.addEventListener("error", revealWhenDecoded, { once: true });
+                window.addEventListener("load", checkImageReady, { once: true });
+                checkImageReady();
             }
         }
 
@@ -2485,7 +2284,7 @@ function doPost(e) {
             setupAutoPianoListeners();
             if (window.lucide) lucide.createIcons();
 
-            // Keep preloader animating continuously until background.png finishes downloading & decoding
+            // Keep preloader animating continuously until background.png finishes downloading, decoding & rendering
             waitForBackgroundAndReveal();
 
             // Automatically sync latest RSVPs from Google Sheets in the background

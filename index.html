@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Adrian & Cristine — June 19, 2027</title>
+    <title>Adrian &amp; Cristine — June 19, 2027</title>
 
     <!-- Open Graph / Social Share Preview -->
     <meta property="og:title" content="Adrian & Cristine — Wedding Invitation">
@@ -281,7 +281,7 @@
             box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
         }
 
-        /* Hide all YouTube native chrome, titles, avatars, and red play buttons */
+        /* Hide YouTube native chrome, titles, and top/bottom edges */
         .yt-crop-stage {
             position: absolute;
             inset: 0;
@@ -295,7 +295,7 @@
             top: 50%;
             left: 50%;
             width: 100%;
-            height: 134%;
+            height: 136%;
             transform: translate(-50%, -50%);
             border: 0;
             pointer-events: none;
@@ -570,7 +570,7 @@
         setTimeout(function () {
             var el = document.getElementById("weddingPreloader");
             if (el) el.classList.add("fade-out");
-        }, 700);
+        }, 650);
     </script>
 
     <!-- Non-Blocking Toast Feedback -->
@@ -831,7 +831,7 @@
                     </div>
                 </div>
 
-                <!-- Two-Way Google Sheets Sync + Venue Maps + Prenup Video Settings -->
+                <!-- Two-Way Google Sheets Sync + Venue Maps -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <!-- Google Sheets 2-Way Sync -->
                     <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 space-y-3">
@@ -938,16 +938,6 @@
             ceremonyUrl: "https://maps.google.com/?q=Our+Lady+of+Remedios+Parish+Malate+Church+Manila",
             receptionName: "PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila",
             receptionUrl: "https://maps.google.com/?q=PCA+Complex+Plaza+Dilao+Canonigo+St+Paco+Manila"
-        };
-
-        const HOST_PASSCODE = "06202016";
-        const WEDDING_DATE_ISO = "2027-06-19T14:00:00+08:00";
-
-        const DEFAULT_VENUES = {
-            ceremonyName: "Holy Mass & Exchange of Vows",
-            ceremonyUrl: "https://maps.google.com/?q=Manila+Cathedral+Intramuros+Manila",
-            receptionName: "Dinner & Evening Celebration",
-            receptionUrl: "https://maps.google.com/?q=Manila+Hotel+One+Rizal+Park+Manila"
         };
 
         const DEFAULT_VIDEO_CONFIG = {
@@ -1218,18 +1208,19 @@
                 };
             }
 
+            stage.innerHTML = `<div id="ytPlayerMount"></div>`;
+
             // Load YouTube IFrame API asynchronously
             if (!window.YT) {
                 const tag = document.createElement("script");
                 tag.src = "https://www.youtube.com/iframe_api";
                 document.head.appendChild(tag);
+            } else if (window.YT && window.YT.Player) {
+                createYtPlayerInstance(vidId);
             }
-
-            stage.innerHTML = `<div id="ytPlayerMount"></div>`;
         }
 
-        window.onYouTubeIframeAPIReady = function () {
-            const vidId = videoConfig.youtubeId || "7qL63g3J2Q4";
+        function createYtPlayerInstance(vidId) {
             ytPlayer = new YT.Player("ytPlayerMount", {
                 videoId: vidId,
                 playerVars: {
@@ -1240,7 +1231,8 @@
                     playsinline: 1,
                     fs: 0,
                     iv_load_policy: 3,
-                    disablekb: 1
+                    disablekb: 1,
+                    origin: window.location.origin
                 },
                 events: {
                     onReady: function () {
@@ -1255,6 +1247,11 @@
                     }
                 }
             });
+        }
+
+        window.onYouTubeIframeAPIReady = function () {
+            const vidId = videoConfig.youtubeId || "7qL63g3J2Q4";
+            createYtPlayerInstance(vidId);
         };
 
         function setVideoUiPlaying(playing) {
@@ -1269,7 +1266,13 @@
 
         function togglePrenupPlayback() {
             if (!ytPlayer || !ytReady) {
-                showToast("Preparing prenup film...");
+                // Fallback direct embed autoplay if API is still initializing
+                const stage = document.getElementById("ytCropStage");
+                const vidId = videoConfig.youtubeId || "7qL63g3J2Q4";
+                if (stage && !isVideoPlaying) {
+                    stage.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+                    setVideoUiPlaying(true);
+                }
                 return;
             }
             if (isVideoPlaying) {
@@ -1487,7 +1490,7 @@
                 ? new Set(party.attendingGuests)
                 : new Set(party.guests);
 
-            const checkboxesHtml = party.guests.map((guestName, idx) => {
+            const checkboxesHtml = party.guests.map(guestName => {
                 const checked = prechecked.has(guestName) ? "checked" : "";
                 return `
                     <label class="flex items-center justify-between p-3.5 rounded-xl bg-[#FBF9F5] border border-[#1E3250]/15 cursor-pointer hover:border-[#1E3250]/40 transition-colors">
@@ -1831,7 +1834,9 @@
 
         function copyInviteLink(partyId) {
             const url = `${window.location.origin}${window.location.pathname}?guest=${encodeURIComponent(partyId)}`;
-            navigator.clipboard?.writeText(url);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url);
+            }
             showToast("Personal invite link copied!");
         }
 
@@ -1942,7 +1947,9 @@ function doPost(e) {
   }
   return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
 }`;
-            navigator.clipboard?.writeText(code);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code);
+            }
             showToast("2-Way Google Apps Script copied to clipboard!");
         }
 
@@ -2034,7 +2041,7 @@ function doPost(e) {
             setTimeout(() => {
                 const preloader = document.getElementById("weddingPreloader");
                 if (preloader) preloader.classList.add("fade-out");
-            }, 600);
+            }, 550);
         });
     </script>
 </body>

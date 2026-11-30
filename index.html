@@ -32,7 +32,7 @@
             padding: 0;
             width: 100%;
             min-height: 100%;
-            background-color: #2E1F14;
+            background-color: #FAF9F6;
             font-family: 'Montserrat', sans-serif;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
@@ -50,7 +50,7 @@
             align-items: center;
             justify-content: center;
             background: radial-gradient(circle at 50% 42%, #FAF9F6 0%, #EFECE6 65%, #E3DDD3 100%);
-            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+            transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.95s ease;
         }
 
         #preloaderOverlay.fade-out {
@@ -165,14 +165,13 @@
             max-width: 100%;
             margin: 0 auto;
             line-height: 0;
+            background-color: #2E1F14;
             opacity: 0;
-            transform: scale(1.01);
-            transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.9s ease;
         }
 
         .canva-artboard-wrapper.is-ready {
             opacity: 1;
-            transform: scale(1);
         }
 
         .invitation-bg-img {
@@ -192,16 +191,16 @@
 
         /* =========================================================
            INTERACTIVE OVERLAY:
-           1) RSVP TEXT + CTA CENTERED INSIDE WHITE CARD
+           1) MAXIMIZED RSVP CARD FILLING THE WHITE PAPER RECTANGLE
            2) PRENUP VIDEO FRAMED CLEANLY INSIDE BOTTOM FROSTED BOX
            ========================================================= */
         .rsvp-overlay-zone {
             position: absolute;
             left: 34.8%;
-            top: 56.6%;
+            top: 55.65%;
             transform: translate(-50%, -50%);
-            width: 63.5%;
-            height: 6.0%;
+            width: 63.2%;
+            height: 6.35%;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -209,67 +208,79 @@
             text-align: center;
             pointer-events: auto;
             z-index: 20;
-            padding: clamp(0.2rem, 0.85vw, 1.1rem) clamp(0.4rem, 1.5vw, 1.8rem);
+            padding: clamp(0.4rem, 1.3vw, 1.6rem) clamp(0.75rem, 2.2vw, 2.6rem);
             background: transparent;
             overflow: hidden;
+        }
+
+        /* Subtle editorial stationery inner border inside the white card */
+        .rsvp-card-frame {
+            width: 100%;
+            height: 100%;
+            border: 1px solid rgba(59, 85, 119, 0.22);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-evenly;
+            padding: clamp(0.35rem, 1.2vw, 1.5rem) clamp(0.6rem, 2vw, 2.4rem);
         }
 
         .rsvp-eyebrow {
             font-family: 'Montserrat', sans-serif;
             font-weight: 600;
-            font-size: clamp(0.36rem, 0.72vw, 0.75rem);
-            letter-spacing: 0.3em;
+            font-size: clamp(0.45rem, 1.05vw, 1.05rem);
+            letter-spacing: 0.34em;
             text-transform: uppercase;
             color: #3B5577;
             margin: 0;
-            line-height: 1.15;
+            line-height: 1.2;
         }
 
         .rsvp-heading {
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-weight: 600;
-            font-size: clamp(0.75rem, 2.05vw, 2.15rem);
-            letter-spacing: 0.06em;
+            font-size: clamp(1.05rem, 3.35vw, 3.45rem);
+            letter-spacing: 0.05em;
             text-transform: uppercase;
             color: #1E2E45;
-            line-height: 1.08;
-            margin: clamp(0.08rem, 0.25vw, 0.3rem) 0;
+            line-height: 1.04;
+            margin: 0;
         }
 
         .rsvp-divider {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.45rem;
-            width: min(55%, 190px);
-            margin: clamp(0.06rem, 0.2vw, 0.25rem) auto;
+            gap: 0.65rem;
+            width: min(64%, 260px);
+            margin: 0 auto;
             color: #3B5577;
         }
 
         .rsvp-divider-line {
             flex: 1;
             height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(59, 85, 119, 0.45), transparent);
+            background: linear-gradient(90deg, transparent, rgba(59, 85, 119, 0.5), transparent);
         }
 
         .rsvp-body-copy {
             font-family: 'Montserrat', sans-serif;
             font-weight: 400;
-            font-size: clamp(0.38rem, 0.76vw, 0.78rem);
-            line-height: 1.38;
+            font-size: clamp(0.46rem, 1.12vw, 1.12rem);
+            line-height: 1.48;
             color: #2C3E57;
-            max-width: 94%;
-            margin: clamp(0.08rem, 0.22vw, 0.28rem) auto;
+            max-width: 92%;
+            margin: 0 auto;
         }
 
         .rsvp-deadline-copy {
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-style: italic;
             font-weight: 600;
-            font-size: clamp(0.45rem, 0.92vw, 0.95rem);
-            line-height: 1.15;
+            font-size: clamp(0.56rem, 1.38vw, 1.38rem);
+            line-height: 1.2;
             color: #243854;
-            margin: clamp(0.08rem, 0.22vw, 0.28rem) 0 clamp(0.2rem, 0.55vw, 0.65rem);
+            margin: 0;
         }
 
         .rsvp-cta-btn {
@@ -277,18 +288,18 @@
             color: #FFFFFF;
             font-family: 'Montserrat', sans-serif;
             font-weight: 600;
-            letter-spacing: 0.18em;
+            letter-spacing: 0.2em;
             text-transform: uppercase;
             border: 1px solid rgba(255, 255, 255, 0.35);
             border-radius: 9999px;
-            box-shadow: 0 8px 20px rgba(28, 45, 70, 0.22), 0 2px 5px rgba(0, 0, 0, 0.12);
-            padding: clamp(0.28rem, 0.75vw, 0.78rem) clamp(0.85rem, 2.1vw, 2.2rem);
-            font-size: clamp(0.42rem, 0.76vw, 0.78rem);
+            box-shadow: 0 10px 24px rgba(28, 45, 70, 0.24), 0 2px 6px rgba(0, 0, 0, 0.12);
+            padding: clamp(0.36rem, 1.1vw, 1.15rem) clamp(1.1rem, 3.1vw, 3.2rem);
+            font-size: clamp(0.5rem, 1.05vw, 1.05rem);
             cursor: pointer;
             transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, background 0.28s ease;
             display: inline-flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: 0.5rem;
             white-space: nowrap;
         }
 
@@ -380,29 +391,34 @@
         @media (max-width: 640px) {
             .rsvp-overlay-zone {
                 left: 34.8%;
-                top: 56.6%;
-                width: 63.5%;
-                height: 6.0%;
-                padding: 0.18rem 0.35rem;
+                top: 55.65%;
+                width: 63.2%;
+                height: 6.35%;
+                padding: 0.28rem 0.42rem;
             }
-            .rsvp-divider {
-                margin: 2px auto;
+            .rsvp-card-frame {
+                padding: 0.25rem 0.45rem;
+            }
+            .rsvp-eyebrow {
+                font-size: 0.42rem;
+                letter-spacing: 0.24em;
+            }
+            .rsvp-heading {
+                font-size: 0.98rem;
             }
             .rsvp-body-copy {
-                font-size: 0.35rem;
-                line-height: 1.24;
+                font-size: 0.42rem;
+                line-height: 1.32;
                 max-width: 96%;
-                margin: 2px auto;
             }
             .rsvp-deadline-copy {
-                font-size: 0.42rem;
-                margin: 2px 0 4px;
+                font-size: 0.5rem;
             }
             .rsvp-cta-btn {
-                padding: 0.24rem 0.72rem;
-                font-size: 0.42rem;
-                letter-spacing: 0.12em;
-                gap: 0.25rem;
+                padding: 0.3rem 0.95rem;
+                font-size: 0.46rem;
+                letter-spacing: 0.14em;
+                gap: 0.3rem;
             }
             .video-overlay-zone {
                 left: 49.8%;
@@ -460,46 +476,46 @@
          2. MAIN INVITATION ARTWORK + INTERACTIVE RSVP & VIDEO OVERLAYS
          ===================================================================== -->
     <main id="invitationMain" class="canva-artboard-wrapper">
-        <!-- Main Invitation Background Image (loads fast background.webp first, falls back to background.png) -->
+        <!-- Main Invitation Background Image (preloaded cleanly before fading out curtain) -->
         <img id="canvaDesignImg"
-             src="background.webp"
              alt="Adrian and Cristine Wedding Invitation — June 19, 2027"
-             class="invitation-bg-img"
-             onerror="if(!this.dataset.triedPng){this.dataset.triedPng='1';this.src='background.png';}else{this.classList.add('hidden');document.getElementById('missingImageFallback').classList.remove('hidden');}">
+             class="invitation-bg-img">
 
         <!-- Helpful Fallback Notice if background image is not in the folder yet -->
         <div id="missingImageFallback" class="hidden missing-image-fallback">
             <p class="font-serif-editorial text-3xl mb-2">Adrian &amp; Cristine — 06.19.2027</p>
             <p class="text-sm text-amber-200/90 max-w-md">
-                Place your invitation image named <code class="bg-black/30 px-1.5 py-0.5 rounded">background.webp</code> or <code class="bg-black/30 px-1.5 py-0.5 rounded">background.png</code> in the same folder as <code class="bg-black/30 px-1.5 py-0.5 rounded">index.html</code> to display the full-bleed invitation design.
+                Place your invitation image named <code class="bg-black/30 px-1.5 py-0.5 rounded">background.png</code> or <code class="bg-black/30 px-1.5 py-0.5 rounded">background.webp</code> in the same folder as <code class="bg-black/30 px-1.5 py-0.5 rounded">index.html</code> to display the full-bleed invitation design.
             </p>
         </div>
 
         <!-- Precision Interactive Overlay Layer -->
         <div class="interactive-overlay-layer">
 
-            <!-- A. Complete RSVP Editorial Section + CTA Button (Centered Inside White Card) -->
+            <!-- A. Complete RSVP Editorial Section + CTA Button (Maximized Inside White Card) -->
             <div class="rsvp-overlay-zone">
-                <p class="rsvp-eyebrow">Kindly Respond</p>
-                <h2 class="rsvp-heading">We Reserve Seats For You</h2>
-                <div class="rsvp-divider" aria-hidden="true">
-                    <span class="rsvp-divider-line"></span>
-                    <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                    </svg>
-                    <span class="rsvp-divider-line"></span>
+                <div class="rsvp-card-frame">
+                    <p class="rsvp-eyebrow">Kindly Respond</p>
+                    <h2 class="rsvp-heading">We Reserve Seats For You</h2>
+                    <div class="rsvp-divider" aria-hidden="true">
+                        <span class="rsvp-divider-line"></span>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                        <span class="rsvp-divider-line"></span>
+                    </div>
+                    <p class="rsvp-body-copy">
+                        We cannot wait to finally say I do! To ensure an unforgettable and elegant evening, our wedding will be a formal, adults-only celebration.
+                    </p>
+                    <p class="rsvp-deadline-copy">Please confirm your attendance on or before April 19, 2027</p>
+                    <button id="openRsvpModalBtn"
+                            type="button"
+                            class="rsvp-cta-btn"
+                            aria-label="Open RSVP Guest List Search">
+                        <span>RSVP Now</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
                 </div>
-                <p class="rsvp-body-copy">
-                    We cannot wait to finally say I do! To ensure an unforgettable and elegant evening, our wedding will be a formal, adults-only celebration.
-                </p>
-                <p class="rsvp-deadline-copy">Please confirm your attendance on or before April 19, 2027</p>
-                <button id="openRsvpModalBtn"
-                        type="button"
-                        class="rsvp-cta-btn"
-                        aria-label="Open RSVP Guest List Search">
-                    <span>RSVP Now</span>
-                    <i data-lucide="arrow-right" class="w-3 h-3"></i>
-                </button>
             </div>
 
             <!-- B. Prenup Video Player Framed Inside the Frosted Glass Box Below the Coffee Cups -->
@@ -1072,62 +1088,69 @@ function doPost(e) {
         }
 
         // =========================================================================
-        // PRELOADER: WAITS UNTIL BACKGROUND IMAGE IS FULLY DOWNLOADED & DECODED
+        // SMOOTH PRELOADER: PRELOADS & DECODES FULL IMAGE BEFORE FADING OUT
         // =========================================================================
         function initEntrance() {
             const preloader = document.getElementById("preloaderOverlay");
             const main = document.getElementById("invitationMain");
             const bgImg = document.getElementById("canvaDesignImg");
-            const statusText = document.getElementById("preloaderStatusText");
+            const fallbackEl = document.getElementById("missingImageFallback");
             const startTime = Date.now();
             const minDisplayMs = 1500;
             let revealed = false;
 
-            function revealInvitation() {
+            function revealInvitation(foundSrc) {
                 if (revealed) return;
                 revealed = true;
+
+                if (foundSrc && bgImg) {
+                    bgImg.src = foundSrc;
+                } else if (!foundSrc && bgImg && fallbackEl) {
+                    bgImg.classList.add("hidden");
+                    fallbackEl.classList.remove("hidden");
+                }
+
                 const elapsed = Date.now() - startTime;
                 const remaining = Math.max(0, minDisplayMs - elapsed);
+
                 setTimeout(() => {
-                    preloader.classList.add("fade-out");
-                    main.classList.add("is-ready");
+                    // Wait 2 animation frames after assigning src so the full artwork is painted before curtain fades
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            main.classList.add("is-ready");
+                            preloader.classList.add("fade-out");
+                        });
+                    });
                 }, remaining);
             }
 
-            if (!bgImg) {
-                revealInvitation();
-                return;
-            }
-
-            const slowNoticeTimer = setTimeout(() => {
-                if (!revealed && statusText) {
-                    statusText.textContent = "Account Status: Active • Irrevocable • Eternal";
+            // Preload in memory first so Safari/Chrome never shows a broken/partial frame during src fallback
+            function tryLoadCandidate(urls, index) {
+                if (index >= urls.length) {
+                    revealInvitation(null);
+                    return;
                 }
-            }, 2200);
-
-            function onImageReady() {
-                clearTimeout(slowNoticeTimer);
-                if (typeof bgImg.decode === "function") {
-                    bgImg.decode().then(revealInvitation).catch(revealInvitation);
-                } else {
-                    revealInvitation();
-                }
-            }
-
-            if (bgImg.complete && bgImg.naturalWidth > 0) {
-                onImageReady();
-            } else {
-                bgImg.addEventListener("load", onImageReady);
-                bgImg.addEventListener("error", () => {
-                    if (bgImg.dataset.triedPng === "1") {
-                        clearTimeout(slowNoticeTimer);
-                        revealInvitation();
+                const candidateUrl = urls[index];
+                const loader = new Image();
+                loader.onload = () => {
+                    if (typeof loader.decode === "function") {
+                        loader.decode()
+                            .then(() => revealInvitation(candidateUrl))
+                            .catch(() => revealInvitation(candidateUrl));
+                    } else {
+                        revealInvitation(candidateUrl);
                     }
-                });
+                };
+                loader.onerror = () => {
+                    tryLoadCandidate(urls, index + 1);
+                };
+                loader.src = candidateUrl;
             }
 
-            // Safety fallback (max 18s)
-            setTimeout(revealInvitation, 18000);
+            tryLoadCandidate(["background.webp", "background.png"], 0);
+
+            // Safety fallback (max 25s on slow mobile data)
+            setTimeout(() => revealInvitation("background.png"), 25000);
         }
 
         // =========================================================================

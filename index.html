@@ -1,3 +1,4 @@
+<!-- Adrian & Cristine — June 19, 2027 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -172,7 +173,7 @@
         }
 
         /* =========================================================
-           FULL-BLEED FLAT-LAY STAGE (EDGE-TO-EDGE FULL WIDTH)
+           FULL-BLEED FLAT-LAY STAGE
         ========================================================= */
         .invitation-stage {
             position: relative;
@@ -180,6 +181,7 @@
             max-width: 100%;
             margin: 0 auto;
             overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.55);
             background-color: #36261B;
         }
 
@@ -193,7 +195,7 @@
         }
 
         /* =========================================================
-           RSVP CARD OVERLAY ZONE (MAXIMIZED TEXT ON WHITE STATIONERY CARD)
+           RSVP CARD OVERLAY ZONE (CENTERED ON WHITE STATIONERY CARD)
         ========================================================= */
         .rsvp-overlay-zone {
             position: absolute;
@@ -523,7 +525,7 @@
         }
 
         /* =========================================================
-           FLOATING DOCK (MUSIC LOGO + LIVE COUNTDOWN)
+           FLOATING DOCK (AMBIENT MUSIC + LIVE COUNTDOWN)
         ========================================================= */
         .floating-dock {
             position: fixed;
@@ -607,7 +609,7 @@
         .modal-sheet {
             position: relative;
             width: 100%;
-            max-width: 720px;
+            max-width: 740px;
             max-height: 92vh;
             overflow-y: auto;
             background: var(--paper);
@@ -631,7 +633,6 @@
             border-radius: 9999px;
         }
 
-        /* Formal Stationery Place Card Styling */
         .formal-place-card {
             position: relative;
             background: linear-gradient(180deg, #FFFFFF 0%, #FBF9F5 100%);
@@ -652,7 +653,7 @@
             color: #FFFFFF;
             padding: 12px 20px;
             border-radius: 9999px;
-            font-size: 0.82rem;
+            font-size: 0.85rem;
             font-weight: 500;
             box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
             display: flex;
@@ -732,7 +733,7 @@
         </div>
     </div>
 
-    <!-- Isolated Entrance Preloader Guard (Waits for background.png paint & never hangs) -->
+    <!-- Safe Preloader Reveal Guard -->
     <script>
         (function () {
             var revealed = false;
@@ -742,52 +743,8 @@
                 var loader = document.getElementById("weddingPreloader");
                 if (loader) loader.classList.add("fade-out");
             }
-
-            function paintAndReveal(imgEl) {
-                var finishPaint = function () {
-                    requestAnimationFrame(function () {
-                        requestAnimationFrame(revealInvitation);
-                    });
-                };
-                if (imgEl && typeof imgEl.decode === "function") {
-                    var decodeRace = setTimeout(finishPaint, 350);
-                    imgEl.decode().then(function () {
-                        clearTimeout(decodeRace);
-                        finishPaint();
-                    }).catch(function () {
-                        clearTimeout(decodeRace);
-                        finishPaint();
-                    });
-                } else {
-                    finishPaint();
-                }
-            }
-
-            function watchBackground() {
-                var bg = document.getElementById("invitationBgImg");
-                if (!bg) {
-                    revealInvitation();
-                    return;
-                }
-                if (bg.complete) {
-                    if (bg.naturalWidth > 0) {
-                        paintAndReveal(bg);
-                    } else {
-                        revealInvitation();
-                    }
-                } else {
-                    bg.addEventListener("load", function () { paintAndReveal(bg); }, { once: true });
-                    bg.addEventListener("error", revealInvitation, { once: true });
-                }
-            }
-
-            if (document.readyState === "loading") {
-                document.addEventListener("DOMContentLoaded", watchBackground);
-            } else {
-                watchBackground();
-            }
-
-            setTimeout(revealInvitation, 7500);
+            window.addEventListener("load", revealInvitation, { once: true });
+            setTimeout(revealInvitation, 6500);
         })();
     </script>
 
@@ -801,17 +758,9 @@
          MAIN EDITORIAL FLAT-LAY INVITATION STAGE
     ========================================================= -->
     <main class="invitation-stage" id="invitationStage">
-        <img
-            id="invitationBgImg"
-            src="background.png"
-            onerror="this.onerror=null;this.src='https://placehold.co/1600x3600/36261B/FBF9F5?text=Adrian+%26+Cristine+Invitation';"
-            alt="Adrian and Cristine Wedding Invitation Flat-lay"
-            class="invitation-bg-img"
-            fetchpriority="high"
-            decoding="async"
-        >
+        <img id="invitationBgImg" src="background.png" onerror="this.onerror=null;this.src='https://placehold.co/1600x3600/36261B/FBF9F5?text=Adrian+%26+Cristine+Invitation';" alt="Adrian and Cristine Wedding Invitation Flat-lay" class="invitation-bg-img" fetchpriority="high" decoding="async">
 
-        <!-- Interactive RSVP Overlay Card (Maximized Text on White Stationery Card) -->
+        <!-- Interactive RSVP Overlay Card (Centered on White Stationery Card) -->
         <section class="rsvp-overlay-zone" aria-label="RSVP Invitation Card">
             <p class="rsvp-kicker">Kindly Respond</p>
             <h1 class="rsvp-heading">WE HAVE RESERVED SEATS FOR YOU</h1>
@@ -877,7 +826,7 @@
     </main>
 
     <!-- =========================================================
-         FLOATING MUSIC ICON & LIVE COUNTDOWN DOCK
+         FLOATING AMBIENT MUSIC & LIVE COUNTDOWN DOCK
     ========================================================= -->
     <div class="floating-dock">
         <button type="button" id="ambientMusicBtn" onclick="toggleAmbientMusic()" class="dock-pill w-11 h-11 flex items-center justify-center cursor-pointer" title="Play Risk It All (Piano Version)" aria-label="Play Risk It All Piano Version">
@@ -909,7 +858,7 @@
                 <div class="flex items-center gap-2.5 sm:gap-3">
                     <!-- Secret Host Console Trigger (Tap Monogram) -->
                     <button type="button" onclick="openHostLogin()" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#F4EFE6] border border-[#1E3250]/15 flex items-center justify-center focus:outline-none shrink-0" aria-label="Adrian and Cristine Monogram">
-                        <img src="logo1.png" alt="A&C" class="w-6 h-6 sm:w-7 sm:h-7 object-contain" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+                        <img src="logo1.png" alt="A & C" class="w-6 h-6 sm:w-7 sm:h-7 object-contain" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
                         <span class="hidden font-serif-editorial italic font-semibold text-sm text-[#1E3250]">A&amp;C</span>
                     </button>
                     <div>
@@ -937,7 +886,6 @@
 
             <!-- TAB 1: FIND INVITATION & FORMAL PLACE CARD RSVP -->
             <div id="findInvitationView" class="p-3.5 sm:p-6">
-                <!-- Search Container -->
                 <div id="guestSearchContainer" class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 sm:p-6 shadow-sm text-center">
                     <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-[#466185] whitespace-nowrap">Guest Seats</p>
                     <h3 class="font-serif-editorial text-[clamp(1.25rem,5.4vw,1.875rem)] font-semibold tracking-[0.03em] uppercase text-[#1E3250] mt-1 whitespace-nowrap">Find Your Invite</h3>
@@ -954,7 +902,6 @@
                     <div id="guestSearchResults" class="mt-4 space-y-2.5 max-h-[52vh] overflow-y-auto pr-0.5"></div>
                 </div>
 
-                <!-- Selected Party Formal Place Card & Seat Pass -->
                 <div id="selectedPartyPanel" class="hidden"></div>
             </div>
 
@@ -973,7 +920,6 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-                        <!-- Ceremony Card -->
                         <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-4 sm:p-5 flex flex-col justify-between gap-4">
                             <div>
                                 <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">2:00 PM &bull; Ceremony</p>
@@ -985,7 +931,6 @@
                             </a>
                         </div>
 
-                        <!-- Reception Card -->
                         <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-4 sm:p-5 flex flex-col justify-between gap-4">
                             <div>
                                 <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">5:00 PM &bull; Reception</p>
@@ -1022,14 +967,14 @@
     </div>
 
     <!-- =========================================================
-         PRIVATE HOST CONSOLE MODAL (TWO-TAB LAYOUT)
+         PRIVATE HOST CONSOLE MODAL (SECRET MONOGRAM TRIGGER)
     ========================================================= -->
     <div class="modal-backdrop" id="hostModalBackdrop" onclick="if(event.target.id==='hostModalBackdrop') closeHostModal()">
         <div class="modal-sheet !max-w-4xl" role="dialog" aria-modal="true" aria-labelledby="hostConsoleTitle">
             <div class="sticky top-0 z-20 bg-[#1E3250] text-white px-5 sm:px-6 py-4 flex items-center justify-between">
                 <div>
-                    <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-sky-200">Host Console</p>
-                    <h2 id="hostConsoleTitle" class="font-serif-editorial text-xl sm:text-2xl font-semibold">Adrian &amp; Cristine &mdash; Guest Manager</h2>
+                    <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-sky-200">Private Host Console</p>
+                    <h2 id="hostConsoleTitle" class="font-serif-editorial text-xl sm:text-2xl font-semibold">Adrian &amp; Cristine &mdash; Guest &amp; Table Manager</h2>
                 </div>
                 <button type="button" onclick="closeHostModal()" class="w-9 h-9 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer" aria-label="Close Host Console">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -1041,24 +986,23 @@
                 <div class="w-12 h-12 rounded-full bg-[#1E3250]/10 text-[#1E3250] flex items-center justify-center mx-auto mb-4">
                     <i data-lucide="lock" class="w-5 h-5"></i>
                 </div>
-                <h3 class="font-serif-editorial text-2xl font-semibold text-[#1E3250]">Host Access</h3>
-                <p class="text-xs text-[#5C6573] mt-1">Enter passcode to view RSVPs, tables, and settings.</p>
-                <input type="password" id="hostPasscodeInput" onkeydown="if(event.key==='Enter') verifyHostPasscode()" placeholder="Passcode" class="mt-4 w-full min-h-[44px] px-4 py-3 rounded-xl border border-[#1E3250]/20 bg-white text-center text-sm tracking-widest">
-                <p id="hostPasscodeError" class="hidden text-xs text-rose-600 font-medium mt-2">Wrong passcode. Try again.</p>
+                <h3 class="font-serif-editorial text-2xl font-semibold text-[#1E3250]">Host Access Required</h3>
+                <p class="text-xs text-[#5C6573] mt-1">Enter your couple passcode to manage guests, tables, maps, and Google Sheets sync.</p>
+                <input type="password" id="hostPasscodeInput" onkeydown="if(event.key==='Enter') verifyHostPasscode()" placeholder="Enter passcode" class="mt-4 w-full min-h-[44px] px-4 py-3 rounded-xl border border-[#1E3250]/20 bg-white text-center text-sm tracking-widest">
+                <p id="hostPasscodeError" class="hidden text-xs text-rose-600 font-medium mt-2">Incorrect passcode. Please try again.</p>
                 <button type="button" onclick="verifyHostPasscode()" class="mt-4 w-full min-h-[44px] py-3 rounded-xl bg-[#1E3250] text-white text-xs font-bold tracking-[0.18em] uppercase hover:bg-[#132136] transition-colors cursor-pointer">
-                    Unlock
+                    Unlock Dashboard
                 </button>
             </div>
 
             <!-- Unlocked Host Dashboard (Two-Tab Layout: RSVP & Settings) -->
             <div id="hostDashboardBody" class="hidden p-4 sm:p-6 space-y-5">
-                <!-- Host Console Navigation Tabs -->
                 <div class="grid grid-cols-2 bg-[#EFEAE1] p-1 rounded-2xl">
                     <button type="button" id="hostTabRsvpBtn" onclick="switchHostTab('rsvp')" class="min-h-[40px] py-2 px-3 sm:px-4 rounded-xl text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer">
-                        Guests &amp; RSVP
+                        RSVP &amp; Guests
                     </button>
                     <button type="button" id="hostTabSettingsBtn" onclick="switchHostTab('settings')" class="min-h-[40px] py-2 px-3 sm:px-4 rounded-xl text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer">
-                        Links &amp; Sync
+                        Settings &amp; Links
                     </button>
                 </div>
 
@@ -1067,15 +1011,15 @@
                     <!-- Live Headcount Summary Cards (Clickable Filter Controls) -->
                     <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5">
                         <button type="button" id="filterCardAll" onclick="setHostStatusFilter('all')" class="bg-white p-3.5 rounded-2xl border border-[#1E3250]/12 hover:border-[#1E3250]/45 transition-all text-left cursor-pointer ring-2 ring-[#1E3250]">
-                            <p class="text-[9px] font-bold tracking-[0.15em] uppercase text-[#5C6573]">Total Seats</p>
+                            <p class="text-[9px] font-bold tracking-[0.15em] uppercase text-[#5C6573]">Total Reserved</p>
                             <p id="statTotalReserved" class="font-serif-editorial text-2xl sm:text-3xl font-bold text-[#1E3250] mt-1">0</p>
                         </button>
                         <button type="button" id="filterCardConfirmed" onclick="setHostStatusFilter('confirmed')" class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-200 hover:border-emerald-400 transition-all text-left cursor-pointer">
-                            <p class="text-[9px] font-bold tracking-[0.15em] uppercase text-emerald-700">Accepted</p>
+                            <p class="text-[9px] font-bold tracking-[0.15em] uppercase text-emerald-700">Confirmed</p>
                             <p id="statConfirmed" class="font-serif-editorial text-2xl sm:text-3xl font-bold text-emerald-800 mt-1">0</p>
                         </button>
                         <button type="button" id="filterCardPending" onclick="setHostStatusFilter('pending')" class="bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200 hover:border-amber-400 transition-all text-left cursor-pointer">
-                            <p class="text-[9px] font-bold tracking-[0.15em] uppercase text-amber-700">No Reply</p>
+                            <p class="text-[9px] font-bold tracking-[0.15em] uppercase text-amber-700">Pending</p>
                             <p id="statPending" class="font-serif-editorial text-2xl sm:text-3xl font-bold text-amber-800 mt-1">0</p>
                         </button>
                         <button type="button" id="filterCardFollowup" onclick="setHostStatusFilter('followup')" class="bg-sky-50/80 p-3.5 rounded-2xl border border-sky-200 hover:border-sky-400 transition-all text-left cursor-pointer">
@@ -1088,7 +1032,7 @@
                         </button>
                     </div>
 
-                    <!-- Table Headcount Summary (Filled vs. Open Seats Before Printing) -->
+                    <!-- Table Headcount Summary -->
                     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Table Headcount (Filled vs. Open)</h4>
@@ -1099,32 +1043,32 @@
 
                     <!-- Guest & Table Seating Manager -->
                     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2.5">
-                            <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Guest List &amp; Tables</h4>
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Guest Roster &amp; Table Seating</h4>
                             <div class="flex flex-wrap gap-2">
-                                <button type="button" onclick="exportRsvpCsv()" class="min-h-[38px] px-3 py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#1E3250] hover:text-white transition-colors cursor-pointer">Export CSV</button>
-                                <button type="button" onclick="printMasterSeatingList()" class="min-h-[38px] px-3 py-2 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#132136] transition-colors cursor-pointer">Print List</button>
+                                <button type="button" onclick="exportRsvpCsv()" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#1E3250] hover:text-white transition-colors cursor-pointer">Export CSV</button>
+                                <button type="button" onclick="printMasterSeatingList()" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#132136] transition-colors cursor-pointer">Print Seating List</button>
                             </div>
                         </div>
 
                         <!-- Add New Party Form -->
                         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-[#1E3250]/10">
-                            <input type="text" id="newPartyLabel" placeholder="Invite / Family Name" class="min-h-[40px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
-                            <input type="text" id="newPartyGuests" placeholder="Guest names (comma separated)" class="min-h-[40px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
-                            <input type="text" id="newPartyTable" placeholder="Table (e.g. VIP 1, Table 3)" class="min-h-[40px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
+                            <input type="text" id="newPartyLabel" placeholder="Party / Household Name" class="min-h-[40px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
+                            <input type="text" id="newPartyGuests" placeholder="Guest Names (comma separated)" class="min-h-[40px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
+                            <input type="text" id="newPartyTable" placeholder="Table # (e.g. VIP 1, Table 3)" class="min-h-[40px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
                             <button type="button" onclick="addNewParty()" class="min-h-[40px] py-2 px-4 rounded-xl bg-emerald-700 text-white text-xs font-bold tracking-[0.14em] uppercase hover:bg-emerald-800 cursor-pointer">+ Add</button>
                         </div>
 
                         <!-- Filter Input -->
-                        <input type="text" id="hostRosterFilter" oninput="renderHostRosterTable()" placeholder="Search name, table, or note..." class="w-full min-h-[40px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
+                        <input type="text" id="hostRosterFilter" oninput="renderHostRosterTable()" placeholder="Filter by guest name, party, wish, or table number..." class="w-full min-h-[40px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
 
                         <!-- Roster Table -->
                         <div class="overflow-x-auto max-h-80 overflow-y-auto border border-[#1E3250]/10 rounded-xl">
                             <table class="w-full text-left border-collapse text-xs">
                                 <thead class="bg-[#F4EFE6] text-[#1E3250] sticky top-0">
                                     <tr>
-                                        <th class="py-2.5 px-3 font-bold uppercase tracking-wider text-[10px]">Guest / Invite</th>
-                                        <th class="py-2.5 px-3 font-bold uppercase tracking-wider text-[10px]">Table</th>
+                                        <th class="py-2.5 px-3 font-bold uppercase tracking-wider text-[10px]">Party &amp; Guests</th>
+                                        <th class="py-2.5 px-3 font-bold uppercase tracking-wider text-[10px]">Table Seating</th>
                                         <th class="py-2.5 px-3 font-bold uppercase tracking-wider text-[10px]">Status</th>
                                         <th class="py-2.5 px-3 font-bold uppercase tracking-wider text-[10px] text-right">Actions</th>
                                     </tr>
@@ -1139,16 +1083,16 @@
                 <div id="hostTabSettingsView" class="hidden space-y-5">
                     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 space-y-3">
                         <div>
-                            <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Direct Guest Link</h4>
-                            <p class="text-[11px] text-[#5C6573] mt-0.5">Opens straight to their seat card on mobile without searching.</p>
+                            <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Personal 1-Tap Guest Link Generator</h4>
+                            <p class="text-[11px] text-[#5C6573] mt-0.5">Ideal for elderly relatives &amp; principal sponsors — opens straight to their reserved seats without typing.</p>
                         </div>
                         <div class="flex flex-col sm:flex-row gap-2">
-                            <select id="hostInvitePartySelect" class="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250] font-medium"></select>
-                            <button type="button" onclick="copySelectedPartyLink()" class="min-h-[42px] py-2 px-4 rounded-xl bg-[#F4EFE6] text-[#1E3250] border border-[#1E3250]/20 text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#1E3250] hover:text-white transition-colors cursor-pointer">
-                                Copy Link
+                            <select id="hostInvitePartySelect" class="flex-1 min-h-[42px] px-3.5 py-2.5 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250] font-medium"></select>
+                            <button type="button" onclick="copySelectedPartyLink()" class="min-h-[42px] py-2.5 px-4 rounded-xl bg-[#F4EFE6] text-[#1E3250] border border-[#1E3250]/20 text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#1E3250] hover:text-white transition-colors cursor-pointer">
+                                Copy Direct Link
                             </button>
-                            <button type="button" onclick="copySelectedPartyChatInvite()" class="min-h-[42px] py-2 px-4 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#132136] transition-colors cursor-pointer">
-                                Copy Chat Invite
+                            <button type="button" onclick="copySelectedPartyChatInvite()" class="min-h-[42px] py-2.5 px-4 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#132136] transition-colors cursor-pointer">
+                                Copy Messenger / Viber Note
                             </button>
                         </div>
                     </div>
@@ -1156,39 +1100,39 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 space-y-3">
                             <div class="flex items-center justify-between gap-2">
-                                <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Google Sheets Sync</h4>
-                                <button type="button" onclick="copyAppsScriptCode()" class="text-[11px] font-semibold text-[#466185] underline hover:text-[#1E3250] cursor-pointer">Copy Script</button>
+                                <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Google Sheets 2-Way Sync</h4>
+                                <button type="button" onclick="copyAppsScriptCode()" class="text-[11px] font-semibold text-[#466185] underline hover:text-[#1E3250] cursor-pointer">Copy 2-Way Script</button>
                             </div>
-                            <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full min-h-[40px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
+                            <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full min-h-[40px] px-3.5 py-2.5 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
                             <div class="grid grid-cols-3 gap-2">
-                                <button type="button" onclick="saveWebhookUrl()" class="min-h-[38px] py-2 px-2 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.12em] uppercase hover:bg-[#132136] cursor-pointer">Save</button>
-                                <button type="button" onclick="pushFullRosterToSheet()" class="min-h-[38px] py-2 px-2 rounded-xl bg-emerald-700 text-white text-[10px] font-bold tracking-[0.12em] uppercase hover:bg-emerald-800 cursor-pointer">Push All</button>
-                                <button type="button" onclick="pullLiveGoogleSheetRsvps(true)" class="min-h-[38px] py-2 px-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] border border-[#1E3250]/20 text-[10px] font-bold tracking-[0.12em] uppercase hover:bg-[#1E3250] hover:text-white cursor-pointer">Pull Sheet</button>
+                                <button type="button" onclick="saveWebhookUrl()" class="min-h-[38px] py-2 px-3 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.12em] uppercase hover:bg-[#132136] cursor-pointer">Save URL</button>
+                                <button type="button" onclick="pushFullRosterToSheet()" class="min-h-[38px] py-2 px-3 rounded-xl bg-emerald-700 text-white text-[10px] font-bold tracking-[0.12em] uppercase hover:bg-emerald-800 cursor-pointer">Push All Rows</button>
+                                <button type="button" onclick="pullLiveGoogleSheetRsvps(true)" class="min-h-[38px] py-2 px-3 rounded-xl bg-[#F4EFE6] text-[#1E3250] border border-[#1E3250]/20 text-[10px] font-bold tracking-[0.12em] uppercase hover:bg-[#1E3250] hover:text-white cursor-pointer">Pull Sheet</button>
                             </div>
                         </div>
 
                         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 space-y-2.5">
-                            <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Venues &amp; Maps</h4>
+                            <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Ceremony &amp; Reception Maps</h4>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <input type="text" id="ceremonyNameInput" placeholder="Ceremony Name" class="min-h-[38px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
-                                <input type="url" id="ceremonyUrlInput" placeholder="Ceremony Map Link" class="min-h-[38px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
+                                <input type="url" id="ceremonyUrlInput" placeholder="Ceremony Google Maps URL" class="min-h-[38px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
                                 <input type="text" id="receptionNameInput" placeholder="Reception Name" class="min-h-[38px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
-                                <input type="url" id="receptionUrlInput" placeholder="Reception Map Link" class="min-h-[38px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
+                                <input type="url" id="receptionUrlInput" placeholder="Reception Google Maps URL" class="min-h-[38px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
                             </div>
                             <button type="button" onclick="saveVenueSettings()" class="w-full min-h-[38px] py-2 px-4 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#132136] cursor-pointer">
-                                Save Venues
+                                Update Venues &amp; Map Links
                             </button>
                         </div>
                     </div>
 
                     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Prenup Film</h4>
-                            <p class="text-[11px] text-[#5C6573]">YouTube link or .mp4 video link</p>
+                            <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Prenup Film Link</h4>
+                            <p class="text-[11px] text-[#5C6573]">Paste any YouTube URL or .mp4 file</p>
                         </div>
                         <div class="flex flex-1 max-w-md gap-2">
                             <input type="url" id="videoUrlInput" placeholder="https://www.youtube.com/watch?v=sdcPIzZUryA" class="flex-1 min-h-[40px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
-                            <button type="button" onclick="saveVideoSettings()" class="min-h-[40px] px-4 py-2 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer">Save</button>
+                            <button type="button" onclick="saveVideoSettings()" class="min-h-[40px] px-4 py-2 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer">Update Film</button>
                         </div>
                     </div>
                 </div>
@@ -1200,7 +1144,7 @@
     <div id="printSeatingSheet" class="hidden"></div>
 
     <!-- =========================================================
-         MAIN APPLICATION JAVASCRIPT
+         APPLICATION JAVASCRIPT
     ========================================================= -->
     <script>
         /* ---------------------------------------------------------
@@ -1232,130 +1176,130 @@
         };
 
         /* ---------------------------------------------------------
-           2. COMPLETE GUEST DATABASE (112 PARTIES / 170 SEATS)
+           2. UPDATED GUEST DATABASE (112 ROWS / 170 SEATS)
         --------------------------------------------------------- */
         const DEFAULT_PARTIES = [
-            { id: "p-001", partyLabel: "Girlie Agustin", guests: ["Girlie Agustin"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-002", partyLabel: "Ms. Ami Alba & Mr. Del Alba", guests: ["Ms. Ami Alba", "Mr. Del Alba"], group: "Invited Guest", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-003", partyLabel: "Mr. Arnold Alba", guests: ["Mr. Arnold Alba"], group: "Invited Guest", tableTag: "Table 13", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-004", partyLabel: "Arthur Alba", guests: ["Arthur Alba"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-005", partyLabel: "Mrs. Gen Alba", guests: ["Mrs. Gen Alba"], group: "Invited Guest", tableTag: "Table 13", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-006", partyLabel: "Mrs. Jenny Alba", guests: ["Mrs. Jenny Alba"], group: "Invited Guest", tableTag: "Table 13", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-007", partyLabel: "Mrs. Leleng Alba", guests: ["Mrs. Leleng Alba"], group: "Invited Guest", tableTag: "Table 13", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-008", partyLabel: "Ms. Wilma Amerna & Mr. Marlon Amerna", guests: ["Ms. Wilma Amerna", "Mr. Marlon Amerna"], group: "Cristine's Family Friend", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-009", partyLabel: "Ian Andrew", guests: ["Ian Andrew"], group: "Cristine's Friend", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-010", partyLabel: "Reymel Aquino", guests: ["Reymel Aquino"], group: "Cristine's Family Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-011", partyLabel: "Alecks Aracan", guests: ["Alecks Aracan"], group: "Cristine's Wedding Party", tableTag: "Table 5", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-012", partyLabel: "Ruel Austerio", guests: ["Ruel Austerio"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-013", partyLabel: "Harley Bagos & Nhadine Bagos", guests: ["Harley Bagos", "Nhadine Bagos"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-014", partyLabel: "Kate Baladad", guests: ["Kate Baladad"], group: "Both", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-015", partyLabel: "Brandon Balbada", guests: ["Brandon Balbada"], group: "Cristine's Friend", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-016", partyLabel: "Mrs. Teresita Balbuena & Mr. Fernando Valbuena", guests: ["Mrs. Teresita Balbuena", "Mr. Fernando Valbuena"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-017", partyLabel: "Ina Balilla", guests: ["Ina Balilla"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-018", partyLabel: "Eunice Banares", guests: ["Eunice Banares"], group: "Cristine's Wedding Party", tableTag: "Table 5", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-019", partyLabel: "Michael Bautista & Rachel Bautista", guests: ["Michael Bautista", "Rachel Bautista"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-020", partyLabel: "Jovelleene Beatingo & Ron Briones", guests: ["Jovelleene Beatingo", "Ron Briones"], group: "Cristine's Wedding Party", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-021", partyLabel: "Mr. Narsal Belarmino & Guest", guests: ["Mr. Narsal Belarmino", "Narsal Belarmino's Guest"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-022", partyLabel: "Jayman Bernal", guests: ["Jayman Bernal"], group: "Cristine's Friend", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-023", partyLabel: "Jesus Biagtan & Ligaya Biagtan", guests: ["Jesus Biagtan", "Ligaya Biagtan"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-024", partyLabel: "Jay Ann Bonggot & Jann Dela Paz", guests: ["Jay Ann Bonggot", "Jann Dela Paz"], group: "Cristine's Wedding Party", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-025", partyLabel: "Mathew Bueno", guests: ["Mathew Bueno"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-026", partyLabel: "Jennifer Capati & Family", guests: ["Jennifer Capati", "Jennifer Capati's Guest", "Aki Mamador"], group: "Adrian's Friend", tableTag: "Table 8", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-027", partyLabel: "Atty. Pao Casim", guests: ["Atty. Pao Casim"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-028", partyLabel: "Chris Cometa & Luisa Cometa", guests: ["Chris Cometa", "Luisa Cometa"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-029", partyLabel: "Mr. Christian Cruz", guests: ["Mr. Christian Cruz"], group: "Invited Guest", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-030", partyLabel: "Kimberly Daiz", guests: ["Kimberly Daiz"], group: "Adrian's Friend", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-031", partyLabel: "Clarabelle Dalimit", guests: ["Clarabelle Dalimit"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-032", partyLabel: "Mr. Edward Dangan & Family", guests: ["Mr. Edward Dangan", "Mrs. Jazel Dangan", "Ethan Dangan", "Evan Dangan", "Ellie Dangan"], group: "Adrian's Family Friend", tableTag: "Table 7", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-033", partyLabel: "Isay De Guzman & Timothy De Guzman", guests: ["Isay De Guzman", "Timothy De Guzman"], group: "Adrian's Family Friend", tableTag: "Table 7", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-034", partyLabel: "Virginia Del Rosario", guests: ["Virginia Del Rosario"], group: "Adrian's Friend", tableTag: "Table 8", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-035", partyLabel: "Edward Discaliar & Razel Discaliar", guests: ["Edward Discaliar", "Razel Discaliar"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-036", partyLabel: "Maribeth Doroin", guests: ["Maribeth Doroin"], group: "Adrian's Friend", tableTag: "Table 11", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-037", partyLabel: "Mr. Jabin Ferrera", guests: ["Mr. Jabin Ferrera"], group: "Adrian's Wedding Party", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-038", partyLabel: "Edgar Francisco", guests: ["Edgar Francisco"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-039", partyLabel: "Ronniel Gamboa", guests: ["Ronniel Gamboa"], group: "Adrian's Friend", tableTag: "Table 11", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-040", partyLabel: "Alma Gerarcas", guests: ["Alma Gerarcas"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-041", partyLabel: "Mr. Antonio Geromiano & Guest", guests: ["Mr. Antonio Geromiano", "Antonio Geromiano's Guest"], group: "Invited Guest", tableTag: "Table 2", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-042", partyLabel: "Mr. Edgar Geromiano & Mrs. Annaliza Geromiano", guests: ["Mr. Edgar Geromiano", "Mrs. Annaliza Geromiano"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-043", partyLabel: "Mrs. Michelle Gobot & Mr. Lito Gobot", guests: ["Mrs. Michelle Gobot", "Mr. Lito Gobot"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-044", partyLabel: "Joana Grospe", guests: ["Joana Grospe"], group: "Invited Guest", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-045", partyLabel: "Jomari Gulayao & Guest", guests: ["Jomari Gulayao", "Jomari Gulayao's Guest"], group: "Adrian's Wedding Party", tableTag: "Table 11", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-046", partyLabel: "Samuel Hermosura", guests: ["Samuel Hermosura"], group: "Adrian's Wedding Party", tableTag: "Table 11", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-047", partyLabel: "Alicia Higashi & Mr. Lee Quintangon", guests: ["Alicia Higashi", "Mr. Lee Quintangon"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-048", partyLabel: "Mrs. Myra Ignacio & Mr. Ronnie Salvador", guests: ["Mrs. Myra Ignacio", "Mr. Ronnie Salvador"], group: "Both", tableTag: "Table 10", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-049", partyLabel: "Azumi Iwai & Jim Aquino", guests: ["Azumi Iwai", "Jim Aquino"], group: "Cristine's Wedding Party", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-050", partyLabel: "Sofia Jeffers & Family", guests: ["Sofia Jeffers", "Sofia Jeffers's Guest", "Miguel Jeffers"], group: "Cristine's Family Friend", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-051", partyLabel: "Mrs. Jlyn Michelle Johnson & Family", guests: ["Mrs. Jlyn Michelle Johnson", "Mr. Tom Johnson", "Makena Johnson", "Kimari Johnson", "Issabela Johnson"], group: "Cristine's Family", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-052", partyLabel: "Imelda Lacdao", guests: ["Imelda Lacdao"], group: "Adrian's Friend", tableTag: "Table 8", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-053", partyLabel: "Dante Lastrilla & Christy Lastrilla", guests: ["Dante Lastrilla", "Christy Lastrilla"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-054", partyLabel: "Arnold Laudato & Family", guests: ["Arnold Laudato", "Linda Laudato", "Ben Laudato"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-055", partyLabel: "Althea Liu", guests: ["Althea Liu"], group: "Adrian's Wedding Party", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-056", partyLabel: "Mary Grace Llantero & Michael Porcincula", guests: ["Mary Grace Llantero", "Michael Porcincula"], group: "Cristine's Wedding Party", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-057", partyLabel: "Angelica Lozada", guests: ["Angelica Lozada"], group: "Both", tableTag: "Table 5", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-058", partyLabel: "Maecee Lu & Guest", guests: ["Maecee Lu", "Maecee Lu's Guest"], group: "Cristine's Wedding Party", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-059", partyLabel: "Clariben Magnayon", guests: ["Clariben Magnayon"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-060", partyLabel: "Eya Manabat", guests: ["Eya Manabat"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-061", partyLabel: "Nanding Manabat", guests: ["Nanding Manabat"], group: "Cristine's Family", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-062", partyLabel: "Jonathan Mananes", guests: ["Jonathan Mananes"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-063", partyLabel: "Raffy Mangubat", guests: ["Raffy Mangubat"], group: "Cristine's Friend", tableTag: "Table 5", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-064", partyLabel: "Ms. Jheck Modales", guests: ["Ms. Jheck Modales"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-065", partyLabel: "Mr. Danilo Mojica & Ms. Kimberly Dais", guests: ["Mr. Danilo Mojica", "Ms. Kimberly Dais"], group: "Adrian's Wedding Party", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-066", partyLabel: "Mrs. Jhena Morato", guests: ["Mrs. Jhena Morato"], group: "Adrian's Family Friend", tableTag: "Table 7", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-067", partyLabel: "Allan Mike Natividad", guests: ["Allan Mike Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-068", partyLabel: "Diana Natividad", guests: ["Diana Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-069", partyLabel: "Gem Natividad", guests: ["Gem Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-070", partyLabel: "Iking Natividad & Jane Natividad", guests: ["Iking Natividad", "Jane Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-071", partyLabel: "Katherine Natividad", guests: ["Katherine Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-072", partyLabel: "Marlene Natividad", guests: ["Marlene Natividad"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-073", partyLabel: "Tina Natividad & Kagawad", guests: ["Tina Natividad", "Kagawad"], group: "Invited Guest", tableTag: "Table 9", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-074", partyLabel: "Melchor Nelmida & Criselda Nelmida", guests: ["Melchor Nelmida", "Criselda Nelmida"], group: "Adrian's Family Friend", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-075", partyLabel: "Bianca Oruga & Earl Oruga", guests: ["Bianca Oruga", "Earl Oruga"], group: "Cristine's Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-076", partyLabel: "Andrei Pacheco", guests: ["Andrei Pacheco"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-077", partyLabel: "Ms. Cha Parra", guests: ["Ms. Cha Parra"], group: "Invited Guest", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-078", partyLabel: "Mr. Ranel Posia", guests: ["Mr. Ranel Posia"], group: "Adrian's Wedding Party", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-079", partyLabel: "Matthew Quirante", guests: ["Matthew Quirante"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-080", partyLabel: "Abi Ramos & Ejay Pega", guests: ["Abi Ramos", "Ejay Pega"], group: "Cristine's Wedding Party", tableTag: "Table 5", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-081", partyLabel: "Jerry Relano & Nelly Relano", guests: ["Jerry Relano", "Nelly Relano"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-082", partyLabel: "Bianca Rellora", guests: ["Bianca Rellora"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-083", partyLabel: "Arnessa Resueno", guests: ["Arnessa Resueno"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-084", partyLabel: "Dhell Rosal", guests: ["Dhell Rosal"], group: "Adrian's Friend", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-085", partyLabel: "Andria Rosales", guests: ["Andria Rosales"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-086", partyLabel: "Nichole Sales & Arjie Duma", guests: ["Nichole Sales", "Arjie Duma"], group: "Invited Guest", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-087", partyLabel: "Primo Sarancalao", guests: ["Primo Sarancalao"], group: "Invited Guest", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-088", partyLabel: "Mrs. Rose Sargan & Guest", guests: ["Mrs. Rose Sargan", "Rose Sargan's Guest"], group: "Invited Guest", tableTag: "Table 2", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-089", partyLabel: "Jim Siaron", guests: ["Jim Siaron"], group: "Invited Guest", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-090", partyLabel: "Cristine Sicson & Adrian Agustin", guests: ["Cristine Sicson", "Adrian Agustin"], group: "Bride & Groom", tableTag: "MAIN", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-091", partyLabel: "Czedrick Sicson", guests: ["Czedrick Sicson"], group: "Invited Guest", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-092", partyLabel: "Ella Sicson", guests: ["Ella Sicson"], group: "Invited Guest", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-093", partyLabel: "Jhun Sicson", guests: ["Jhun Sicson"], group: "Invited Guest", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-094", partyLabel: "Mina Sicson", guests: ["Mina Sicson"], group: "Invited Guest", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-095", partyLabel: "Mr. Mintherey Sicson", guests: ["Mr. Mintherey Sicson"], group: "Cristine's Family", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-096", partyLabel: "Thery Sicson", guests: ["Thery Sicson"], group: "Invited Guest", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-097", partyLabel: "Mr. Gerry Sumalinog & Ms. Nerissa Sarangay", guests: ["Mr. Gerry Sumalinog", "Ms. Nerissa Sarangay"], group: "Invited Guest", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-098", partyLabel: "Ms. Ailene Tabagan", guests: ["Ms. Ailene Tabagan"], group: "Invited Guest", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-099", partyLabel: "Chito Tanega", guests: ["Chito Tanega"], group: "Invited Guest", tableTag: "Table 10", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-100", partyLabel: "Joyce Ann Tanega", guests: ["Joyce Ann Tanega"], group: "Invited Guest", tableTag: "Table 10", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-101", partyLabel: "Lyla Tanega & Family", guests: ["Lyla Tanega", "Jason Tanega", "Kiel Tanega"], group: "Adrian's Family", tableTag: "Table 10", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-102", partyLabel: "Jennifer Tiburcio", guests: ["Jennifer Tiburcio"], group: "Invited Guest", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-103", partyLabel: "Mrs. Jas Tizon & Guest", guests: ["Mrs. Jas Tizon", "Jas Tizon's Guest"], group: "Invited Guest", tableTag: "Table 11", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-104", partyLabel: "Kyce Tizon & Chrisanta Valencia", guests: ["Kyce Tizon", "Chrisanta Valencia"], group: "Adrian's Wedding Party", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-105", partyLabel: "Ms. Camille Triumpo & Mr. Joshua Camangyan", guests: ["Ms. Camille Triumpo", "Mr. Joshua Camangyan"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-106", partyLabel: "Abby Ursua", guests: ["Abby Ursua"], group: "Invited Guest", tableTag: "Table 5", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-107", partyLabel: "Ms. Maki Van Eker & Mr. Lyle Fontelo", guests: ["Ms. Maki Van Eker", "Mr. Lyle Fontelo"], group: "Invited Guest", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-108", partyLabel: "George Villaflor", guests: ["George Villaflor"], group: "Invited Guest", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-109", partyLabel: "Badeth Villanueva", guests: ["Badeth Villanueva"], group: "Invited Guest", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-110", partyLabel: "Angeline Villaruel & Guest", guests: ["Angeline Villaruel", "Angeline Villaruel's Guest"], group: "Adrian's Friend", tableTag: "", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-111", partyLabel: "Mr. Jovenal Ylarde", guests: ["Mr. Jovenal Ylarde"], group: "Invited Guest", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], message: "" },
-            { id: "p-112", partyLabel: "Carina Zamesa & Family", guests: ["Carina Zamesa", "Borsi Zamesa", "Borsia Zamesa", "Fiel Zamesa", "Prisca Zamesa"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], declinedGuests: [], message: "" }
+            { id: "p-001", partyLabel: "Girlie Agustin", guests: ["Girlie Agustin"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-002", partyLabel: "Ms. Ami Alba & Mr. Del Alba", guests: ["Ms. Ami Alba", "Mr. Del Alba"], group: "Unknown", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-003", partyLabel: "Mr. Arnold Alba", guests: ["Mr. Arnold Alba"], group: "Unknown", tableTag: "Table 13", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-004", partyLabel: "Arthur Alba", guests: ["Arthur Alba"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-005", partyLabel: "Mrs. Gen Alba & Mr. Andro Alba", guests: ["Mrs. Gen Alba", "Mr. Andro Alba"], group: "Unknown", tableTag: "Table 13", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-006", partyLabel: "Mrs. Jenny Alba & Mr. Anthonio Alba", guests: ["Mrs. Jenny Alba", "Mr. Anthonio Alba"], group: "Unknown", tableTag: "Table 13", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-007", partyLabel: "Mrs. Leleng Alba", guests: ["Mrs. Leleng Alba"], group: "Unknown", tableTag: "Table 13", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-008", partyLabel: "Ms. Wilma Amerna & Mr. Marlon Amerna", guests: ["Ms. Wilma Amerna", "Mr. Marlon Amerna"], group: "Cristine's Family Friend", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-009", partyLabel: "Ian Andrew", guests: ["Ian Andrew"], group: "Cristine's Friend", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-010", partyLabel: "Reymel Aquino", guests: ["Reymel Aquino"], group: "Cristine's Family Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-011", partyLabel: "Alecks Aracan", guests: ["Alecks Aracan"], group: "Cristine's Wedding Party", tableTag: "Table 5", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-012", partyLabel: "Ruel Austerio", guests: ["Ruel Austerio"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-013", partyLabel: "Harley Bagos & Nhadine Bagos", guests: ["Harley Bagos", "Nhadine Bagos"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-014", partyLabel: "Kate Baladad", guests: ["Kate Baladad"], group: "Both", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-015", partyLabel: "Brandon Balbada", guests: ["Brandon Balbada"], group: "Cristine's Friend", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-016", partyLabel: "Mrs. Teresita Balbuena & Mr. Fernando Valbuena", guests: ["Mrs. Teresita Balbuena", "Mr. Fernando Valbuena"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-017", partyLabel: "Ina Balilla", guests: ["Ina Balilla"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-018", partyLabel: "Eunice Banares", guests: ["Eunice Banares"], group: "Cristine's Wedding Party", tableTag: "Table 5", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-019", partyLabel: "Michael Bautista & Rachel Bautista", guests: ["Michael Bautista", "Rachel Bautista"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-020", partyLabel: "Jovelleene Beatingo & Ron Briones", guests: ["Jovelleene Beatingo", "Ron Briones"], group: "Cristine's Wedding Party", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-021", partyLabel: "Mr. Narsal Belarmino & Guest", guests: ["Mr. Narsal Belarmino", "Guest"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-022", partyLabel: "Jayman Bernal", guests: ["Jayman Bernal"], group: "Cristine's Friend", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-023", partyLabel: "Jesus Biagtan & Ligaya Biagtan", guests: ["Jesus Biagtan", "Ligaya Biagtan"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-024", partyLabel: "Jay Ann Bonggot & Jann Dela Paz", guests: ["Jay Ann Bonggot", "Jann Dela Paz"], group: "Cristine's Wedding Party", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-025", partyLabel: "Mathew Bueno", guests: ["Mathew Bueno"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-026", partyLabel: "Jennifer Capati & Family", guests: ["Jennifer Capati", "Guest", "Aki Mamador"], group: "Adrian's Friend", tableTag: "Table 8", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-027", partyLabel: "Atty. Pao Casim", guests: ["Atty. Pao Casim"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-028", partyLabel: "Chris Cometa & Luisa Cometa", guests: ["Chris Cometa", "Luisa Cometa"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-029", partyLabel: "Mr. Christian Cruz", guests: ["Mr. Christian Cruz"], group: "Unknown", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-030", partyLabel: "Kimberly Daiz", guests: ["Kimberly Daiz"], group: "Adrian's Friend", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-031", partyLabel: "Clarabelle Dalimit", guests: ["Clarabelle Dalimit"], group: "Unknown", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-032", partyLabel: "Mr. Edward Dangan & Family", guests: ["Mr. Edward Dangan", "Mrs. Jazel Dangan", "Ethan", "Evan", "Ellie"], group: "Adrian's Family Friend", tableTag: "Table 7", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-033", partyLabel: "Isay De Guzman & Timothy", guests: ["Isay De Guzman", "Timothy"], group: "Adrian's Family Friend", tableTag: "Table 7", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-034", partyLabel: "Virginia Del Rosario", guests: ["Virginia Del Rosario"], group: "Adrian's Friend", tableTag: "Table 8", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-035", partyLabel: "Edward Discaliar & Razel Discaliar", guests: ["Edward Discaliar", "Razel Discaliar"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-036", partyLabel: "Maribeth Doroin", guests: ["Maribeth Doroin"], group: "Adrian's Friend", tableTag: "Table 11", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-037", partyLabel: "Mr. Jabin Ferrera", guests: ["Mr. Jabin Ferrera"], group: "Adrian's Wedding Party", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-038", partyLabel: "Edgar Francisco", guests: ["Edgar Francisco"], group: "Unknown", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-039", partyLabel: "Ronniel Gamboa", guests: ["Ronniel Gamboa"], group: "Adrian's Friend", tableTag: "Table 11", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-040", partyLabel: "Alma Gerarcas", guests: ["Alma Gerarcas"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-041", partyLabel: "Mr. Antonio Geromiano & Guest", guests: ["Mr. Antonio Geromiano", "Guest"], group: "Unknown", tableTag: "Table 2", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-042", partyLabel: "Mr. Edgar Geromiano & Mrs. Annaliza Geromiano", guests: ["Mr. Edgar Geromiano", "Mrs. Annaliza Geromiano"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-043", partyLabel: "Mrs. Michelle Gobot & Mr. Lito Gobot", guests: ["Mrs. Michelle Gobot", "Mr. Lito Gobot"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-044", partyLabel: "Joana Grospe", guests: ["Joana Grospe"], group: "Unknown", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-045", partyLabel: "Jomari Gulayao & Guest", guests: ["Jomari Gulayao", "Guest"], group: "Adrian's Wedding Party", tableTag: "Table 11", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-046", partyLabel: "Samuel Hermosura", guests: ["Samuel Hermosura"], group: "Adrian's Wedding Party", tableTag: "Table 11", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-047", partyLabel: "Alicia Higashi & Mr. Lee Quintangon", guests: ["Alicia Higashi", "Mr. Lee Quintangon"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-048", partyLabel: "Mrs. Myra Ignacio & Mr. Ronnie Salvador", guests: ["Mrs. Myra Ignacio", "Mr. Ronnie Salvador"], group: "Both", tableTag: "Table 10", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-049", partyLabel: "Azumi Iwai & Jim Aquino", guests: ["Azumi Iwai", "Jim Aquino"], group: "Cristine's Wedding Party", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-050", partyLabel: "Sofia Jeffers & Family", guests: ["Sofia Jeffers", "Guest", "Miguel Jeffers"], group: "Cristine's Family Friend", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-051", partyLabel: "Mrs. Jlyn Michelle Johnson & Family", guests: ["Mrs. Jlyn Michelle Johnson", "Mr. Tom Johnson", "Makena", "Kimari", "Issabela"], group: "Cristine's Family", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-052", partyLabel: "Imelda Lacdao", guests: ["Imelda Lacdao"], group: "Adrian's Friend", tableTag: "Table 8", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-053", partyLabel: "Dante Lastrilla & Christy Lastrilla", guests: ["Dante Lastrilla", "Christy Lastrilla"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-054", partyLabel: "Arnold Laudato & Family", guests: ["Arnold Laudato", "Linda Laudato", "Ben Laudato"], group: "Cristine's Family Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-055", partyLabel: "Althea Liu", guests: ["Althea Liu"], group: "Adrian's Wedding Party", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-056", partyLabel: "Mary Grace Llantero & Michael Porcincula", guests: ["Mary Grace Llantero", "Michael Porcincula"], group: "Cristine's Wedding Party", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-057", partyLabel: "Angelica Lozada", guests: ["Angelica Lozada"], group: "Both", tableTag: "Table 5", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-058", partyLabel: "Maecee Lu & Guest", guests: ["Maecee Lu", "Guest"], group: "Cristine's Wedding Party", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-059", partyLabel: "Clariben Magnayon", guests: ["Clariben Magnayon"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-060", partyLabel: "Eya Manabat", guests: ["Eya Manabat"], group: "Cristine's Family", tableTag: "Table 2", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-061", partyLabel: "Nanding Manabat", guests: ["Nanding Manabat"], group: "Cristine's Family", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-062", partyLabel: "Jonathan Mananes", guests: ["Jonathan Mananes"], group: "Unknown", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-063", partyLabel: "Raffy Mangubat", guests: ["Raffy Mangubat"], group: "Cristine's Friend", tableTag: "Table 5", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-064", partyLabel: "Ms. Jheck Modales", guests: ["Ms. Jheck Modales"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-065", partyLabel: "Mr. Danilo Mojica & Ms. Kimberly Dais", guests: ["Mr. Danilo Mojica", "Ms. Kimberly Dais"], group: "Adrian's Wedding Party", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-066", partyLabel: "Mrs. Jhena Morato", guests: ["Mrs. Jhena Morato"], group: "Adrian's Family Friend", tableTag: "Table 7", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-067", partyLabel: "Allan Mike Natividad", guests: ["Allan Mike Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-068", partyLabel: "Diana Natividad", guests: ["Diana Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-069", partyLabel: "Gem Natividad", guests: ["Gem Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-070", partyLabel: "Iking Natividad & Jane Natividad", guests: ["Iking Natividad", "Jane Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-071", partyLabel: "Katherine Natividad", guests: ["Katherine Natividad"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-072", partyLabel: "Marlene Natividad", guests: ["Marlene Natividad"], group: "Adrian's Family", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-073", partyLabel: "Tina Natividad & Kagawad", guests: ["Tina Natividad", "Kagawad"], group: "Unknown", tableTag: "Table 9", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-074", partyLabel: "Melchor Nelmida & Criselda Nelmida", guests: ["Melchor Nelmida", "Criselda Nelmida"], group: "Adrian's Family Friend", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-075", partyLabel: "Bianca Oruga & Earl Oruga", guests: ["Bianca Oruga", "Earl Oruga"], group: "Cristine's Friend", tableTag: "VIP 1", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-076", partyLabel: "Andrei Pacheco", guests: ["Andrei Pacheco"], group: "Unknown", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-077", partyLabel: "Ms. Cha Parra", guests: ["Ms. Cha Parra"], group: "Unknown", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-078", partyLabel: "Mr. Ranel Posia", guests: ["Mr. Ranel Posia"], group: "Adrian's Wedding Party", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-079", partyLabel: "Matthew Quirante", guests: ["Matthew Quirante"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-080", partyLabel: "Abi Ramos & Ejay Pega", guests: ["Abi Ramos", "Ejay Pega"], group: "Cristine's Wedding Party", tableTag: "Table 5", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-081", partyLabel: "Jerry Relano & Nelly Relano", guests: ["Jerry Relano", "Nelly Relano"], group: "Adrian's Family Friend", tableTag: "VIP 3", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-082", partyLabel: "Bianca Rellora", guests: ["Bianca Rellora"], group: "Cristine's Friend", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-083", partyLabel: "Arnessa Resueno", guests: ["Arnessa Resueno"], group: "Unknown", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-084", partyLabel: "Dhell Rosal", guests: ["Dhell Rosal"], group: "Adrian's Friend", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-085", partyLabel: "Andria Rosales", guests: ["Andria Rosales"], group: "Unknown", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-086", partyLabel: "Nichole Sales & Arjie Duma", guests: ["Nichole Sales", "Arjie Duma"], group: "Unknown", tableTag: "Table 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-087", partyLabel: "Primo Sarancalao", guests: ["Primo Sarancalao"], group: "Unknown", tableTag: "VIP 4", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-088", partyLabel: "Mrs. Rose Sargan & Guest", guests: ["Mrs. Rose Sargan", "Guest"], group: "Unknown", tableTag: "Table 2", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-089", partyLabel: "Jim Siaron", guests: ["Jim Siaron"], group: "Unknown", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-090", partyLabel: "Cristine Sicson & Adrian Agustin", guests: ["Cristine Sicson", "Adrian Agustin"], group: "Unknown", tableTag: "MAIN", status: "pending", attendingGuests: [], declinedGuests: [], contact: "adrianagustin1920@gmail.com", message: "" },
+            { id: "p-091", partyLabel: "Czedrick Sicson", guests: ["Czedrick Sicson"], group: "Unknown", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-092", partyLabel: "Ella Sicson", guests: ["Ella Sicson"], group: "Unknown", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-093", partyLabel: "Jhun Sicson", guests: ["Jhun Sicson"], group: "Unknown", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-094", partyLabel: "Mina Sicson", guests: ["Mina Sicson"], group: "Unknown", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-095", partyLabel: "Mr. Mintherey Sicson", guests: ["Mr. Mintherey Sicson"], group: "Cristine's Family", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-096", partyLabel: "Thery Sicson", guests: ["Thery Sicson"], group: "Unknown", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-097", partyLabel: "Mr. Gerry Sumalinog & Ms. Nerissa Sarangay", guests: ["Mr. Gerry Sumalinog", "Ms. Nerissa Sarangay"], group: "Unknown", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-098", partyLabel: "Ms. Ailene Tabagan", guests: ["Ms. Ailene Tabagan"], group: "Unknown", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-099", partyLabel: "Chito Tanega", guests: ["Chito Tanega"], group: "Unknown", tableTag: "Table 10", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-100", partyLabel: "Joyce Ann Tanega", guests: ["Joyce Ann Tanega"], group: "Unknown", tableTag: "Table 10", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-101", partyLabel: "Lyla Tanega & Family", guests: ["Lyla Tanega", "Jason Tanega", "Kiel Tanega"], group: "Adrian's Family", tableTag: "Table 10", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-102", partyLabel: "Jennifer Tiburcio", guests: ["Jennifer Tiburcio"], group: "Unknown", tableTag: "Table 6", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-103", partyLabel: "Mrs. Jas Tizon & Guest", guests: ["Mrs. Jas Tizon", "Guest"], group: "Unknown", tableTag: "Table 11", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-104", partyLabel: "Kyce Tizon & Chrisanta Valencia", guests: ["Kyce Tizon", "Chrisanta Valencia"], group: "Adrian's Wedding Party", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-105", partyLabel: "Ms. Camille Triumpo & Mr. Joshua Camangyan", guests: ["Ms. Camille Triumpo", "Mr. Joshua Camangyan"], group: "Adrian's Friend", tableTag: "Table 12", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-106", partyLabel: "Abby Ursua", guests: ["Abby Ursua"], group: "Unknown", tableTag: "Table 5", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-107", partyLabel: "Ms. Maki Van Eker & Mr. Lyle Fontelo", guests: ["Ms. Maki Van Eker", "Mr. Lyle Fontelo"], group: "Unknown", tableTag: "Table 1", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-108", partyLabel: "George Villaflor", guests: ["George Villaflor"], group: "Unknown", tableTag: "VIP 2", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-109", partyLabel: "Badeth Villanueva", guests: ["Badeth Villanueva"], group: "Unknown", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-110", partyLabel: "Angeline Villaruel & Guest", guests: ["Angeline Villaruel", "Guest"], group: "Adrian's Friend", tableTag: "Table 8", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-111", partyLabel: "Mr. Jovenal Ylarde", guests: ["Mr. Jovenal Ylarde"], group: "Unknown", tableTag: "Table 3", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" },
+            { id: "p-112", partyLabel: "Carina Zamesa & Family", guests: ["Carina Zamesa", "Borsi Zamesa", "Borsia Zamesa", "Fiel Zamesa", "Prisca"], group: "Adrian's Family", tableTag: "Table 9", status: "pending", attendingGuests: [], declinedGuests: [], contact: "", message: "" }
         ];
 
         /* ---------------------------------------------------------
-           3. STATE MANAGEMENT & ROBUST DECLINE NORMALIZATION
+           3. STATE MANAGEMENT & NORMALIZATION
         --------------------------------------------------------- */
         let rosterState = [];
         let selectedPartyId = null;
         let memberAttendanceDraft = {};
-        let partyOverallDraft = "accept"; // "accept" | "decline"
+        let partyOverallDraft = "accept";
         let pendingDeclineConfirmPartyId = null;
         let editingHostPartyId = null;
         let hostStatusFilter = "all";
@@ -1368,6 +1312,13 @@
         let isVideoMuted = false;
         let lastGeneratedPassDataUrl = "";
         let lastGeneratedPassFilename = "Adrian-Cristine-Seat-Pass.png";
+
+        function cloneDefaultParties() {
+            if (typeof structuredClone === "function") {
+                return structuredClone(DEFAULT_PARTIES);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_PARTIES));
+        }
 
         function isRsvpDeadlinePassed() {
             return Date.now() > new Date(RSVP_DEADLINE_ISO).getTime();
@@ -1384,6 +1335,15 @@
             if (/^table\b/i.test(t)) return t;
             if (/^main$/i.test(t)) return "Main Table";
             return `Table ${t}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
         }
 
         function copyTextSafe(text, successMsg) {
@@ -1473,6 +1433,7 @@
                 partyLabel: p.partyLabel || (fallbackDefault ? fallbackDefault.partyLabel : "Invited Guest"),
                 tableTag: p.tableTag !== undefined ? p.tableTag : (fallbackDefault ? fallbackDefault.tableTag : ""),
                 group: p.group || (fallbackDefault ? fallbackDefault.group : "Invited Guest"),
+                contact: p.contact !== undefined ? p.contact : (fallbackDefault ? fallbackDefault.contact : ""),
                 status,
                 guests,
                 attendingGuests,
@@ -1515,19 +1476,14 @@
             };
         }
 
-        function cloneDefaultParties() {
-            return JSON.parse(JSON.stringify(DEFAULT_PARTIES)).map(normalizePartyRecord);
-        }
-
         function loadState() {
             try {
                 const savedRoster = localStorage.getItem(STORAGE_KEYS.ROSTER);
                 const parsed = savedRoster ? JSON.parse(savedRoster) : null;
-                rosterState = (Array.isArray(parsed) && parsed.length > 0)
-                    ? parsed.map(normalizePartyRecord)
-                    : cloneDefaultParties();
+                const rawList = (Array.isArray(parsed) && parsed.length > 0) ? parsed : cloneDefaultParties();
+                rosterState = rawList.map(normalizePartyRecord);
             } catch (e) {
-                rosterState = cloneDefaultParties();
+                rosterState = cloneDefaultParties().map(normalizePartyRecord);
             }
 
             try {
@@ -1560,15 +1516,6 @@
             toastTimer = setTimeout(() => banner.classList.remove("show"), 2800);
         }
 
-        function escapeHtml(str) {
-            return String(str || "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#39;");
-        }
-
         /* ---------------------------------------------------------
            4. COUNTDOWN TIMER
         --------------------------------------------------------- */
@@ -1595,34 +1542,36 @@
         let audioCtx = null;
         let pianoTimer = null;
         let isMusicPlaying = false;
+        let userManuallyPausedMusic = true;
         let pianoStepIndex = 0;
 
         const RISK_IT_ALL_PIANO = [
-            { m: 392.00, h: [196.00, 246.94, 293.66], d: 2 },
+            { m: 392.00, h: [196.00, 293.66, 392.00], d: 2 },
             { m: 440.00, h: [196.00, 293.66], d: 2 },
-            { m: 493.88, h: [196.00, 246.94, 392.00], d: 3 },
+            { m: 493.88, h: [196.00, 293.66, 392.00], d: 3 },
             { m: 440.00, h: [185.00, 293.66], d: 1.5 },
-            { m: 392.00, h: [185.00, 261.63, 369.99], d: 3.5 },
+            { m: 392.00, h: [185.00, 293.66, 369.99], d: 3.5 },
 
             { m: 392.00, h: [164.81, 246.94, 329.63], d: 2 },
             { m: 440.00, h: [164.81, 246.94], d: 2 },
             { m: 493.88, h: [164.81, 246.94, 392.00], d: 2.5 },
-            { m: 587.33, h: [146.83, 220.00, 293.66], d: 2.5 },
+            { m: 587.33, h: [130.81, 196.00, 293.66], d: 2.5 },
             { m: 493.88, h: [130.81, 196.00, 329.63], d: 3.5 },
 
-            { m: 440.00, h: [130.81, 196.00, 261.63], d: 2 },
-            { m: 493.88, h: [130.81, 196.00], d: 2 },
-            { m: 523.25, h: [123.47, 246.94, 329.63], d: 2.5 },
-            { m: 587.33, h: [110.00, 220.00, 329.63], d: 2.5 },
-            { m: 659.25, h: [146.83, 220.00, 369.99], d: 3.5 },
+            { m: 440.00, h: [110.00, 196.00, 261.63], d: 2 },
+            { m: 493.88, h: [110.00, 196.00], d: 2 },
+            { m: 523.25, h: [123.47, 220.00, 293.66], d: 2.5 },
+            { m: 587.33, h: [130.81, 196.00, 329.63], d: 2.5 },
+            { m: 659.25, h: [146.83, 220.00, 392.00], d: 3.5 },
 
-            { m: 587.33, h: [196.00, 246.94, 392.00], d: 2 },
+            { m: 587.33, h: [196.00, 293.66, 392.00], d: 2 },
             { m: 659.25, h: [196.00, 293.66], d: 2 },
             { m: 739.99, h: [185.00, 293.66, 369.99], d: 2.5 },
-            { m: 783.99, h: [164.81, 246.94, 392.00], d: 2.5 },
-            { m: 659.25, h: [130.81, 196.00, 329.63], d: 3 },
-            { m: 587.33, h: [146.83, 220.00, 293.66], d: 2.5 },
-            { m: 392.00, h: [196.00, 246.94, 293.66], d: 5 }
+            { m: 783.99, h: [185.00, 293.66], d: 2.5 },
+            { m: 659.25, h: [164.81, 246.94, 392.00], d: 3 },
+            { m: 587.33, h: [164.81, 246.94], d: 2 },
+
+            { m: 493.88, h: [196.00, 293.66, 392.00], d: 4.5 }
         ];
 
         function triggerPianoNote(freq, startTime, durationSec, peakGain, isMelody = false) {
@@ -1696,6 +1645,7 @@
                 }
 
                 isMusicPlaying = true;
+                userManuallyPausedMusic = false;
                 const btn = document.getElementById("ambientMusicBtn");
                 if (btn) btn.classList.add("music-playing");
                 scheduleNextPianoStep();
@@ -1714,6 +1664,7 @@
             if (!isMusicPlaying) {
                 startRiskItAllPiano(false);
             } else {
+                userManuallyPausedMusic = true;
                 stopRiskItAllPiano();
                 showToast("Piano paused");
             }
@@ -1913,7 +1864,7 @@
         }
 
         /* ---------------------------------------------------------
-           8. RSVP CARD, STATUS REMINDERS & ONE-TAP DIRECTIONS
+           8. GUEST SEARCH, STATUS REMINDERS & SEAT CARD RSVP
         --------------------------------------------------------- */
         function clearGuestSearch() {
             const input = document.getElementById("guestSearchInput");
@@ -2085,7 +2036,6 @@
                 </div>
             `;
 
-            // LOCKED PLACE CARD VIEW (When party declined — clear disabled "Joyfully Accepts" state)
             if (party.status === "declined") {
                 panel.innerHTML = `
                     <div class="formal-place-card rounded-2xl p-4 sm:p-6 text-center space-y-4">
@@ -2319,7 +2269,7 @@
         }
 
         /* ---------------------------------------------------------
-           9. DIGITAL SEAT PASS CANVAS GENERATOR & EFFORTLESS PHONE GALLERY SAVE
+           9. DIGITAL SEAT PASS CANVAS GENERATOR & GALLERY SAVE
         --------------------------------------------------------- */
         function closeGallerySaveModal() {
             const modal = document.getElementById("gallerySaveBackdrop");
@@ -2478,7 +2428,7 @@
         }
 
         /* ---------------------------------------------------------
-           10. HOST CONSOLE: FOLLOW-UP FILTER, TABLE SUMMARY & SYNC
+           10. HOST CONSOLE, TABLE SUMMARY, FOLLOW-UP & SHEETS SYNC
         --------------------------------------------------------- */
         function openHostLogin() {
             closeRsvpModal();
@@ -2732,12 +2682,12 @@
                                 <input id="editGuests_${p.id}" type="text" value="${escapeHtml(p.guests.join(", "))}" class="w-full px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs">
                             </td>
                             <td class="p-2.5">
-                                <input id="editTable_${p.id}" type="text" value="${escapeHtml(p.tableTag || "")}" placeholder="Table" class="w-24 px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs">
+                                <input id="editTable_${p.id}" type="text" value="${escapeHtml(p.tableTag || "")}" placeholder="Table #" class="w-24 px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs">
                             </td>
                             <td class="p-2.5">
                                 <select id="editStatus_${p.id}" class="px-2 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs">
-                                    <option value="pending" ${p.status === "pending" ? "selected" : ""}>No Reply (Unlock)</option>
-                                    <option value="confirmed" ${p.status === "confirmed" ? "selected" : ""}>Accepted</option>
+                                    <option value="pending" ${p.status === "pending" ? "selected" : ""}>Pending (Unlock)</option>
+                                    <option value="confirmed" ${p.status === "confirmed" ? "selected" : ""}>Confirmed</option>
                                     <option value="declined" ${p.status === "declined" ? "selected" : ""}>Declined</option>
                                 </select>
                             </td>
@@ -2755,14 +2705,14 @@
                     const isPartial = p.guests.length > 1 && p.attendingGuests.length < p.guests.length;
                     badge = isPartial
                         ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-[#1E3250] font-bold text-[10px] uppercase">Partial (${p.attendingGuests.length}/${p.guests.length})</span>`
-                        : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] uppercase">Accepted (${p.attendingGuests.length}/${p.guests.length})</span>`;
+                        : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] uppercase">Confirmed (${p.attendingGuests.length}/${p.guests.length})</span>`;
                     if (decCount > 0) {
                         badge += ` <span class="ml-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] uppercase">${decCount} Declined</span>`;
                     }
                 } else if (p.status === "declined") {
                     badge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] uppercase">Declined (${p.guests.length})</span>`;
                 } else {
-                    badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px] uppercase">No Reply (${p.guests.length})</span>`;
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px] uppercase">Pending (${p.guests.length})</span>`;
                 }
 
                 const declinedNoteHtml = (decCount > 0 && p.declinedGuests.length > 0 && p.status !== "declined")
@@ -2802,6 +2752,7 @@
             if (newGuests.length > 0) p.guests = newGuests;
             p.tableTag = newTable;
             p.status = newStatus;
+            p.updatedAt = new Date().toISOString();
 
             if (newStatus === "confirmed") {
                 p.attendingGuests = p.attendingGuests.filter(g => p.guests.includes(g));
@@ -2848,7 +2799,9 @@
                 status: "pending",
                 attendingGuests: [],
                 declinedGuests: [],
-                message: ""
+                contact: "",
+                message: "",
+                updatedAt: new Date().toISOString()
             };
 
             rosterState.unshift(newParty);
@@ -2955,7 +2908,7 @@
         function copySelectedPartyLink() {
             const sel = document.getElementById("hostInvitePartySelect");
             if (!sel || !sel.value) return;
-            copyTextSafe(getDirectPartyUrl(sel.value), "Link copied");
+            copyTextSafe(getDirectPartyUrl(sel.value), "Direct link copied");
         }
 
         function copySelectedPartyChatInvite() {
@@ -2964,7 +2917,7 @@
             if (!party) return;
             const link = getDirectPartyUrl(party.id);
             const note = `Hi ${party.partyLabel}! We saved ${party.guests.length} ${party.guests.length === 1 ? "seat" : "seats"} for our wedding on June 19, 2027 in Manila.\n\nTap here to RSVP by April 19, 2027:\n${link}\n\n— Adrian & Cristine`;
-            copyTextSafe(note, "Chat invite copied");
+            copyTextSafe(note, "Messenger / Viber note copied");
         }
 
         function saveWebhookUrl() {
@@ -3106,7 +3059,7 @@
                 "  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);",
                 "}"
             ].join("\n");
-            copyTextSafe(script, "Script copied");
+            copyTextSafe(script, "2-Way Google Apps Script copied!");
         }
 
         function saveVenueSettings() {
@@ -3118,7 +3071,7 @@
             };
             localStorage.setItem(STORAGE_KEYS.VENUES, JSON.stringify(venueConfig));
             applyVenueConfigToUi();
-            showToast("Venues saved");
+            showToast("Venues and map links updated");
         }
 
         function saveVideoSettings() {
@@ -3133,7 +3086,7 @@
             localStorage.setItem(STORAGE_KEYS.VIDEO, JSON.stringify(videoConfig));
             setVideoUiPlaying(false);
             initPrenupPlayer();
-            showToast("Film saved");
+            showToast("Prenup film updated");
         }
 
         /* ---------------------------------------------------------

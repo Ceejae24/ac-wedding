@@ -2151,4 +2151,1070 @@
                 ? `0 of ${party.guests.length} ${party.guests.length === 1 ? "seat" : "seats"} attending`
                 : `${draftAttendingCount} of ${party.guests.length} ${party.guests.length === 1 ? "seat" : "seats"} attending`;
 
-            const note
+            const notePlaceholderText = allDeclining
+                ? "Sending our warmest wishes..."
+                : "Write a short note...";
+
+            const multiSeatRowsHtml = (isMultiSeat && partyOverallDraft === "accept") ? `
+                <div class="space-y-2 pt-1 text-center">
+                    <p class="text-[10px] font-bold tracking-[0.16em] uppercase text-[#466185]">Each Person</p>
+                    <div class="space-y-2">
+                        ${party.guests.map((g, idx) => {
+                            const isLockedDeclined = lockedDeclinedSet.has(g);
+                            const choice = isLockedDeclined ? "decline" : (memberAttendanceDraft[idx] || "attend");
+                            const isAttend = choice === "attend";
+
+                            if (isLockedDeclined) {
+                                return `
+                                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#F4EFE6]/65 border border-[#1E3250]/10 select-none">
+                                        <span class="text-xs sm:text-sm font-medium text-[#5C6573] line-through truncate text-left">${escapeHtml(g)}</span>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <span class="px-2.5 py-1.5 rounded-lg bg-white/60 text-[#5C6573]/40 text-[9.5px] font-bold tracking-[0.1em] uppercase cursor-not-allowed whitespace-nowrap">Attend</span>
+                                            <span class="px-2.5 py-1.5 rounded-lg bg-[#1E3250]/10 text-[#1E3250] text-[9.5px] font-bold tracking-[0.1em] uppercase inline-flex items-center gap-1 whitespace-nowrap">
+                                                <i data-lucide="lock" class="w-2.5 h-2.5"></i> Declined
+                                            </span>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+
+                            return `
+                                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FBF9F5] border border-[#1E3250]/12">
+                                    <span class="text-xs sm:text-sm font-semibold text-[#1E3250] truncate text-left">${escapeHtml(g)}</span>
+                                    <div class="grid grid-cols-2 gap-1.5 shrink-0">
+                                        <button type="button" onclick="setMemberDraftChoice(${idx}, 'attend')" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[9.5px] sm:text-[10px] font-bold tracking-[0.12em] uppercase transition-all whitespace-nowrap cursor-pointer ${isAttend ? "bg-[#1E3250] text-white shadow-2xs" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-[#1E3250]"}">
+                                            Attend
+                                        </button>
+                                        <button type="button" onclick="setMemberDraftChoice(${idx}, 'decline')" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[9.5px] sm:text-[10px] font-bold tracking-[0.12em] uppercase transition-all whitespace-nowrap cursor-pointer ${!isAttend ? "bg-[#EFEAE1] text-[#1E3250] border border-[#1E3250]/25" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-rose-700"}">
+                                            Decline
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join("")}
+                    </div>
+                </div>
+            ` : "";
+
+            const rsvpFormHtml = showRsvpForm ? `
+                <div class="space-y-4 pt-1">
+                    <div class="space-y-2">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="setPartyOverallResponse('accept')" class="min-h-[44px] py-2.5 px-2 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] uppercase transition-all whitespace-nowrap cursor-pointer ${!allDeclining ? "bg-[#1E3250] text-white shadow-sm" : "bg-[#FBF9F5] text-[#5C6573] border border-[#1E3250]/15 hover:text-[#1E3250]"}">
+                                Joyfully Accepts
+                            </button>
+                            <button type="button" onclick="setPartyOverallResponse('decline')" class="min-h-[44px] py-2.5 px-2 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] uppercase transition-all whitespace-nowrap cursor-pointer ${allDeclining ? "bg-rose-800 text-white shadow-sm" : "bg-[#FBF9F5] text-[#5C6573] border border-[#1E3250]/15 hover:text-rose-800"}">
+                                Decline All
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-[#5C6573] leading-snug">
+                            ${escapeHtml(acceptHelperText)}
+                        </p>
+                    </div>
+
+                    ${multiSeatRowsHtml}
+
+                    <div>
+                        <label for="partyWishInput" class="block text-[10px] font-bold tracking-[0.16em] uppercase text-[#5C6573] mb-1.5">Note for the Couple (Optional)</label>
+                        <textarea id="partyWishInput" rows="2" placeholder="${escapeHtml(notePlaceholderText)}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-center text-[#1F242D] focus:outline-none focus:border-[#1E3250] focus:bg-white">${escapeHtml(wishValue)}</textarea>
+                    </div>
+
+                    <p class="text-[11px] font-semibold text-[#466185]">
+                        ${escapeHtml(headcountSummaryText)}
+                    </p>
+
+                    ${showDeclineWarning ? `
+                        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 space-y-3 text-center">
+                            <p class="text-xs font-medium text-rose-900">Decline all seats and lock this invite?</p>
+                            <div class="flex items-center justify-center gap-2">
+                                <button type="button" onclick="pendingDeclineConfirmPartyId=null;renderSelectedPartyPanel(document.getElementById('partyWishInput')?.value||null)" class="min-h-[38px] px-4 py-2 rounded-xl bg-white border border-rose-200 text-rose-800 text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Cancel</button>
+                                <button type="button" onclick="submitPartyRsvp(true)" class="min-h-[38px] px-4 py-2 rounded-xl bg-rose-800 text-white text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-rose-900 cursor-pointer whitespace-nowrap">Yes, Decline</button>
+                            </div>
+                        </div>
+                    ` : `
+                        <button type="button" onclick="submitPartyRsvp(false)" class="min-h-[46px] w-full py-3.5 px-5 rounded-xl ${allDeclining ? "bg-rose-800 hover:bg-rose-900" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[11px] font-bold tracking-[0.16em] uppercase transition-colors cursor-pointer shadow-sm whitespace-nowrap">
+                            ${allDeclining ? "Send Decline" : (isConfirmed ? "Save Details" : "Send RSVP")}
+                        </button>
+                    `}
+                </div>
+            ` : "";
+
+            panel.innerHTML = `
+                <div class="formal-place-card rounded-2xl p-4 sm:p-6 space-y-4 text-center">
+                    <div class="flex items-center justify-between gap-2 border-b border-[#1E3250]/10 pb-2.5">
+                        <button type="button" onclick="backToGuestSearch()" class="min-h-[36px] inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.15em] uppercase text-[#466185] hover:text-[#1E3250] whitespace-nowrap cursor-pointer">
+                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                            <span>Search</span>
+                        </button>
+                        <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-[0.12em] uppercase whitespace-nowrap ${statusInfo.cls}">
+                            ${escapeHtml(statusInfo.label)}
+                        </span>
+                    </div>
+
+                    <div class="space-y-1">
+                        <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185]">Seat Card</p>
+                        <h3 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#1E3250] leading-tight">${escapeHtml(party.partyLabel)}</h3>
+                        <p class="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5C6573]">
+                            ${escapeHtml(tableDisplay)}
+                        </p>
+                    </div>
+
+                    ${seatPassHtml}
+
+                    ${deadlinePassed && !isConfirmed ? `
+                        <div class="p-4 rounded-xl bg-[#F4EFE6] border border-[#1E3250]/12 text-center text-xs text-[#1E3250]">
+                            RSVP closed on April 19, 2027. Please message Adrian &amp; Cristine directly.
+                        </div>
+                    ` : rsvpFormHtml}
+                </div>
+            `;
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function submitPartyRsvp(confirmedDeclineLock = false) {
+            const party = rosterState.find(p => p.id === selectedPartyId);
+            if (!party || isRsvpDeadlinePassed() || party.status === "declined") return;
+
+            const wishInput = document.getElementById("partyWishInput");
+            const message = wishInput ? wishInput.value.trim() : "";
+
+            const lockedDeclinedSet = new Set(party.declinedGuests || []);
+            const attending = [];
+            const declined = [];
+
+            party.guests.forEach((g, idx) => {
+                if (lockedDeclinedSet.has(g) || memberAttendanceDraft[idx] === "decline") {
+                    declined.push(g);
+                } else {
+                    attending.push(g);
+                }
+            });
+
+            if (attending.length === 0 && !confirmedDeclineLock) {
+                pendingDeclineConfirmPartyId = party.id;
+                renderSelectedPartyPanel(message);
+                return;
+            }
+
+            party.attendingGuests = attending;
+            party.declinedGuests = declined;
+            party.message = message;
+            party.status = attending.length > 0 ? "confirmed" : "declined";
+            party.updatedAt = new Date().toISOString();
+
+            pendingDeclineConfirmPartyId = null;
+            isEditingConfirmedRsvp = false;
+            saveRosterState();
+            syncSinglePartyToSheet(party);
+
+            if (hostUnlocked) {
+                renderHostStats();
+                renderTableHeadcountSummary();
+                renderHostRosterTable();
+            }
+            renderSelectedPartyPanel();
+
+            if (party.status === "confirmed") {
+                showToast("RSVP saved! Tap Save to Gallery for your pass.");
+            } else {
+                showToast("Decline saved.");
+            }
+        }
+
+        /* ---------------------------------------------------------
+           9. DIGITAL SEAT PASS CANVAS GENERATOR & GALLERY SAVE
+        --------------------------------------------------------- */
+        function closeGallerySaveModal() {
+            const modal = document.getElementById("gallerySaveBackdrop");
+            if (modal) modal.classList.remove("open");
+        }
+
+        function triggerDirectPassFileDownload() {
+            if (!lastGeneratedPassDataUrl) return;
+            const a = document.createElement("a");
+            a.href = lastGeneratedPassDataUrl;
+            a.download = lastGeneratedPassFilename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast("Saving Seat Pass...");
+        }
+
+        async function downloadSeatPassPng(partyId) {
+            const party = rosterState.find(p => p.id === partyId);
+            if (!party || party.status !== "confirmed") return;
+
+            const canvas = document.createElement("canvas");
+            canvas.width = 1080;
+            canvas.height = 1350;
+            const ctx = canvas.getContext("2d");
+
+            const grad = ctx.createLinearGradient(0, 0, 0, 1350);
+            grad.addColorStop(0, "#1E3250");
+            grad.addColorStop(1, "#132136");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 1080, 1350);
+
+            ctx.fillStyle = "#FBF9F5";
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(76, 86, 928, 1178, 36);
+            else ctx.rect(76, 86, 928, 1178);
+            ctx.fill();
+
+            ctx.strokeStyle = "rgba(30, 50, 80, 0.18)";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(108, 118, 864, 1114);
+
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#466185";
+            ctx.font = "700 24px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText("OFFICIAL WEDDING SEAT PASS", 540, 210);
+
+            ctx.fillStyle = "#1E3250";
+            ctx.font = "600 82px 'Cormorant Garamond', Georgia, serif";
+            ctx.fillText("Adrian & Cristine", 540, 315);
+
+            ctx.fillStyle = "#5C6573";
+            ctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText("SATURDAY  •  JUNE 19, 2027  •  MANILA", 540, 372);
+
+            ctx.strokeStyle = "rgba(30, 50, 80, 0.2)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(220, 425);
+            ctx.lineTo(860, 425);
+            ctx.stroke();
+
+            ctx.fillStyle = "#466185";
+            ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText(`ATTENDING (${party.attendingGuests.length} ${party.attendingGuests.length === 1 ? "SEAT" : "SEATS"})`, 540, 492);
+
+            ctx.fillStyle = "#1E3250";
+            ctx.font = "600 46px 'Cormorant Garamond', Georgia, serif";
+            const namesLine = party.attendingGuests.join("  •  ");
+            const words = namesLine.split(" ");
+            let line = "";
+            let y = 560;
+            for (let i = 0; i < words.length; i++) {
+                const testLine = line + words[i] + " ";
+                if (ctx.measureText(testLine).width > 760 && i > 0) {
+                    ctx.fillText(line.trim(), 540, y);
+                    line = words[i] + " ";
+                    y += 54;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line.trim(), 540, y);
+
+            const tableY = Math.max(690, y + 95);
+            ctx.strokeStyle = "rgba(30, 50, 80, 0.14)";
+            ctx.beginPath();
+            ctx.moveTo(260, tableY - 45);
+            ctx.lineTo(820, tableY - 45);
+            ctx.stroke();
+
+            ctx.fillStyle = "#466185";
+            ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText("RECEPTION TABLE", 540, tableY + 5);
+
+            ctx.fillStyle = "#1E3250";
+            ctx.font = "700 66px 'Cormorant Garamond', Georgia, serif";
+            ctx.fillText(formatTableDisplay(party.tableTag), 540, tableY + 86);
+
+            ctx.strokeStyle = "rgba(30, 50, 80, 0.14)";
+            ctx.beginPath();
+            ctx.moveTo(260, tableY + 125);
+            ctx.lineTo(820, tableY + 125);
+            ctx.stroke();
+
+            const schedY = tableY + 205;
+            ctx.fillStyle = "#1E3250";
+            ctx.font = "700 23px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText("2:00 PM CEREMONY — MALATE CHURCH", 540, schedY);
+            ctx.fillText("5:00 PM RECEPTION — PCA COMPLEX, PACO, MANILA", 540, schedY + 46);
+
+            ctx.fillStyle = "#5C6573";
+            ctx.font = "italic 30px 'Cormorant Garamond', Georgia, serif";
+            ctx.fillText("Show this pass from your gallery upon arrival.", 540, 1175);
+
+            const dataUrl = canvas.toDataURL("image/png");
+            const filename = `Adrian-Cristine-Pass-${party.id}.png`;
+            lastGeneratedPassDataUrl = dataUrl;
+            lastGeneratedPassFilename = filename;
+
+            const ua = navigator.userAgent || "";
+            const isInAppBrowser = /FBAN|FBAV|Instagram|Messenger|Viber|Line/i.test(ua);
+            const isMobileDevice = /iPhone|iPad|iPod|Android/i.test(ua);
+
+            if (isMobileDevice && !isInAppBrowser && navigator.canShare) {
+                try {
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+                    if (blob) {
+                        const file = new File([blob], filename, { type: "image/png" });
+                        if (navigator.canShare({ files: [file] })) {
+                            await navigator.share({
+                                files: [file],
+                                title: "Adrian & Cristine — Seat Pass"
+                            });
+                            showToast("Ready to save to Photos");
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    if (err && err.name === "AbortError") return;
+                }
+            }
+
+            if (isInAppBrowser || isMobileDevice) {
+                const previewImg = document.getElementById("galleryPreviewImg");
+                const galleryModal = document.getElementById("gallerySaveBackdrop");
+                if (previewImg && galleryModal) {
+                    previewImg.src = dataUrl;
+                    galleryModal.classList.add("open");
+                    if (window.lucide) lucide.createIcons();
+                    return;
+                }
+            }
+
+            triggerDirectPassFileDownload();
+        }
+
+        /* ---------------------------------------------------------
+           10. HOST CONSOLE, TABLE SUMMARY, FOLLOW-UP & SHEETS SYNC
+        --------------------------------------------------------- */
+        function updateLastSyncedLabel(dateObj = new Date()) {
+            lastSyncedAt = dateObj;
+            const el = document.getElementById("hostLastSyncedText");
+            if (el) {
+                el.textContent = `Last synced: ${dateObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+            }
+        }
+
+        function updateResetFiltersButtonVisibility() {
+            const btn = document.getElementById("resetHostFiltersBtn");
+            const searchVal = (document.getElementById("hostRosterFilter")?.value || "").trim();
+            const hasActiveFilter = hostStatusFilter !== "all" || Boolean(hostTableFilter) || Boolean(searchVal);
+            if (btn) btn.classList.toggle("hidden", !hasActiveFilter);
+        }
+
+        function resetAllHostFilters() {
+            hostTableFilter = "";
+            const searchEl = document.getElementById("hostRosterFilter");
+            if (searchEl) searchEl.value = "";
+            setHostStatusFilter("all");
+            renderTableHeadcountSummary();
+        }
+
+        function openHostLogin() {
+            closeRsvpModal();
+            const modal = document.getElementById("hostModalBackdrop");
+            if (!modal) return;
+            modal.classList.add("open");
+
+            if (hostUnlocked) {
+                showUnlockedHostConsole();
+            } else {
+                const input = document.getElementById("hostPasscodeInput");
+                const err = document.getElementById("hostPasscodeError");
+                if (err) err.classList.add("hidden");
+                if (input) {
+                    input.value = "";
+                    setTimeout(() => input.focus(), 80);
+                }
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeHostModal() {
+            const modal = document.getElementById("hostModalBackdrop");
+            if (modal) modal.classList.remove("open");
+        }
+
+        function verifyHostPasscode() {
+            const input = document.getElementById("hostPasscodeInput");
+            const err = document.getElementById("hostPasscodeError");
+            if (!input) return;
+
+            if (input.value.trim() === HOST_PASSCODE) {
+                hostUnlocked = true;
+                if (err) err.classList.add("hidden");
+                showUnlockedHostConsole();
+            } else {
+                if (err) err.classList.remove("hidden");
+            }
+        }
+
+        function showUnlockedHostConsole() {
+            document.getElementById("hostPasscodeGate")?.classList.add("hidden");
+            document.getElementById("hostDashboardBody")?.classList.remove("hidden");
+
+            const webhookEl = document.getElementById("webhookUrlInput");
+            if (webhookEl) webhookEl.value = getWebhookUrl();
+
+            const cNameEl = document.getElementById("ceremonyNameInput");
+            const cUrlEl = document.getElementById("ceremonyUrlInput");
+            const rNameEl = document.getElementById("receptionNameInput");
+            const rUrlEl = document.getElementById("receptionUrlInput");
+            if (cNameEl) cNameEl.value = venueConfig.ceremonyName || "";
+            if (cUrlEl) cUrlEl.value = venueConfig.ceremonyUrl || "";
+            if (rNameEl) rNameEl.value = venueConfig.receptionName || "";
+            if (rUrlEl) rUrlEl.value = venueConfig.receptionUrl || "";
+
+            const vidInput = document.getElementById("videoUrlInput");
+            if (vidInput) {
+                vidInput.value = videoConfig.type === "mp4"
+                    ? videoConfig.mp4Url
+                    : `https://www.youtube.com/watch?v=${videoConfig.youtubeId || "sdcPIzZUryA"}`;
+            }
+
+            if (lastSyncedAt) {
+                updateLastSyncedLabel(lastSyncedAt);
+            }
+
+            populateHostPartySelect();
+            renderHostStats();
+            renderTableHeadcountSummary();
+            renderHostRosterTable();
+            switchHostTab(hostActiveTab);
+        }
+
+        function switchHostTab(tab) {
+            hostActiveTab = tab;
+            const rsvpView = document.getElementById("hostTabRsvpView");
+            const settingsView = document.getElementById("hostTabSettingsView");
+            const rsvpBtn = document.getElementById("hostTabRsvpBtn");
+            const settingsBtn = document.getElementById("hostTabSettingsBtn");
+
+            if (tab === "settings") {
+                rsvpView?.classList.add("hidden");
+                settingsView?.classList.remove("hidden");
+                if (settingsBtn) settingsBtn.className = "min-h-[40px] py-2 px-3 sm:px-4 rounded-xl text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer";
+                if (rsvpBtn) rsvpBtn.className = "min-h-[40px] py-2 px-3 sm:px-4 rounded-xl text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer";
+            } else {
+                settingsView?.classList.add("hidden");
+                rsvpView?.classList.remove("hidden");
+                if (rsvpBtn) rsvpBtn.className = "min-h-[40px] py-2 px-3 sm:px-4 rounded-xl text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer";
+                if (settingsBtn) settingsBtn.className = "min-h-[40px] py-2 px-3 sm:px-4 rounded-xl text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer";
+            }
+        }
+
+        function needsFollowUp(p) {
+            if (p.status === "pending") return true;
+            if (p.status === "confirmed" && p.guests.length > 1 && p.attendingGuests.length < p.guests.length) {
+                return true;
+            }
+            return false;
+        }
+
+        function setHostStatusFilter(filter) {
+            hostStatusFilter = filter;
+            const map = {
+                all: "filterCardAll",
+                confirmed: "filterCardConfirmed",
+                pending: "filterCardPending",
+                followup: "filterCardFollowup",
+                declined: "filterCardDeclined"
+            };
+            Object.entries(map).forEach(([key, id]) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.toggle("ring-2", key === filter);
+                el.classList.toggle("ring-[#1E3250]", key === filter);
+            });
+            renderHostRosterTable();
+        }
+
+        function toggleTableFilter(tableKey) {
+            hostTableFilter = (hostTableFilter === tableKey) ? "" : tableKey;
+            renderTableHeadcountSummary();
+            renderHostRosterTable();
+        }
+
+        function renderHostStats() {
+            let totalSeats = 0;
+            let confirmedSeats = 0;
+            let pendingSeats = 0;
+            let declinedSeats = 0;
+            let followUpParties = 0;
+
+            rosterState.forEach(p => {
+                const count = p.guests.length;
+                const decCount = getPartyDeclinedSeatCount(p);
+                totalSeats += count;
+
+                if (needsFollowUp(p)) followUpParties += 1;
+
+                if (p.status === "confirmed") {
+                    confirmedSeats += p.attendingGuests.length;
+                    declinedSeats += decCount;
+                } else if (p.status === "declined") {
+                    declinedSeats += count;
+                } else {
+                    declinedSeats += decCount;
+                    pendingSeats += Math.max(0, count - decCount);
+                }
+            });
+
+            const setTxt = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = String(val);
+            };
+            setTxt("statTotalReserved", totalSeats);
+            setTxt("statConfirmed", confirmedSeats);
+            setTxt("statPending", pendingSeats);
+            setTxt("statFollowup", followUpParties);
+            setTxt("statDeclined", declinedSeats);
+        }
+
+        function renderTableHeadcountSummary() {
+            const grid = document.getElementById("tableHeadcountGrid");
+            const hint = document.getElementById("tableSummaryHint");
+            if (!grid) return;
+
+            const standardOrder = [
+                "MAIN", "VIP 1", "VIP 2", "VIP 3", "VIP 4",
+                "Table 1", "Table 2", "Table 3", "Table 4", "Table 5", "Table 6", "Table 7",
+                "Table 8", "Table 9", "Table 10", "Table 11", "Table 12", "Table 13"
+            ];
+
+            const statsMap = new Map();
+            const ensureTable = (key) => {
+                if (!statsMap.has(key)) {
+                    statsMap.set(key, { key, total: 0, filled: 0, open: 0 });
+                }
+                return statsMap.get(key);
+            };
+
+            standardOrder.forEach(t => ensureTable(t));
+
+            rosterState.forEach(p => {
+                const raw = String(p.tableTag || "").trim() || "Unassigned";
+                const entry = ensureTable(raw);
+                const partySeats = p.guests.length;
+                const partyFilled = p.status === "confirmed" ? p.attendingGuests.length : 0;
+                const partyDeclined = getPartyDeclinedSeatCount(p);
+                const partyOpen = Math.max(0, partySeats - partyFilled - partyDeclined);
+
+                entry.total += partySeats;
+                entry.filled += partyFilled;
+                entry.open += partyOpen;
+            });
+
+            if (hint) {
+                hint.textContent = hostTableFilter
+                    ? `Filtered by "${hostTableFilter}" (tap again to clear)`
+                    : "Tap a table to filter roster";
+            }
+
+            const orderedEntries = Array.from(statsMap.values()).filter(item => item.total > 0);
+
+            grid.innerHTML = orderedEntries.map(item => {
+                const isSelected = hostTableFilter === item.key;
+                return `
+                    <button type="button" onclick="toggleTableFilter('${escapeHtml(item.key)}')" class="p-2.5 rounded-xl border text-left transition-all cursor-pointer ${isSelected ? "bg-[#1E3250] text-white border-[#1E3250]" : "bg-[#FBF9F5] hover:bg-white text-[#1E3250] border-[#1E3250]/12"}">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold truncate">${escapeHtml(item.key)}</span>
+                            <span class="text-[10px] font-semibold ${isSelected ? "text-sky-200" : "text-[#5C6573]"}">${item.total} seats</span>
+                        </div>
+                        <p class="text-[10.5px] mt-1 ${isSelected ? "text-white" : "text-[#374151]"}">
+                            <strong class="${isSelected ? "text-emerald-200" : "text-emerald-700"}">${item.filled} filled</strong> &bull; <span class="${isSelected ? "text-amber-200" : "text-amber-700"}">${item.open} open</span>
+                        </p>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function renderHostRosterTable() {
+            updateResetFiltersButtonVisibility();
+            const tbody = document.getElementById("hostRosterTbody");
+            const filterEl = document.getElementById("hostRosterFilter");
+            if (!tbody) return;
+
+            const q = (filterEl ? filterEl.value : "").trim().toLowerCase();
+            const filtered = rosterState.filter(p => {
+                const decCount = getPartyDeclinedSeatCount(p);
+
+                if (hostStatusFilter === "confirmed" && p.status !== "confirmed") return false;
+                if (hostStatusFilter === "pending" && p.status !== "pending") return false;
+                if (hostStatusFilter === "followup" && !needsFollowUp(p)) return false;
+                if (hostStatusFilter === "declined" && p.status !== "declined" && decCount === 0) return false;
+
+                if (hostTableFilter) {
+                    const pTable = String(p.tableTag || "").trim() || "Unassigned";
+                    if (pTable !== hostTableFilter) return false;
+                }
+
+                if (!q) return true;
+                return (
+                    p.partyLabel.toLowerCase().includes(q) ||
+                    p.guests.some(g => g.toLowerCase().includes(q)) ||
+                    (p.tableTag || "").toLowerCase().includes(q) ||
+                    (p.message || "").toLowerCase().includes(q)
+                );
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="py-6 px-4 text-center text-xs text-[#5C6573]">
+                            No matching guests for this filter.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(p => {
+                if (editingHostPartyId === p.id) {
+                    return `
+                        <tr class="bg-sky-50/60">
+                            <td class="p-2.5 space-y-1.5">
+                                <input id="editLabel_${p.id}" type="text" value="${escapeHtml(p.partyLabel)}" class="w-full px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs">
+                                <input id="editGuests_${p.id}" type="text" value="${escapeHtml(p.guests.join(", "))}" class="w-full px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs">
+                            </td>
+                            <td class="p-2.5">
+                                <input id="editTable_${p.id}" type="text" value="${escapeHtml(p.tableTag || "")}" placeholder="Table #" class="w-24 px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs">
+                            </td>
+                            <td class="p-2.5">
+                                <select id="editStatus_${p.id}" class="px-2 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs">
+                                    <option value="pending" ${p.status === "pending" ? "selected" : ""}>Pending (Unlock)</option>
+                                    <option value="confirmed" ${p.status === "confirmed" ? "selected" : ""}>Confirmed</option>
+                                    <option value="declined" ${p.status === "declined" ? "selected" : ""}>Declined</option>
+                                </select>
+                            </td>
+                            <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
+                                <button type="button" onclick="saveHostPartyEdit('${p.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[10px] font-bold uppercase cursor-pointer">Save</button>
+                                <button type="button" onclick="editingHostPartyId=null;renderHostRosterTable()" class="px-2.5 py-1 rounded-lg bg-gray-200 text-gray-700 text-[10px] font-bold uppercase cursor-pointer">Cancel</button>
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                const decCount = getPartyDeclinedSeatCount(p);
+                let badge = "";
+                if (p.status === "confirmed") {
+                    const isPartial = p.guests.length > 1 && p.attendingGuests.length < p.guests.length;
+                    badge = isPartial
+                        ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-[#1E3250] font-bold text-[10px] uppercase">Partial (${p.attendingGuests.length}/${p.guests.length})</span>`
+                        : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] uppercase">Confirmed (${p.attendingGuests.length}/${p.guests.length})</span>`;
+                    if (decCount > 0) {
+                        badge += ` <span class="ml-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] uppercase">${decCount} Declined</span>`;
+                    }
+                } else if (p.status === "declined") {
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] uppercase">Declined (${p.guests.length})</span>`;
+                } else {
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px] uppercase">Pending (${p.guests.length})</span>`;
+                }
+
+                const declinedNoteHtml = (decCount > 0 && p.declinedGuests.length > 0 && p.status !== "declined")
+                    ? `<p class="text-[10.5px] text-rose-700 mt-0.5">Declined: ${p.declinedGuests.map(escapeHtml).join(", ")}</p>`
+                    : "";
+
+                return `
+                    <tr class="hover:bg-[#FBF9F5]">
+                        <td class="py-2.5 px-3">
+                            <p class="font-semibold text-[#1E3250]">${escapeHtml(p.partyLabel)}</p>
+                            <p class="text-[11px] text-[#5C6573]">${p.guests.map(escapeHtml).join(", ")}</p>
+                            ${declinedNoteHtml}
+                            ${p.message ? `<p class="text-[11px] italic text-[#466185] mt-0.5">"${escapeHtml(p.message)}"</p>` : ""}
+                        </td>
+                        <td class="py-2.5 px-3 font-medium text-[#1E3250] whitespace-nowrap">${escapeHtml(p.tableTag || "—")}</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">${badge}</td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                            <button type="button" onclick="editingHostPartyId='${p.id}';renderHostRosterTable()" class="px-2.5 py-1 rounded-lg bg-[#F4EFE6] text-[#1E3250] hover:bg-[#1E3250] hover:text-white text-[10px] font-bold uppercase cursor-pointer">Edit</button>
+                            <button type="button" onclick="deleteHostParty('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white text-[10px] font-bold uppercase cursor-pointer">Del</button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function saveHostPartyEdit(partyId) {
+            const p = rosterState.find(item => item.id === partyId);
+            if (!p) return;
+
+            const newLabel = document.getElementById(`editLabel_${partyId}`)?.value.trim() || p.partyLabel;
+            const rawGuests = document.getElementById(`editGuests_${partyId}`)?.value || "";
+            const newGuests = rawGuests.split(",").map(s => s.trim()).filter(Boolean);
+            const newTable = document.getElementById(`editTable_${partyId}`)?.value.trim() || "";
+            const newStatus = document.getElementById(`editStatus_${partyId}`)?.value || p.status;
+
+            p.partyLabel = newLabel;
+            if (newGuests.length > 0) p.guests = newGuests;
+            p.tableTag = newTable;
+            p.status = newStatus;
+            p.updatedAt = new Date().toISOString();
+
+            if (newStatus === "confirmed") {
+                p.attendingGuests = p.attendingGuests.filter(g => p.guests.includes(g));
+                if (p.attendingGuests.length === 0) p.attendingGuests = [...p.guests];
+                p.declinedGuests = p.guests.filter(g => !p.attendingGuests.includes(g));
+            } else if (newStatus === "declined") {
+                p.attendingGuests = [];
+                p.declinedGuests = [...p.guests];
+            } else {
+                p.attendingGuests = [];
+                p.declinedGuests = [];
+            }
+
+            editingHostPartyId = null;
+            saveRosterState();
+            syncSinglePartyToSheet(p);
+            populateHostPartySelect();
+            renderHostStats();
+            renderTableHeadcountSummary();
+            renderHostRosterTable();
+            showToast("Updated");
+        }
+
+        function addNewParty() {
+            const labelEl = document.getElementById("newPartyLabel");
+            const guestsEl = document.getElementById("newPartyGuests");
+            const tableEl = document.getElementById("newPartyTable");
+
+            const partyLabel = (labelEl?.value || "").trim();
+            const guests = (guestsEl?.value || "").split(",").map(s => s.trim()).filter(Boolean);
+            const tableTag = (tableEl?.value || "").trim();
+
+            if (!partyLabel || guests.length === 0) {
+                showToast("Add a name and guest");
+                return;
+            }
+
+            const newParty = {
+                id: "p-" + String(Date.now()).slice(-6),
+                partyLabel,
+                guests,
+                group: "Invited Guest",
+                tableTag,
+                status: "pending",
+                attendingGuests: [],
+                declinedGuests: [],
+                contact: "",
+                message: "",
+                updatedAt: new Date().toISOString()
+            };
+
+            rosterState.unshift(newParty);
+            if (labelEl) labelEl.value = "";
+            if (guestsEl) guestsEl.value = "";
+            if (tableEl) tableEl.value = "";
+
+            saveRosterState();
+            syncSinglePartyToSheet(newParty);
+            populateHostPartySelect();
+            renderHostStats();
+            renderTableHeadcountSummary();
+            renderHostRosterTable();
+            showToast("Added guest");
+        }
+
+        function deleteHostParty(partyId) {
+            const idx = rosterState.findIndex(p => p.id === partyId);
+            if (idx === -1) return;
+            if (!confirm(`Remove "${rosterState[idx].partyLabel}"?`)) return;
+            rosterState.splice(idx, 1);
+            saveRosterState();
+            populateHostPartySelect();
+            renderHostStats();
+            renderTableHeadcountSummary();
+            renderHostRosterTable();
+            showToast("Removed");
+        }
+
+        function exportRsvpCsv() {
+            const headers = ["Party ID", "Party Name", "Group", "Table", "Status", "Reserved Seats", "Confirmed Seats", "Declined Seats", "Attending Guests", "Declined Guests", "Message"];
+            const csvCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+            const rows = rosterState.map(p => [
+                p.id,
+                p.partyLabel,
+                p.group || "",
+                p.tableTag || "",
+                p.status,
+                p.guests.length,
+                p.status === "confirmed" ? p.attendingGuests.length : 0,
+                getPartyDeclinedSeatCount(p),
+                p.attendingGuests.join("; "),
+                p.declinedGuests.join("; "),
+                p.message || ""
+            ].map(csvCell).join(","));
+
+            const blob = new Blob(["\uFEFF" + [headers.map(csvCell).join(","), ...rows].join("\r\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Adrian-Cristine-RSVP-Masterlist.csv";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("CSV downloaded");
+        }
+
+        function printMasterSeatingList() {
+            const printEl = document.getElementById("printSeatingSheet");
+            if (!printEl) return;
+
+            const sorted = [...rosterState].sort((a, b) => (a.tableTag || "ZZZ").localeCompare(b.tableTag || "ZZZ", undefined, { numeric: true }));
+            printEl.innerHTML = `
+                <h1 style="font-family:Georgia,serif;font-size:24px;margin:0 0 4px;">Adrian &amp; Cristine — Seating List</h1>
+                <p style="font-size:12px;color:#555;margin:0 0 16px;">June 19, 2027 • Manila</p>
+                <table style="width:100%;border-collapse:collapse;font-size:11px;">
+                    <thead>
+                        <tr style="border-bottom:2px solid #1E3250;text-align:left;">
+                            <th style="padding:6px;">Table</th>
+                            <th style="padding:6px;">Invite</th>
+                            <th style="padding:6px;">Status</th>
+                            <th style="padding:6px;">Attending</th>
+                            <th style="padding:6px;">Declined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${sorted.map(p => `
+                            <tr style="border-bottom:1px solid #ddd;">
+                                <td style="padding:6px;font-weight:bold;">${escapeHtml(p.tableTag || "—")}</td>
+                                <td style="padding:6px;">${escapeHtml(p.partyLabel)}</td>
+                                <td style="padding:6px;text-transform:uppercase;">${escapeHtml(p.status)}</td>
+                                <td style="padding:6px;">${escapeHtml((p.status === "confirmed" ? p.attendingGuests : (p.status === "declined" ? [] : p.guests)).join(", ") || "—")}</td>
+                                <td style="padding:6px;color:#991b1b;">${escapeHtml(p.declinedGuests.join(", ") || "—")}</td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            `;
+            printEl.classList.remove("hidden");
+            window.print();
+            setTimeout(() => printEl.classList.add("hidden"), 500);
+        }
+
+        function populateHostPartySelect() {
+            const sel = document.getElementById("hostInvitePartySelect");
+            if (!sel) return;
+            sel.innerHTML = rosterState.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.partyLabel)} (${p.guests.length} ${p.guests.length === 1 ? "seat" : "seats"})</option>`).join("");
+        }
+
+        function getDirectPartyUrl(partyId) {
+            const base = window.location.href.split("?")[0].split("#")[0];
+            return `${base}?invite=${encodeURIComponent(partyId)}`;
+        }
+
+        function copySelectedPartyLink() {
+            const sel = document.getElementById("hostInvitePartySelect");
+            if (!sel || !sel.value) return;
+            copyTextSafe(getDirectPartyUrl(sel.value), "Direct link copied");
+        }
+
+        function copySelectedPartyChatInvite() {
+            const sel = document.getElementById("hostInvitePartySelect");
+            const party = rosterState.find(p => p.id === sel?.value);
+            if (!party) return;
+            const link = getDirectPartyUrl(party.id);
+            const note = `Hi ${party.partyLabel}! We saved ${party.guests.length} ${party.guests.length === 1 ? "seat" : "seats"} for our wedding on June 19, 2027 in Manila.\n\nTap here to RSVP by April 19, 2027:\n${link}\n\n— Adrian & Cristine`;
+            copyTextSafe(note, "Messenger / Viber note copied");
+        }
+
+        function saveWebhookUrl() {
+            const url = document.getElementById("webhookUrlInput")?.value.trim() || "";
+            if (url) localStorage.setItem(STORAGE_KEYS.WEBHOOK, url);
+            else localStorage.removeItem(STORAGE_KEYS.WEBHOOK);
+            showToast("Sheet URL saved");
+        }
+
+        function syncSinglePartyToSheet(party) {
+            const url = getWebhookUrl();
+            if (!url) return;
+            fetch(url, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action: "upsertParty", party })
+            }).then(() => {
+                updateLastSyncedLabel(new Date());
+            }).catch(() => {});
+        }
+
+        function pushFullRosterToSheet() {
+            const url = getWebhookUrl();
+            if (!url) {
+                showToast("Add a Sheet URL first");
+                return;
+            }
+            fetch(url, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action: "syncAll", roster: rosterState })
+            }).then(() => {
+                updateLastSyncedLabel(new Date());
+                showToast("Pushed to Google Sheets");
+            }).catch(() => {
+                showToast("Sync failed");
+            });
+        }
+
+        function mergeSheetPartyWithLocal(localParty, sheetRaw) {
+            const normalizedSheet = normalizePartyRecord(sheetRaw);
+            if (!localParty) return normalizedSheet;
+
+            const localTime = localParty.updatedAt ? new Date(localParty.updatedAt).getTime() : 0;
+            const sheetTime = normalizedSheet.updatedAt ? new Date(normalizedSheet.updatedAt).getTime() : 0;
+
+            if (localParty.status !== "pending" && normalizedSheet.status === "pending" && localTime >= sheetTime) {
+                return localParty;
+            }
+            if (localTime > sheetTime) {
+                return localParty;
+            }
+            return normalizedSheet;
+        }
+
+        function pullLiveGoogleSheetRsvps(manual = false) {
+            const url = getWebhookUrl();
+            if (!url) return;
+            fetch(`${url}?action=getRoster&t=${Date.now()}`)
+                .then(res => res.json())
+                .then(data => {
+                    const rows = Array.isArray(data) ? data : (Array.isArray(data?.roster) ? data.roster : null);
+                    if (!rows || rows.length === 0) {
+                        updateLastSyncedLabel(new Date());
+                        if (manual) showToast("Connected (no rows yet)");
+                        return;
+                    }
+                    const incomingMap = new Map();
+                    rows.forEach(r => {
+                        if (r && r.id) incomingMap.set(r.id, r);
+                    });
+
+                    rosterState = rosterState.map(localParty => {
+                        const sheetItem = incomingMap.get(localParty.id);
+                        return sheetItem ? mergeSheetPartyWithLocal(localParty, sheetItem) : localParty;
+                    });
+
+                    rows.forEach(r => {
+                        if (r && r.id && !rosterState.some(p => p.id === r.id)) {
+                            rosterState.push(normalizePartyRecord(r));
+                        }
+                    });
+
+                    saveRosterState();
+                    updateLastSyncedLabel(new Date());
+                    if (hostUnlocked) {
+                        renderHostStats();
+                        renderTableHeadcountSummary();
+                        renderHostRosterTable();
+                        populateHostPartySelect();
+                    }
+                    if (selectedPartyId) {
+                        renderSelectedPartyPanel();
+                    }
+                    if (manual) showToast("Synced from Google Sheets");
+                })
+                .catch(() => {
+                    if (manual) showToast("Could not pull from Sheet");
+                });
+        }
+
+        function copyAppsScriptCode() {
+            const script = [
+                "function doGet(e) {",
+                "  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('RSVPs') || SpreadsheetApp.getActiveSpreadsheet().insertSheet('RSVPs');",
+                "  var data = sheet.getDataRange().getValues();",
+                "  var roster = [];",
+                "  for (var i = 1; i < data.length; i++) {",
+                "    if (!data[i][0]) continue;",
+                "    try {",
+                "      var parsed = JSON.parse(data[i][9]);",
+                "      parsed.tableTag = data[i][2] || parsed.tableTag || '';",
+                "      parsed.status = String(data[i][3] || parsed.status || 'pending').toLowerCase();",
+                "      roster.push(parsed);",
+                "    } catch (err) {",
+                "      roster.push({",
+                "        id: String(data[i][0]),",
+                "        partyLabel: String(data[i][1] || ''),",
+                "        tableTag: String(data[i][2] || ''),",
+                "        status: String(data[i][3] || 'pending').toLowerCase(),",
+                "        confirmedSeats: Number(data[i][5] || 0),",
+                "        attendingGuests: String(data[i][6] || ''),",
+                "        declinedGuests: String(data[i][7] || ''),",
+                "        message: String(data[i][8] || '')",
+                "      });",
+                "    }",
+                "  }",
+                "  return ContentService.createTextOutput(JSON.stringify({ roster: roster })).setMimeType(ContentService.MimeType.JSON);",
+                "}",
+                "function doPost(e) {",
+                "  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('RSVPs') || SpreadsheetApp.getActiveSpreadsheet().insertSheet('RSVPs');",
+                "  if (sheet.getLastRow() === 0) sheet.appendRow(['ID','Party','Table','Status','Reserved','Confirmed','Attending','Declined','Message','RawJSON']);",
+                "  var body = JSON.parse(e.postData.contents);",
+                "  var list = body.action === 'syncAll' ? body.roster : (body.party ? [body.party] : []);",
+                "  var ids = sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues().map(function(r){return r[0];}) : [];",
+                "  list.forEach(function(p) {",
+                "    var row = [p.id, p.partyLabel, p.tableTag||'', p.status, (p.guests||[]).length, (p.attendingGuests||[]).length, (p.attendingGuests||[]).join(', '), (p.declinedGuests||[]).join(', '), p.message||'', JSON.stringify(p)];",
+                "    var idx = ids.indexOf(p.id);",
+                "    if (idx >= 0) sheet.getRange(idx + 2, 1, 1, row.length).setValues([row]);",
+                "    else { sheet.appendRow(row); ids.push(p.id); }",
+                "  });",
+                "  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);",
+                "}"
+            ].join("\n");
+            copyTextSafe(script, "2-Way Google Apps Script copied!");
+        }
+
+        function saveVenueSettings() {
+            venueConfig = {
+                ceremonyName: document.getElementById("ceremonyNameInput")?.value.trim() || DEFAULT_VENUES.ceremonyName,
+                ceremonyUrl: document.getElementById("ceremonyUrlInput")?.value.trim() || DEFAULT_VENUES.ceremonyUrl,
+                receptionName: document.getElementById("receptionNameInput")?.value.trim() || DEFAULT_VENUES.receptionName,
+                receptionUrl: document.getElementById("receptionUrlInput")?.value.trim() || DEFAULT_VENUES.receptionUrl
+            };
+            localStorage.setItem(STORAGE_KEYS.VENUES, JSON.stringify(venueConfig));
+            applyVenueConfigToUi();
+            showToast("Venues and map links updated");
+        }
+
+        function saveVideoSettings() {
+            const raw = document.getElementById("videoUrlInput")?.value.trim() || "";
+            if (!raw) return;
+            if (/\.mp4(\?|$)/i.test(raw)) {
+                videoConfig = { type: "mp4", youtubeId: "", mp4Url: raw };
+            } else {
+                const ytId = extractYouTubeId(raw) || "sdcPIzZUryA";
+                videoConfig = { type: "youtube", youtubeId: ytId, mp4Url: "" };
+            }
+            localStorage.setItem(STORAGE_KEYS.VIDEO, JSON.stringify(videoConfig));
+            setVideoUiPlaying(false);
+            initPrenupPlayer();
+            showToast("Prenup film updated");
+        }
+
+        /* ---------------------------------------------------------
+           11. INITIALIZE INVITATION APP ON LOAD
+        --------------------------------------------------------- */
+        function initInvitationApp() {
+            loadState();
+            updateCountdown();
+            setInterval(updateCountdown, 30000);
+            initPrenupPlayer();
+            renderGuestSearchResults();
+
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            const inviteId = params.get("invite") || params.get("party");
+            if (inviteId && rosterState.some(p => p.id === inviteId)) {
+                openRsvpModal("search", inviteId);
+            }
+
+            pullLiveGoogleSheetRsvps(false);
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initInvitationApp);
+        } else {
+            initInvitationApp();
+        }
+    </script>
+</body>
+</html>

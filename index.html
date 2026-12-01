@@ -617,6 +617,14 @@
             border-radius: 9999px;
         }
 
+        /* Formal Stationery Place Card Styling */
+        .formal-place-card {
+            position: relative;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FBF9F5 100%);
+            border: 1px solid rgba(30, 50, 80, 0.16);
+            box-shadow: 0 12px 32px rgba(30, 50, 80, 0.06), inset 0 0 0 5px #FFFFFF, inset 0 0 0 6px rgba(30, 50, 80, 0.09);
+        }
+
         /* Toast Notification */
         #toastBanner {
             position: fixed;
@@ -920,7 +928,7 @@
                 </div>
             </div>
 
-            <!-- TAB 1: FIND INVITATION & ONE-TAP RSVP DETAIL -->
+            <!-- TAB 1: FIND INVITATION & FORMAL PLACE CARD RSVP -->
             <div id="findInvitationView" class="p-4 sm:p-6">
                 <!-- Search Container -->
                 <div id="guestSearchContainer" class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 sm:p-6 shadow-sm text-center">
@@ -939,7 +947,7 @@
                     <div id="guestSearchResults" class="mt-4 space-y-2.5 max-h-[52vh] overflow-y-auto pr-0.5"></div>
                 </div>
 
-                <!-- Selected Party RSVP Form & Official Digital Seat Pass -->
+                <!-- Selected Party Formal Place Card & Seat Pass -->
                 <div id="selectedPartyPanel" class="hidden"></div>
             </div>
 
@@ -988,18 +996,21 @@
     </div>
 
     <!-- =========================================================
-         GALLERY PHOTO SAVE PREVIEW MODAL (FALLBACK FOR IN-APP BROWSERS)
+         GALLERY PHOTO SAVE PREVIEW MODAL (FOR MESSENGER / VIBER / MOBILE)
     ========================================================= -->
     <div class="modal-backdrop" id="gallerySaveBackdrop" onclick="if(event.target.id==='gallerySaveBackdrop') closeGallerySaveModal()">
         <div class="modal-sheet !max-w-md p-5 text-center space-y-4">
             <div class="flex items-center justify-between">
-                <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185]">Save to Phone Gallery</p>
+                <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">Save Seat Pass to Phone Gallery</p>
                 <button type="button" onclick="closeGallerySaveModal()" class="w-8 h-8 rounded-full bg-[#F4EFE6] text-[#1E3250] flex items-center justify-center cursor-pointer" aria-label="Close Gallery Preview">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <p class="text-xs text-[#374151]">Press and hold the pass image below, then tap <strong>Save to Photos / Download Image</strong> to save straight to your Gallery.</p>
+            <p class="text-xs text-[#374151] leading-relaxed">Press and hold your pass below, then tap <strong>Save to Photos / Download Image</strong> so it is saved right in your phone gallery.</p>
             <img id="galleryPreviewImg" src="" alt="Official Wedding Seat Pass" class="w-full rounded-xl border border-[#1E3250]/15 shadow-md">
+            <button type="button" onclick="triggerDirectPassFileDownload()" class="w-full py-2.5 px-4 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.18em] uppercase hover:bg-[#132136] transition-colors cursor-pointer whitespace-nowrap">
+                Download Image File
+            </button>
         </div>
     </div>
 
@@ -1061,7 +1072,7 @@
                             <p id="statPending" class="font-serif-editorial text-3xl font-bold text-amber-800 mt-1">0</p>
                         </button>
                         <button type="button" id="filterCardDeclined" onclick="setHostStatusFilter('declined')" class="bg-rose-50/70 p-4 rounded-2xl border border-rose-200 hover:border-rose-400 transition-all text-left cursor-pointer">
-                            <p class="text-[10px] font-bold tracking-[0.16em] uppercase text-rose-700">Declined</p>
+                            <p class="text-[10px] font-bold tracking-[0.16em] uppercase text-rose-700">Declined Seats</p>
                             <p id="statDeclined" class="font-serif-editorial text-3xl font-bold text-rose-800 mt-1">0</p>
                         </button>
                     </div>
@@ -1110,7 +1121,7 @@
                     <div class="bg-white p-5 rounded-2xl border border-[#1E3250]/12 space-y-3">
                         <div>
                             <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Personal 1-Tap Guest Link Generator</h4>
-                            <p class="text-[11px] text-[#5C6573] mt-0.5">Ideal for elderly relatives &amp; principal sponsors &mdash; opens straight to their reserved seats without typing.</p>
+                            <p class="text-[11px] text-[#5C6573] mt-0.5">Ideal for ninongs, ninangs, &amp; older relatives &mdash; opens straight to their reserved place card without typing.</p>
                         </div>
                         <div class="flex flex-col sm:flex-row gap-2">
                             <select id="hostInvitePartySelect" class="flex-1 px-3.5 py-2.5 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250] font-medium"></select>
@@ -1323,11 +1334,12 @@
         ];
 
         /* ---------------------------------------------------------
-           3. STATE MANAGEMENT & HELPERS
+           3. STATE MANAGEMENT & ROBUST DECLINE NORMALIZATION
         --------------------------------------------------------- */
         let rosterState = [];
         let selectedPartyId = null;
         let memberAttendanceDraft = {};
+        let partyOverallDraft = "accept"; // "accept" | "decline"
         let pendingDeclineConfirmPartyId = null;
         let editingHostPartyId = null;
         let hostStatusFilter = "all";
@@ -1337,6 +1349,8 @@
         let videoConfig = { ...DEFAULT_VIDEO_CONFIG };
         let isVideoPlaying = false;
         let isVideoMuted = false;
+        let lastGeneratedPassDataUrl = "";
+        let lastGeneratedPassFilename = "Adrian-Cristine-Seat-Pass.png";
 
         function isRsvpDeadlinePassed() {
             return Date.now() > new Date(RSVP_DEADLINE_ISO).getTime();
@@ -1349,9 +1363,9 @@
 
         function formatTableDisplay(rawTag) {
             const t = String(rawTag || "").trim();
-            if (!t) return "Seating Assigned Soon";
+            if (!t) return "Table Assigned Upon Arrival";
             if (/^table\b/i.test(t)) return t;
-            if (/^main$/i.test(t)) return "Main Table";
+            if (/^main$/i.test(t)) return "Presidential Main Table";
             return `Table ${t}`;
         }
 
@@ -1378,24 +1392,89 @@
             }
         }
 
-        function normalizePartyRecord(p) {
-            const guests = Array.isArray(p.guests) ? p.guests : [];
-            const attendingGuests = Array.isArray(p.attendingGuests) ? p.attendingGuests : [];
-            let declinedGuests = Array.isArray(p.declinedGuests) ? p.declinedGuests : [];
+        function parseGuestArray(val) {
+            if (Array.isArray(val)) return val.map(s => String(s).trim()).filter(Boolean);
+            if (typeof val === "string" && val.trim()) {
+                return val.split(/[,;•]+/).map(s => s.trim()).filter(Boolean);
+            }
+            return [];
+        }
 
-            if (p.status === "declined") {
+        // Ensures declined seats are NEVER lost or counted as 0, even across legacy Sheet syncs
+        function normalizePartyRecord(p) {
+            const fallbackDefault = DEFAULT_PARTIES.find(d => d.id === p.id);
+            let guests = parseGuestArray(p.guests);
+            if (guests.length === 0 && fallbackDefault) {
+                guests = [...fallbackDefault.guests];
+            }
+
+            const rawStatus = String(p.status || "pending").trim().toLowerCase();
+            let status = (rawStatus === "confirmed" || rawStatus === "attending" || rawStatus === "accepted")
+                ? "confirmed"
+                : (rawStatus === "declined" || rawStatus === "regrets" || rawStatus === "no")
+                    ? "declined"
+                    : "pending";
+
+            let attendingGuests = parseGuestArray(p.attendingGuests);
+            let declinedGuests = parseGuestArray(p.declinedGuests);
+
+            if (status === "declined") {
+                attendingGuests = [];
                 declinedGuests = [...guests];
-            } else if (p.status === "confirmed" && declinedGuests.length === 0 && attendingGuests.length < guests.length) {
+            } else if (status === "confirmed") {
+                // Reconcile attending vs declined so every seat in a confirmed party is accounted for
+                if (attendingGuests.length === 0 && declinedGuests.length > 0) {
+                    const decSet = new Set(declinedGuests);
+                    attendingGuests = guests.filter(g => !decSet.has(g));
+                } else if (attendingGuests.length === 0 && typeof p.confirmedSeats === "number" && p.confirmedSeats > 0) {
+                    attendingGuests = guests.slice(0, p.confirmedSeats);
+                } else if (attendingGuests.length === 0) {
+                    attendingGuests = [...guests];
+                }
+
+                // Filter to valid household members & compute exact declined members
                 const attSet = new Set(attendingGuests);
                 declinedGuests = guests.filter(g => !attSet.has(g));
+
+                if (attendingGuests.length === 0 && guests.length > 0) {
+                    status = "declined";
+                    declinedGuests = [...guests];
+                }
+            } else {
+                // Even if status was left "pending" in manual Sheet edit, honor explicit declined/attending lists
+                if (declinedGuests.length === guests.length && guests.length > 0) {
+                    status = "declined";
+                    attendingGuests = [];
+                } else if (attendingGuests.length > 0) {
+                    status = "confirmed";
+                    const attSet = new Set(attendingGuests);
+                    declinedGuests = guests.filter(g => !attSet.has(g));
+                } else {
+                    attendingGuests = [];
+                    // Keep individual pre-declined members if any were recorded
+                    declinedGuests = declinedGuests.filter(g => guests.includes(g));
+                }
             }
+
             return {
                 ...p,
+                partyLabel: p.partyLabel || (fallbackDefault ? fallbackDefault.partyLabel : "Invited Guest"),
+                tableTag: p.tableTag !== undefined ? p.tableTag : (fallbackDefault ? fallbackDefault.tableTag : ""),
+                group: p.group || (fallbackDefault ? fallbackDefault.group : "Invited Guest"),
+                status,
                 guests,
                 attendingGuests,
                 declinedGuests,
                 message: p.message || ""
             };
+        }
+
+        function getPartyDeclinedSeatCount(p) {
+            if (p.status === "declined") return p.guests.length;
+            if (p.status === "confirmed") {
+                return Math.max(p.declinedGuests.length, Math.max(0, p.guests.length - p.attendingGuests.length));
+            }
+            return Array.isArray(p.declinedGuests) ? p.declinedGuests.length : 0;
         }
 
         function cloneDefaultParties() {
@@ -1480,7 +1559,6 @@
         let isMusicPlaying = false;
         let pianoStepIndex = 0;
 
-        // Expressive solo piano arrangement of "Risk It All" (Warm Romantic Ballad in G Major)
         const RISK_IT_ALL_PIANO = [
             { m: 392.00, h: [196.00, 246.94, 293.66], d: 2 },
             { m: 440.00, h: [196.00, 293.66], d: 2 },
@@ -1797,7 +1875,7 @@
         }
 
         /* ---------------------------------------------------------
-           8. GUEST SEARCH, PER-MEMBER RSVP, PERMANENT DECLINE LOCK & SEAT PASS
+           8. FORMAL PLACE CARD RSVP: "JOYFULLY ACCEPTS" + MULTI-SEAT MEMBER CHOICES + DISABLED LOCKED DECLINE STATE
         --------------------------------------------------------- */
         function clearGuestSearch() {
             const input = document.getElementById("guestSearchInput");
@@ -1845,17 +1923,17 @@
                 const badgeClass = party.status === "confirmed"
                     ? "bg-emerald-100 text-emerald-800"
                     : party.status === "declined"
-                        ? "bg-rose-100 text-rose-800"
+                        ? "bg-[#EFEAE1] text-[#5C6573]"
                         : "bg-sky-100 text-[#1E3250]";
 
                 const badgeText = party.status === "confirmed"
-                    ? `CONFIRMED (${party.attendingGuests.length}/${seatCount})`
+                    ? `JOYFULLY ACCEPTED (${party.attendingGuests.length}/${seatCount})`
                     : party.status === "declined"
-                        ? "DECLINED • LOCKED"
-                        : `${seatCount} ${seatCount === 1 ? "SEAT" : "SEATS"}`;
+                        ? "REGRETFULLY DECLINED"
+                        : `${seatCount} RESERVED ${seatCount === 1 ? "SEAT" : "SEATS"}`;
 
                 return `
-                    <button type="button" onclick="selectPartyForRsvp('${party.id}')" class="w-full text-center p-4 rounded-2xl bg-[#FBF9F5] hover:bg-white border border-[#1E3250]/12 hover:border-[#1E3250]/40 transition-all flex flex-col items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+                    <button type="button" onclick="selectPartyForRsvp('${party.id}')" class="w-full text-center p-4 rounded-2xl bg-[#FBF9F5] hover:bg-white border border-[#1E3250]/12 hover:border-[#1E3250]/40 transition-all flex flex-col items-center justify-center gap-1 cursor-pointer shadow-2xs">
                         <p class="font-serif-editorial text-xl sm:text-2xl font-semibold text-[#1E3250] leading-tight whitespace-nowrap max-w-full truncate">${escapeHtml(party.partyLabel)}</p>
                         <p class="text-[11px] text-[#5C6573] whitespace-nowrap max-w-full truncate">${party.guests.map(escapeHtml).join(" • ")}</p>
                         <span class="mt-1 px-3 py-1 rounded-full text-[9.5px] font-bold tracking-[0.14em] uppercase whitespace-nowrap ${badgeClass}">
@@ -1870,6 +1948,7 @@
             selectedPartyId = null;
             pendingDeclineConfirmPartyId = null;
             memberAttendanceDraft = {};
+            partyOverallDraft = "accept";
             const searchBox = document.getElementById("guestSearchContainer");
             const panel = document.getElementById("selectedPartyPanel");
             if (searchBox) searchBox.classList.remove("hidden");
@@ -1881,13 +1960,10 @@
 
         function initMemberDraftForParty(party) {
             const draft = {};
-            const attSet = new Set(party.attendingGuests || []);
             const decSet = new Set(party.declinedGuests || []);
             party.guests.forEach((g, idx) => {
-                if (decSet.has(g)) {
+                if (party.status === "declined" || decSet.has(g)) {
                     draft[idx] = "decline";
-                } else if (attSet.has(g)) {
-                    draft[idx] = "attend";
                 } else {
                     draft[idx] = "attend";
                 }
@@ -1904,6 +1980,7 @@
             selectedPartyId = partyId;
             pendingDeclineConfirmPartyId = null;
             memberAttendanceDraft = initMemberDraftForParty(party);
+            partyOverallDraft = party.status === "declined" ? "decline" : "accept";
 
             const searchBox = document.getElementById("guestSearchContainer");
             const panel = document.getElementById("selectedPartyPanel");
@@ -1913,11 +1990,48 @@
             renderSelectedPartyPanel();
         }
 
-        function setMemberDraftChoice(idx, choice) {
+        function setPartyOverallResponse(mode) {
+            const party = rosterState.find(p => p.id === selectedPartyId);
+            if (!party || party.status === "declined" || isRsvpDeadlinePassed()) return;
+
             const wishEl = document.getElementById("partyWishInput");
             const currentWish = wishEl ? wishEl.value : null;
-            memberAttendanceDraft[idx] = choice;
+            const lockedDeclinedSet = new Set(party.declinedGuests || []);
+
+            partyOverallDraft = mode;
             pendingDeclineConfirmPartyId = null;
+
+            if (mode === "decline") {
+                party.guests.forEach((_, idx) => {
+                    memberAttendanceDraft[idx] = "decline";
+                });
+            } else {
+                // Joyfully Accepts: mark all non-locked members as attending
+                party.guests.forEach((g, idx) => {
+                    if (!lockedDeclinedSet.has(g)) {
+                        memberAttendanceDraft[idx] = "attend";
+                    }
+                });
+            }
+            renderSelectedPartyPanel(currentWish);
+        }
+
+        function setMemberDraftChoice(idx, choice) {
+            const party = rosterState.find(p => p.id === selectedPartyId);
+            if (!party || party.status === "declined" || isRsvpDeadlinePassed()) return;
+
+            const guestName = party.guests[idx];
+            // Already-submitted declined seats remain permanently locked
+            if ((party.declinedGuests || []).includes(guestName)) return;
+
+            const wishEl = document.getElementById("partyWishInput");
+            const currentWish = wishEl ? wishEl.value : null;
+
+            memberAttendanceDraft[idx] = choice;
+            const anyAttending = party.guests.some((_, i) => memberAttendanceDraft[i] === "attend");
+            partyOverallDraft = anyAttending ? "accept" : "decline";
+            pendingDeclineConfirmPartyId = null;
+
             renderSelectedPartyPanel(currentWish);
         }
 
@@ -1929,127 +2043,183 @@
             const wishValue = preservedWish !== null ? preservedWish : (party.message || "");
             const deadlinePassed = isRsvpDeadlinePassed();
             const tableDisplay = formatTableDisplay(party.tableTag);
+            const isMultiSeat = party.guests.length > 1;
+            const lockedDeclinedSet = new Set(party.declinedGuests || []);
 
+            // FORMAL LOCKED PLACE CARD VIEW (When party has declined — non-clickable, disabled Joyfully Accepts state)
             if (party.status === "declined") {
                 panel.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-[#1E3250]/12 p-5 sm:p-6 shadow-sm space-y-4 text-center">
-                        <div class="flex items-center justify-between">
-                            <button type="button" onclick="backToGuestSearch()" class="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.16em] uppercase text-[#466185] hover:text-[#1E3250] cursor-pointer">
+                    <div class="formal-place-card rounded-2xl p-5 sm:p-7 text-center space-y-5">
+                        <div class="flex items-center justify-between border-b border-[#1E3250]/10 pb-3">
+                            <button type="button" onclick="backToGuestSearch()" class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.16em] uppercase text-[#466185] hover:text-[#1E3250] whitespace-nowrap cursor-pointer">
                                 <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                                <span>Search Again</span>
+                                <span>Back to Search</span>
                             </button>
-                            <span class="px-3 py-1 rounded-full text-[9.5px] font-bold tracking-[0.14em] uppercase bg-rose-100 text-rose-800">Declined &bull; Locked</span>
+                            <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#5C6573] whitespace-nowrap">RSVP Recorded</span>
                         </div>
-                        <div class="py-4">
-                            <h3 class="font-serif-editorial text-3xl font-semibold text-[#1E3250]">${escapeHtml(party.partyLabel)}</h3>
-                            <p class="text-xs text-[#5C6573] mt-2 max-w-md mx-auto leading-relaxed">
-                                Thank you for letting us know. Your RSVP has been recorded as regretfully unable to attend and the reserved seat allocation is now locked. If your plans changed unexpectedly, please reach out directly to Adrian &amp; Cristine.
-                            </p>
+
+                        <div class="space-y-1.5 pt-1">
+                            <p class="text-[10px] font-bold tracking-[0.24em] uppercase text-[#466185] whitespace-nowrap">Formal Invitation Card</p>
+                            <h3 class="font-serif-editorial text-[clamp(1.4rem,5.6vw,2.25rem)] font-semibold text-[#1E3250] leading-tight whitespace-nowrap truncate">${escapeHtml(party.partyLabel)}</h3>
+                            <p class="text-xs text-[#5C6573] whitespace-nowrap truncate">${party.guests.map(escapeHtml).join(" • ")}</p>
                         </div>
+
+                        <!-- Disabled Formal Place-Card Response Strip (Zero confusion about what is clickable) -->
+                        <div class="grid grid-cols-2 gap-2.5 max-w-md mx-auto pt-1 select-none" aria-label="Locked RSVP Status">
+                            <div aria-disabled="true" class="py-3 px-3 rounded-xl bg-[#F4EFE6]/70 border border-[#1E3250]/10 text-[#5C6573]/45 text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase flex items-center justify-center gap-1.5 whitespace-nowrap cursor-not-allowed">
+                                <span>Joyfully Accepts</span>
+                            </div>
+                            <div aria-disabled="true" class="py-3 px-3 rounded-xl bg-[#1E3250]/8 border border-[#1E3250]/20 text-[#1E3250] text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase flex items-center justify-center gap-1.5 whitespace-nowrap cursor-default">
+                                <i data-lucide="lock" class="w-3 h-3 shrink-0"></i>
+                                <span>Regretfully Declined</span>
+                            </div>
+                        </div>
+
+                        <p class="font-serif-editorial italic text-base sm:text-lg text-[#5C6573] max-w-md mx-auto leading-relaxed pt-1">
+                            Thank you for letting us know. We will miss celebrating with you, and your response has been formally recorded.
+                        </p>
                     </div>
                 `;
                 if (window.lucide) lucide.createIcons();
                 return;
             }
 
-            const guestRowsHtml = party.guests.map((g, idx) => {
-                const choice = memberAttendanceDraft[idx] || "attend";
-                const isAttend = choice === "attend";
-                return `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-xl bg-[#FBF9F5] border border-[#1E3250]/12">
-                        <span class="font-medium text-sm text-[#1E3250] text-center sm:text-left">${escapeHtml(g)}</span>
-                        <div class="grid grid-cols-2 gap-1.5 shrink-0">
-                            <button type="button" ${deadlinePassed ? "disabled" : ""} onclick="setMemberDraftChoice(${idx}, 'attend')" class="px-3.5 py-2 rounded-lg text-[10px] font-bold tracking-[0.14em] uppercase transition-all cursor-pointer ${isAttend ? "bg-[#1E3250] text-white shadow-xs" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-[#1E3250]"}">
-                                Will Attend
-                            </button>
-                            <button type="button" ${deadlinePassed ? "disabled" : ""} onclick="setMemberDraftChoice(${idx}, 'decline')" class="px-3.5 py-2 rounded-lg text-[10px] font-bold tracking-[0.14em] uppercase transition-all cursor-pointer ${!isAttend ? "bg-rose-700 text-white shadow-xs" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-rose-700"}">
-                                Regretfully No
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-
             const allDeclining = party.guests.every((_, idx) => memberAttendanceDraft[idx] === "decline");
             const showDeclineWarning = pendingDeclineConfirmPartyId === party.id && allDeclining;
 
+            // Multi-Seat Household Member Rows (Shown ONLY for 2+ seat households when Joyfully Accepting)
+            const multiSeatRowsHtml = (isMultiSeat && partyOverallDraft === "accept" && !deadlinePassed) ? `
+                <div class="space-y-2 pt-2 text-center">
+                    <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#466185] whitespace-nowrap">
+                        Household Headcount &bull; Individual Seats
+                    </p>
+                    <div class="space-y-2">
+                        ${party.guests.map((g, idx) => {
+                            const isLockedDeclined = lockedDeclinedSet.has(g);
+                            const choice = isLockedDeclined ? "decline" : (memberAttendanceDraft[idx] || "attend");
+                            const isAttend = choice === "attend";
+
+                            if (isLockedDeclined) {
+                                // Locked place-card row for a family member who already declined
+                                return `
+                                    <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#F4EFE6]/65 border border-[#1E3250]/10 select-none">
+                                        <span class="text-xs sm:text-sm font-medium text-[#5C6573] line-through truncate">${escapeHtml(g)}</span>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <span class="px-2.5 py-1 rounded-lg bg-white/60 text-[#5C6573]/40 text-[9.5px] font-bold tracking-[0.12em] uppercase cursor-not-allowed whitespace-nowrap">Attend</span>
+                                            <span class="px-2.5 py-1 rounded-lg bg-[#1E3250]/10 text-[#1E3250] text-[9.5px] font-bold tracking-[0.12em] uppercase inline-flex items-center gap-1 whitespace-nowrap">
+                                                <i data-lucide="lock" class="w-2.5 h-2.5"></i> Declined
+                                            </span>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+
+                            return `
+                                <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#FBF9F5] border border-[#1E3250]/12">
+                                    <span class="text-xs sm:text-sm font-semibold text-[#1E3250] truncate">${escapeHtml(g)}</span>
+                                    <div class="grid grid-cols-2 gap-1.5 shrink-0">
+                                        <button type="button" onclick="setMemberDraftChoice(${idx}, 'attend')" class="px-3 py-1.5 rounded-lg text-[9.5px] sm:text-[10px] font-bold tracking-[0.13em] uppercase transition-all whitespace-nowrap cursor-pointer ${isAttend ? "bg-[#1E3250] text-white shadow-2xs" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-[#1E3250]"}">
+                                            Attend
+                                        </button>
+                                        <button type="button" onclick="setMemberDraftChoice(${idx}, 'decline')" class="px-3 py-1.5 rounded-lg text-[9.5px] sm:text-[10px] font-bold tracking-[0.13em] uppercase transition-all whitespace-nowrap cursor-pointer ${!isAttend ? "bg-[#EFEAE1] text-[#1E3250] border border-[#1E3250]/25" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-rose-700"}">
+                                            Decline
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join("")}
+                    </div>
+                </div>
+            ` : "";
+
+            // Official Digital Seat Pass Card (Plain-text table assignment + Save straight to Phone Gallery)
             const seatPassHtml = party.status === "confirmed" && party.attendingGuests.length > 0 ? `
-                <div class="mt-5 rounded-2xl overflow-hidden border border-[#1E3250]/20 bg-gradient-to-b from-[#1E3250] to-[#132136] text-white p-5 sm:p-6 shadow-lg text-center space-y-4">
-                    <div>
-                        <p class="text-[10px] font-bold tracking-[0.26em] uppercase text-sky-200">Official Wedding Seat Pass</p>
-                        <h4 class="font-serif-editorial text-3xl sm:text-4xl font-semibold tracking-wide mt-1">Adrian &amp; Cristine</h4>
-                        <p class="text-[11px] tracking-[0.18em] uppercase text-sky-100/80 mt-0.5">Saturday, June 19, 2027 &bull; Manila</p>
+                <div class="rounded-2xl overflow-hidden border border-[#1E3250]/20 bg-gradient-to-b from-[#1E3250] to-[#132136] text-white p-5 sm:p-6 shadow-lg text-center space-y-4">
+                    <div class="space-y-0.5">
+                        <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.24em] uppercase text-sky-200 whitespace-nowrap">Official Wedding Seat Pass</p>
+                        <h4 class="font-serif-editorial text-3xl sm:text-4xl font-semibold tracking-wide whitespace-nowrap">Adrian &amp; Cristine</h4>
+                        <p class="text-[10px] sm:text-[11px] tracking-[0.16em] uppercase text-sky-100/80 whitespace-nowrap">Saturday, June 19, 2027 &bull; Manila</p>
                     </div>
 
-                    <div class="bg-[#FBF9F5] text-[#1E3250] rounded-xl p-4 space-y-2.5">
+                    <div class="bg-[#FBF9F5] text-[#1E3250] rounded-xl p-4 space-y-2.5 text-center">
                         <div>
-                            <p class="text-[9.5px] font-bold tracking-[0.2em] uppercase text-[#466185]">Confirmed Guest${party.attendingGuests.length > 1 ? "s" : ""}</p>
-                            <p class="font-serif-editorial text-2xl font-semibold leading-snug mt-0.5">${party.attendingGuests.map(escapeHtml).join(" &bull; ")}</p>
+                            <p class="text-[9px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">Joyfully Attending (${party.attendingGuests.length} ${party.attendingGuests.length === 1 ? "Seat" : "Seats"})</p>
+                            <p class="font-serif-editorial text-xl sm:text-2xl font-semibold leading-snug mt-0.5">${party.attendingGuests.map(escapeHtml).join(" &bull; ")}</p>
                         </div>
-                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#1E3250]/12">
-                            <div>
-                                <p class="text-[9px] font-bold tracking-[0.18em] uppercase text-[#5C6573]">Reception Seating</p>
-                                <p class="font-serif-editorial text-xl font-bold text-[#1E3250]">${escapeHtml(tableDisplay)}</p>
-                            </div>
-                            <div>
-                                <p class="text-[9px] font-bold tracking-[0.18em] uppercase text-[#5C6573]">Admit</p>
-                                <p class="font-serif-editorial text-xl font-bold text-[#1E3250]">${party.attendingGuests.length} Reserved ${party.attendingGuests.length === 1 ? "Seat" : "Seats"}</p>
-                            </div>
+                        <div class="pt-2 border-t border-[#1E3250]/12">
+                            <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.14em] uppercase text-[#466185] whitespace-nowrap">
+                                Reception Seating &mdash; <span class="text-[#1E3250] font-bold">${escapeHtml(tableDisplay)}</span>
+                            </p>
                         </div>
                     </div>
 
-                    <button type="button" onclick="downloadSeatPassPng('${party.id}')" class="w-full py-3 px-5 rounded-xl bg-[#FBF9F5] text-[#1E3250] hover:bg-white text-[11px] font-bold tracking-[0.18em] uppercase inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md">
-                        <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Save Digital Pass to Phone</span>
+                    <button type="button" onclick="downloadSeatPassPng('${party.id}')" class="w-full py-3 px-4 rounded-xl bg-[#FBF9F5] text-[#1E3250] hover:bg-white text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] uppercase inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md whitespace-nowrap">
+                        <i data-lucide="image-down" class="w-4 h-4 shrink-0"></i>
+                        <span>Save Seat Pass to Phone Gallery</span>
                     </button>
                 </div>
             ` : "";
 
             panel.innerHTML = `
-                <div class="bg-white rounded-2xl border border-[#1E3250]/12 p-5 sm:p-6 shadow-sm space-y-4">
-                    <div class="flex items-center justify-between border-b border-[#1E3250]/10 pb-3.5">
-                        <button type="button" onclick="backToGuestSearch()" class="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.16em] uppercase text-[#466185] hover:text-[#1E3250] cursor-pointer">
+                <div class="formal-place-card rounded-2xl p-5 sm:p-6 space-y-5 text-center">
+                    <!-- Centered Single-Line Top Bar -->
+                    <div class="flex items-center justify-between border-b border-[#1E3250]/10 pb-3">
+                        <button type="button" onclick="backToGuestSearch()" class="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold tracking-[0.15em] uppercase text-[#466185] hover:text-[#1E3250] whitespace-nowrap cursor-pointer">
                             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                             <span>Back to Search</span>
                         </button>
-                        <span class="px-3 py-1 rounded-full text-[9.5px] font-bold tracking-[0.14em] uppercase bg-[#F4EFE6] text-[#1E3250]">
+                        <span class="text-[10px] font-bold tracking-[0.16em] uppercase text-[#466185] whitespace-nowrap">
                             ${party.guests.length} Reserved ${party.guests.length === 1 ? "Seat" : "Seats"}
                         </span>
                     </div>
 
-                    <div class="text-center">
-                        <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-[#466185]">Personal Invitation</p>
-                        <h3 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#1E3250] mt-0.5">${escapeHtml(party.partyLabel)}</h3>
+                    <!-- Formal Place Card Header & Plain-Text Table Assignment -->
+                    <div class="space-y-1">
+                        <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-[#466185] whitespace-nowrap">Reserved Place Card</p>
+                        <h3 class="font-serif-editorial text-[clamp(1.35rem,5.4vw,2.2rem)] font-semibold text-[#1E3250] leading-tight whitespace-nowrap truncate">${escapeHtml(party.partyLabel)}</h3>
+                        <p class="text-[11px] sm:text-xs font-medium tracking-[0.12em] uppercase text-[#5C6573] whitespace-nowrap">
+                            Reception Seating &bull; ${escapeHtml(tableDisplay)}
+                        </p>
                     </div>
 
                     ${seatPassHtml}
 
                     ${deadlinePassed ? `
-                        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-center text-xs text-amber-900">
-                            The April 19, 2027 RSVP deadline has passed. Please contact Adrian &amp; Cristine directly for any seating changes.
+                        <div class="p-4 rounded-xl bg-[#F4EFE6] border border-[#1E3250]/12 text-center text-xs text-[#1E3250]">
+                            The April 19, 2027 RSVP deadline has passed. Kindly reach out to Adrian &amp; Cristine directly for any changes.
                         </div>
                     ` : `
-                        <div class="space-y-2.5 pt-1">
-                            <p class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#5C6573] text-center sm:text-left">Select Attendance Per Guest</p>
-                            ${guestRowsHtml}
+                        <!-- Top-Level Party Choice: Joyfully Accepts / Regretfully Declines -->
+                        <div class="space-y-2 pt-1">
+                            <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#5C6573] whitespace-nowrap">Kindly Select Your Response</p>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" onclick="setPartyOverallResponse('accept')" class="py-3 px-2.5 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.13em] sm:tracking-[0.16em] uppercase transition-all whitespace-nowrap cursor-pointer ${!allDeclining ? "bg-[#1E3250] text-white shadow-sm" : "bg-[#FBF9F5] text-[#5C6573] border border-[#1E3250]/15 hover:text-[#1E3250]"}">
+                                    Joyfully Accepts
+                                </button>
+                                <button type="button" onclick="setPartyOverallResponse('decline')" class="py-3 px-2.5 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.13em] sm:tracking-[0.16em] uppercase transition-all whitespace-nowrap cursor-pointer ${allDeclining ? "bg-rose-800 text-white shadow-sm" : "bg-[#FBF9F5] text-[#5C6573] border border-[#1E3250]/15 hover:text-rose-800"}">
+                                    Regretfully Declines
+                                </button>
+                            </div>
                         </div>
 
-                        <div>
-                            <label for="partyWishInput" class="block text-[10px] font-bold tracking-[0.18em] uppercase text-[#5C6573] mb-1.5">Note or Well Wishes for the Couple (Optional)</label>
-                            <textarea id="partyWishInput" rows="2" placeholder="Write a short note for Adrian & Cristine..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1F242D] focus:outline-none focus:border-[#1E3250] focus:bg-white">${escapeHtml(wishValue)}</textarea>
+                        ${multiSeatRowsHtml}
+
+                        <div class="text-left">
+                            <label for="partyWishInput" class="block text-[10px] font-bold tracking-[0.18em] uppercase text-[#5C6573] mb-1.5 text-center whitespace-nowrap">Note or Well Wishes for the Couple (Optional)</label>
+                            <textarea id="partyWishInput" rows="2" placeholder="Write a short note for Adrian & Cristine..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-center text-[#1F242D] focus:outline-none focus:border-[#1E3250] focus:bg-white">${escapeHtml(wishValue)}</textarea>
                         </div>
 
                         ${showDeclineWarning ? `
                             <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 space-y-3 text-center">
-                                <p class="text-xs font-medium text-rose-900">Declining all seats will release your table reservation and permanently lock this RSVP. Are you sure?</p>
+                                <p class="text-xs font-medium text-rose-900">Submitting regrets will release your reserved seat allocation and lock your place card. Confirm?</p>
                                 <div class="flex items-center justify-center gap-2">
-                                    <button type="button" onclick="pendingDeclineConfirmPartyId=null;renderSelectedPartyPanel(document.getElementById('partyWishInput')?.value||null)" class="px-4 py-2 rounded-xl bg-white border border-rose-200 text-rose-800 text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer">Cancel</button>
-                                    <button type="button" onclick="submitPartyRsvp(true)" class="px-4 py-2 rounded-xl bg-rose-700 text-white text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-rose-800 cursor-pointer">Confirm Decline</button>
+                                    <button type="button" onclick="pendingDeclineConfirmPartyId=null;renderSelectedPartyPanel(document.getElementById('partyWishInput')?.value||null)" class="px-4 py-2 rounded-xl bg-white border border-rose-200 text-rose-800 text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Go Back</button>
+                                    <button type="button" onclick="submitPartyRsvp(true)" class="px-4 py-2 rounded-xl bg-rose-800 text-white text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-rose-900 cursor-pointer whitespace-nowrap">Confirm Regrets</button>
                                 </div>
                             </div>
                         ` : `
-                            <button type="button" onclick="submitPartyRsvp(false)" class="w-full py-3.5 px-6 rounded-xl ${allDeclining ? "bg-rose-700 hover:bg-rose-800" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-xs font-bold tracking-[0.2em] uppercase transition-colors cursor-pointer shadow-sm">
-                                ${allDeclining ? "Submit Regrets" : (party.status === "confirmed" ? "Update Confirmed RSVP" : "Confirm Attendance & Get Seat Pass")}
+                            <button type="button" onclick="submitPartyRsvp(false)" class="w-full py-3.5 px-5 rounded-xl ${allDeclining ? "bg-rose-800 hover:bg-rose-900" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[11px] font-bold tracking-[0.18em] uppercase transition-colors cursor-pointer shadow-sm whitespace-nowrap">
+                                ${allDeclining ? "Submit Regrets" : (party.status === "confirmed" ? "Update RSVP & Seat Pass" : "Confirm Joyful Acceptance")}
                             </button>
                         `}
                     `}
@@ -2066,11 +2236,16 @@
             const wishInput = document.getElementById("partyWishInput");
             const message = wishInput ? wishInput.value.trim() : "";
 
+            const lockedDeclinedSet = new Set(party.declinedGuests || []);
             const attending = [];
             const declined = [];
+
             party.guests.forEach((g, idx) => {
-                if (memberAttendanceDraft[idx] === "decline") declined.push(g);
-                else attending.push(g);
+                if (lockedDeclinedSet.has(g) || memberAttendanceDraft[idx] === "decline") {
+                    declined.push(g);
+                } else {
+                    attending.push(g);
+                }
             });
 
             if (attending.length === 0 && !confirmedDeclineLock) {
@@ -2088,24 +2263,40 @@
             pendingDeclineConfirmPartyId = null;
             saveRosterState();
             syncSinglePartyToSheet(party);
+
+            if (hostUnlocked) {
+                renderHostStats();
+                renderHostRosterTable();
+            }
             renderSelectedPartyPanel();
 
             if (party.status === "confirmed") {
-                showToast("RSVP confirmed! Save your digital seat pass below.");
+                showToast("Joyfully accepted! Save your Seat Pass below.");
             } else {
                 showToast("Your regrets have been recorded. Thank you!");
             }
         }
 
         /* ---------------------------------------------------------
-           9. DIGITAL SEAT PASS CANVAS GENERATOR & GALLERY PREVIEW
+           9. DIGITAL SEAT PASS CANVAS GENERATOR & EFFORTLESS PHONE GALLERY SAVE
         --------------------------------------------------------- */
         function closeGallerySaveModal() {
             const modal = document.getElementById("gallerySaveBackdrop");
             if (modal) modal.classList.remove("open");
         }
 
-        function downloadSeatPassPng(partyId) {
+        function triggerDirectPassFileDownload() {
+            if (!lastGeneratedPassDataUrl) return;
+            const a = document.createElement("a");
+            a.href = lastGeneratedPassDataUrl;
+            a.download = lastGeneratedPassFilename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast("Downloading Seat Pass image...");
+        }
+
+        async function downloadSeatPassPng(partyId) {
             const party = rosterState.find(p => p.id === partyId);
             if (!party || party.status !== "confirmed") return;
 
@@ -2121,7 +2312,7 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, 1080, 1350);
 
-            // Warm Linen Inner Stationery Card
+            // Warm Linen Inner Place-Card Sheet
             ctx.fillStyle = "#FBF9F5";
             ctx.beginPath();
             if (ctx.roundRect) ctx.roundRect(76, 86, 928, 1178, 36);
@@ -2153,17 +2344,17 @@
             ctx.lineTo(860, 425);
             ctx.stroke();
 
-            // Confirmed Guests
+            // Joyfully Accepted Guests
             ctx.fillStyle = "#466185";
             ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
-            ctx.fillText("CONFIRMED GUESTS", 540, 490);
+            ctx.fillText(`JOYFULLY ATTENDING (${party.attendingGuests.length} ${party.attendingGuests.length === 1 ? "SEAT" : "SEATS"})`, 540, 492);
 
             ctx.fillStyle = "#1E3250";
-            ctx.font = "600 44px 'Cormorant Garamond', Georgia, serif";
+            ctx.font = "600 46px 'Cormorant Garamond', Georgia, serif";
             const namesLine = party.attendingGuests.join("  •  ");
             const words = namesLine.split(" ");
             let line = "";
-            let y = 555;
+            let y = 560;
             for (let i = 0; i < words.length; i++) {
                 const testLine = line + words[i] + " ";
                 if (ctx.measureText(testLine).width > 760 && i > 0) {
@@ -2176,21 +2367,30 @@
             }
             ctx.fillText(line.trim(), 540, y);
 
-            // Table Box
-            const boxY = Math.max(660, y + 60);
-            ctx.fillStyle = "#F4EFE6";
-            ctx.fillRect(160, boxY, 760, 190);
+            // Plain-Text Reception Table Assignment Section
+            const tableY = Math.max(690, y + 95);
+            ctx.strokeStyle = "rgba(30, 50, 80, 0.14)";
+            ctx.beginPath();
+            ctx.moveTo(260, tableY - 45);
+            ctx.lineTo(820, tableY - 45);
+            ctx.stroke();
 
             ctx.fillStyle = "#466185";
             ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
-            ctx.fillText("RECEPTION TABLE ASSIGNMENT", 540, boxY + 62);
+            ctx.fillText("RECEPTION TABLE ASSIGNMENT", 540, tableY + 5);
 
             ctx.fillStyle = "#1E3250";
-            ctx.font = "700 64px 'Cormorant Garamond', Georgia, serif";
-            ctx.fillText(formatTableDisplay(party.tableTag), 540, boxY + 142);
+            ctx.font = "700 66px 'Cormorant Garamond', Georgia, serif";
+            ctx.fillText(formatTableDisplay(party.tableTag), 540, tableY + 86);
+
+            ctx.strokeStyle = "rgba(30, 50, 80, 0.14)";
+            ctx.beginPath();
+            ctx.moveTo(260, tableY + 125);
+            ctx.lineTo(820, tableY + 125);
+            ctx.stroke();
 
             // Schedule Footer
-            const schedY = boxY + 275;
+            const schedY = tableY + 205;
             ctx.fillStyle = "#1E3250";
             ctx.font = "700 23px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText("2:00 PM CEREMONY — MALATE CHURCH", 540, schedY);
@@ -2198,13 +2398,39 @@
 
             ctx.fillStyle = "#5C6573";
             ctx.font = "italic 30px 'Cormorant Garamond', Georgia, serif";
-            ctx.fillText("Kindly present this pass upon arrival at reception.", 540, 1175);
+            ctx.fillText("Kindly present this pass from your phone gallery upon arrival.", 540, 1175);
 
             const dataUrl = canvas.toDataURL("image/png");
+            const filename = `Adrian-Cristine-Pass-${party.id}.png`;
+            lastGeneratedPassDataUrl = dataUrl;
+            lastGeneratedPassFilename = filename;
+
             const ua = navigator.userAgent || "";
             const isInAppBrowser = /FBAN|FBAV|Instagram|Messenger|Viber|Line/i.test(ua);
+            const isMobileDevice = /iPhone|iPad|iPod|Android/i.test(ua);
 
-            if (isInAppBrowser) {
+            // 1. Native Mobile Share Sheet ("Save Image" straight into iOS Photos / Android Gallery)
+            if (isMobileDevice && !isInAppBrowser && navigator.canShare) {
+                try {
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+                    if (blob) {
+                        const file = new File([blob], filename, { type: "image/png" });
+                        if (navigator.canShare({ files: [file] })) {
+                            await navigator.share({
+                                files: [file],
+                                title: "Adrian & Cristine — Official Seat Pass"
+                            });
+                            showToast("Seat Pass ready to save to Photos!");
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    if (err && err.name === "AbortError") return;
+                }
+            }
+
+            // 2. Messenger / Viber / Mobile Fallback: Open crisp Gallery Preview Sheet for 1-hold Save to Photos
+            if (isInAppBrowser || isMobileDevice) {
                 const previewImg = document.getElementById("galleryPreviewImg");
                 const galleryModal = document.getElementById("gallerySaveBackdrop");
                 if (previewImg && galleryModal) {
@@ -2215,17 +2441,12 @@
                 }
             }
 
-            const a = document.createElement("a");
-            a.href = dataUrl;
-            a.download = `Adrian-Cristine-Pass-${party.id}.png`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            showToast("Digital Seat Pass saved!");
+            // 3. Desktop Browser Direct PNG Download
+            triggerDirectPassFileDownload();
         }
 
         /* ---------------------------------------------------------
-           10. PRIVATE HOST CONSOLE & GOOGLE SHEETS 2-WAY SYNC
+           10. PRIVATE HOST CONSOLE & GOOGLE SHEETS 2-WAY SYNC (FIXED DECLINED COUNTS & FILTER)
         --------------------------------------------------------- */
         function openHostLogin() {
             closeRsvpModal();
@@ -2332,6 +2553,7 @@
             renderHostRosterTable();
         }
 
+        // Exact seat-level accounting across full declines AND mixed households
         function renderHostStats() {
             let totalSeats = 0;
             let confirmedSeats = 0;
@@ -2340,14 +2562,17 @@
 
             rosterState.forEach(p => {
                 const count = p.guests.length;
+                const decCount = getPartyDeclinedSeatCount(p);
                 totalSeats += count;
+
                 if (p.status === "confirmed") {
                     confirmedSeats += p.attendingGuests.length;
-                    declinedSeats += p.declinedGuests.length;
+                    declinedSeats += decCount;
                 } else if (p.status === "declined") {
                     declinedSeats += count;
                 } else {
-                    pendingSeats += count;
+                    declinedSeats += decCount;
+                    pendingSeats += Math.max(0, count - decCount);
                 }
             });
 
@@ -2368,7 +2593,13 @@
 
             const q = (filterEl ? filterEl.value : "").trim().toLowerCase();
             const filtered = rosterState.filter(p => {
-                if (hostStatusFilter !== "all" && p.status !== hostStatusFilter) return false;
+                const decCount = getPartyDeclinedSeatCount(p);
+
+                if (hostStatusFilter === "confirmed" && p.status !== "confirmed") return false;
+                if (hostStatusFilter === "pending" && p.status !== "pending") return false;
+                // FIX: Clicking "Declined Seats" shows full party declines AND partial family declines
+                if (hostStatusFilter === "declined" && p.status !== "declined" && decCount === 0) return false;
+
                 if (!q) return true;
                 return (
                     p.partyLabel.toLowerCase().includes(q) ||
@@ -2391,7 +2622,7 @@
                             </td>
                             <td class="p-2.5">
                                 <select id="editStatus_${p.id}" class="px-2 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs">
-                                    <option value="pending" ${p.status === "pending" ? "selected" : ""}>Pending</option>
+                                    <option value="pending" ${p.status === "pending" ? "selected" : ""}>Pending (Unlocks)</option>
                                     <option value="confirmed" ${p.status === "confirmed" ? "selected" : ""}>Confirmed</option>
                                     <option value="declined" ${p.status === "declined" ? "selected" : ""}>Declined</option>
                                 </select>
@@ -2404,17 +2635,29 @@
                     `;
                 }
 
-                const badge = p.status === "confirmed"
-                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] uppercase">Confirmed (${p.attendingGuests.length}/${p.guests.length})</span>`
-                    : p.status === "declined"
-                        ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] uppercase">Declined</span>`
-                        : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px] uppercase">Pending (${p.guests.length})</span>`;
+                const decCount = getPartyDeclinedSeatCount(p);
+                let badge = "";
+                if (p.status === "confirmed") {
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] uppercase">Confirmed (${p.attendingGuests.length}/${p.guests.length})</span>`;
+                    if (decCount > 0) {
+                        badge += ` <span class="ml-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] uppercase">${decCount} Declined</span>`;
+                    }
+                } else if (p.status === "declined") {
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] uppercase">Declined (${p.guests.length})</span>`;
+                } else {
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px] uppercase">Pending (${p.guests.length})</span>`;
+                }
+
+                const declinedNoteHtml = (decCount > 0 && p.declinedGuests.length > 0 && p.status !== "declined")
+                    ? `<p class="text-[10.5px] text-rose-700 mt-0.5">Declined: ${p.declinedGuests.map(escapeHtml).join(", ")}</p>`
+                    : "";
 
                 return `
                     <tr class="hover:bg-[#FBF9F5]">
                         <td class="py-2.5 px-3">
                             <p class="font-semibold text-[#1E3250]">${escapeHtml(p.partyLabel)}</p>
                             <p class="text-[11px] text-[#5C6573]">${p.guests.map(escapeHtml).join(", ")}</p>
+                            ${declinedNoteHtml}
                             ${p.message ? `<p class="text-[11px] italic text-[#466185] mt-0.5">"${escapeHtml(p.message)}"</p>` : ""}
                         </td>
                         <td class="py-2.5 px-3 font-medium text-[#1E3250] whitespace-nowrap">${escapeHtml(p.tableTag || "—")}</td>
@@ -2451,6 +2694,7 @@
                 p.attendingGuests = [];
                 p.declinedGuests = [...p.guests];
             } else {
+                // Selecting "Pending" unlocks all declined seats for that party if host resets them
                 p.attendingGuests = [];
                 p.declinedGuests = [];
             }
@@ -2516,7 +2760,7 @@
         }
 
         function exportRsvpCsv() {
-            const headers = ["Party ID", "Party Name", "Group", "Table", "Status", "Reserved Seats", "Confirmed Seats", "Attending Guests", "Declined Guests", "Message"];
+            const headers = ["Party ID", "Party Name", "Group", "Table", "Status", "Reserved Seats", "Confirmed Seats", "Declined Seats", "Attending Guests", "Declined Guests", "Message"];
             const csvCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
             const rows = rosterState.map(p => [
                 p.id,
@@ -2526,6 +2770,7 @@
                 p.status,
                 p.guests.length,
                 p.status === "confirmed" ? p.attendingGuests.length : 0,
+                getPartyDeclinedSeatCount(p),
                 p.attendingGuests.join("; "),
                 p.declinedGuests.join("; "),
                 p.message || ""
@@ -2555,7 +2800,8 @@
                             <th style="padding:6px;">Table</th>
                             <th style="padding:6px;">Party</th>
                             <th style="padding:6px;">Status</th>
-                            <th style="padding:6px;">Guests / Attending</th>
+                            <th style="padding:6px;">Attending / Guests</th>
+                            <th style="padding:6px;">Declined</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -2564,7 +2810,8 @@
                                 <td style="padding:6px;font-weight:bold;">${escapeHtml(p.tableTag || "Unassigned")}</td>
                                 <td style="padding:6px;">${escapeHtml(p.partyLabel)}</td>
                                 <td style="padding:6px;text-transform:uppercase;">${escapeHtml(p.status)}</td>
-                                <td style="padding:6px;">${escapeHtml((p.status === "confirmed" ? p.attendingGuests : p.guests).join(", "))}</td>
+                                <td style="padding:6px;">${escapeHtml((p.status === "confirmed" ? p.attendingGuests : (p.status === "declined" ? [] : p.guests)).join(", ") || "—")}</td>
+                                <td style="padding:6px;color:#991b1b;">${escapeHtml(p.declinedGuests.join(", ") || "—")}</td>
                             </tr>
                         `).join("")}
                     </tbody>
@@ -2597,7 +2844,7 @@
             const party = rosterState.find(p => p.id === sel?.value);
             if (!party) return;
             const link = getDirectPartyUrl(party.id);
-            const note = `Dearest ${party.partyLabel},\n\nWith joyful hearts, we invite you to celebrate our wedding on Saturday, June 19, 2027 in Manila.\n\nWe have reserved ${party.guests.length} ${party.guests.length === 1 ? "seat" : "seats"} in your honor. Kindly tap your personal link below to view our invitation and confirm your attendance on or before April 19, 2027:\n${link}\n\nWith love,\nAdrian & Cristine`;
+            const note = `Dearest ${party.partyLabel},\n\nWith joyful hearts, we invite you to celebrate our wedding on Saturday, June 19, 2027 in Manila.\n\nWe have reserved ${party.guests.length} ${party.guests.length === 1 ? "seat" : "seats"} in your honor. Kindly tap your personal link below to view our invitation, confirm your attendance on or before April 19, 2027, and save your Seat Pass to your phone gallery:\n${link}\n\nWith love,\nAdrian & Cristine`;
             copyTextSafe(note, "Messenger / Viber invite copied!");
         }
 
@@ -2637,6 +2884,24 @@
             });
         }
 
+        // Safely merges Sheet records without overwriting newer local declines
+        function mergeSheetPartyWithLocal(localParty, sheetRaw) {
+            const normalizedSheet = normalizePartyRecord(sheetRaw);
+            if (!localParty) return normalizedSheet;
+
+            const localTime = localParty.updatedAt ? new Date(localParty.updatedAt).getTime() : 0;
+            const sheetTime = normalizedSheet.updatedAt ? new Date(normalizedSheet.updatedAt).getTime() : 0;
+
+            // Keep newer local response if Sheet hasn't caught up or had an older pending state
+            if (localParty.status !== "pending" && normalizedSheet.status === "pending" && localTime >= sheetTime) {
+                return localParty;
+            }
+            if (localTime > sheetTime) {
+                return localParty;
+            }
+            return normalizedSheet;
+        }
+
         function pullLiveGoogleSheetRsvps(manual = false) {
             const url = getWebhookUrl();
             if (!url) return;
@@ -2648,18 +2913,30 @@
                         if (manual) showToast("Sheet connected (no rows to pull yet)");
                         return;
                     }
-                    const incomingMap = new Map(rows.map(r => [r.id, normalizePartyRecord(r)]));
-                    rosterState = rosterState.map(localParty => incomingMap.get(localParty.id) || localParty);
+                    const incomingMap = new Map();
                     rows.forEach(r => {
-                        if (r.id && !rosterState.some(p => p.id === r.id)) {
+                        if (r && r.id) incomingMap.set(r.id, r);
+                    });
+
+                    rosterState = rosterState.map(localParty => {
+                        const sheetItem = incomingMap.get(localParty.id);
+                        return sheetItem ? mergeSheetPartyWithLocal(localParty, sheetItem) : localParty;
+                    });
+
+                    rows.forEach(r => {
+                        if (r && r.id && !rosterState.some(p => p.id === r.id)) {
                             rosterState.push(normalizePartyRecord(r));
                         }
                     });
+
                     saveRosterState();
                     if (hostUnlocked) {
                         renderHostStats();
                         renderHostRosterTable();
                         populateHostPartySelect();
+                    }
+                    if (selectedPartyId) {
+                        renderSelectedPartyPanel();
                     }
                     if (manual) showToast("Pulled latest RSVPs from Google Sheets");
                 })
@@ -2676,7 +2953,23 @@
                 "  var roster = [];",
                 "  for (var i = 1; i < data.length; i++) {",
                 "    if (!data[i][0]) continue;",
-                "    try { roster.push(JSON.parse(data[i][9])); } catch (err) {}",
+                "    try {",
+                "      var parsed = JSON.parse(data[i][9]);",
+                "      parsed.tableTag = data[i][2] || parsed.tableTag || '';",
+                "      parsed.status = String(data[i][3] || parsed.status || 'pending').toLowerCase();",
+                "      roster.push(parsed);",
+                "    } catch (err) {",
+                "      roster.push({",
+                "        id: String(data[i][0]),",
+                "        partyLabel: String(data[i][1] || ''),",
+                "        tableTag: String(data[i][2] || ''),",
+                "        status: String(data[i][3] || 'pending').toLowerCase(),",
+                "        confirmedSeats: Number(data[i][5] || 0),",
+                "        attendingGuests: String(data[i][6] || ''),",
+                "        declinedGuests: String(data[i][7] || ''),",
+                "        message: String(data[i][8] || '')",
+                "      });",
+                "    }",
                 "  }",
                 "  return ContentService.createTextOutput(JSON.stringify({ roster: roster })).setMimeType(ContentService.MimeType.JSON);",
                 "}",

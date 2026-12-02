@@ -697,7 +697,7 @@
                 </div>
             </div>
 
-            <!-- TAB 1: FIND INVITATION & PLACE CARD (Equal Top/Bottom/Left/Right Margins) -->
+            <!-- TAB 1: FIND INVITATION & PLACE CARD -->
             <div id="findInvitationView" class="p-4 sm:p-6">
                 <div id="guestSearchContainer" class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 sm:p-6 shadow-sm text-center">
                     <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.22em] uppercase text-[#466185] whitespace-nowrap">Guest Seats</p>
@@ -719,7 +719,7 @@
                 <div id="selectedPartyPanel" class="hidden"></div>
             </div>
 
-            <!-- TAB 2: VENUES & DATE (Equal Top/Bottom/Left/Right Margins) -->
+            <!-- TAB 2: VENUES & DATE -->
             <div id="venuesDateView" class="hidden p-4 sm:p-6">
                 <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-5 text-center sm:text-left">
                     <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pb-3.5 border-b border-[#1E3250]/10">
@@ -848,7 +848,7 @@
                         </button>
                     </div>
 
-                    <!-- Personal 1-Tap Guest Link Generator (Moved to RSVP & Guests Tab) -->
+                    <!-- Personal 1-Tap Guest Link Generator -->
                     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 space-y-3">
                         <div>
                             <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Personal 1-Tap Guest Link Generator</h4>
@@ -1694,8 +1694,9 @@
                 </div>` : "";
 
             const allDeclining = party.guests.every((_, idx) => memberAttendanceDraft[idx] === "decline");
+            const anyNewDeclining = party.guests.some((g, idx) => !lockedDeclinedSet.has(g) && memberAttendanceDraft[idx] === "decline");
             const draftAttendingCount = party.guests.filter((_, idx) => memberAttendanceDraft[idx] !== "decline").length;
-            const showDeclineWarning = pendingDeclineConfirmPartyId === party.id && allDeclining;
+            const showDeclineWarning = pendingDeclineConfirmPartyId === party.id && anyNewDeclining;
 
             const headcountSummaryText = `${allDeclining ? 0 : draftAttendingCount} of ${party.guests.length} ${party.guests.length === 1 ? "seat" : "seats"} attending`;
             const notePlaceholderText = allDeclining ? "Sending our warmest wishes..." : "Write a short note...";
@@ -1755,7 +1756,7 @@
                         ${escapeHtml(headcountSummaryText)} &bull; Reply by April 19, 2027
                     </p>
 
-                    ${allDeclining && !showDeclineWarning ? `
+                    ${anyNewDeclining && !showDeclineWarning ? `
                         <p class="text-[10.5px] text-rose-700 leading-snug max-w-md mx-auto">
                             If you decline, you cannot edit this anymore. If you want to attend before April 19, 2027, please tell Adrian &amp; Cristine.
                         </p>
@@ -1765,10 +1766,10 @@
 
                     ${showDeclineWarning ? `
                         <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2.5 text-center">
-                            <p class="text-xs font-medium text-rose-900">If you decline, you cannot edit this anymore. If you want to attend before April 19, 2027, please tell Adrian &amp; Cristine. Confirm decline?</p>
+                            <p class="text-xs font-medium text-rose-900">If you decline, you cannot edit this anymore. If you want to attend before April 19, 2027, please tell Adrian &amp; Cristine. ${allDeclining ? "Confirm decline?" : "Confirm RSVP and lock declined seat(s)?"}</p>
                             <div class="flex items-center justify-center gap-2">
                                 <button type="button" onclick="pendingDeclineConfirmPartyId=null;renderSelectedPartyPanel(syncDraftInputsFromDom(rosterState.find(item=>item.id==='${party.id}')))" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-800 text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Cancel</button>
-                                <button type="button" onclick="submitPartyRsvp(true)" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-rose-800 text-white text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-rose-900 cursor-pointer whitespace-nowrap">Yes, Decline</button>
+                                <button type="button" onclick="submitPartyRsvp(true)" class="min-h-[36px] px-4 py-1.5 rounded-xl ${allDeclining ? "bg-rose-800 hover:bg-rose-900" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">${allDeclining ? "Yes, Decline" : "Yes, Confirm"}</button>
                             </div>
                         </div>
                     ` : `
@@ -1831,10 +1832,13 @@
             const lockedDeclinedSet = new Set(party.declinedGuests || []);
             const updatedGuests = party.guests.map((g, idx) => getResolvedGuestName(party, idx));
             const attending = [], declined = [];
+            let hasNewDecline = false;
 
             updatedGuests.forEach((resolvedName, idx) => {
                 const orig = party.guests[idx];
-                if (lockedDeclinedSet.has(orig) || lockedDeclinedSet.has(resolvedName) || memberAttendanceDraft[idx] === "decline") {
+                const wasAlreadyLocked = lockedDeclinedSet.has(orig) || lockedDeclinedSet.has(resolvedName);
+                if (wasAlreadyLocked || memberAttendanceDraft[idx] === "decline") {
+                    if (!wasAlreadyLocked) hasNewDecline = true;
                     declined.push(resolvedName);
                 } else {
                     attending.push(resolvedName);
@@ -1851,7 +1855,7 @@
                 }
             }
 
-            if (attending.length === 0 && !confirmedDeclineLock) {
+            if ((attending.length === 0 || hasNewDecline) && !confirmedDeclineLock) {
                 formValidationNotice = "";
                 pendingDeclineConfirmPartyId = party.id;
                 renderSelectedPartyPanel(message);

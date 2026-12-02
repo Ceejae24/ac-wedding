@@ -708,6 +708,7 @@
                     <h3 class="font-serif-editorial text-[clamp(1.2rem,5.2vw,1.875rem)] font-semibold tracking-[0.03em] uppercase text-[#1E3250] mt-0.5 whitespace-nowrap">RSVP</h3>
                     <p class="text-[11px] sm:text-sm text-[#5C6573] mt-0.5">Type your first or last name to open your seat card.</p>
                     <p id="rsvpDeadlineUrgencyBanner" class="mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-amber-50 text-amber-900 border border-amber-200/80"></p>
+                    <p class="text-[11px] italic text-[#5C6573] mt-2 max-w-md mx-auto">Replies after April 19, 2027 may not be accommodated, so we'll assume you can't make it if we haven't heard from you.</p>
 
                     <div class="relative mt-3.5">
                         <i data-lucide="search" class="w-4 h-4 text-[#5C6573] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -1191,7 +1192,7 @@
                     banner.textContent = "April 19, 2027 Passed — No RSVP Concluded Not Coming";
                     banner.className = "mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-rose-50 text-rose-800 border border-rose-200";
                 } else {
-                    banner.textContent = "Reply by April 19, 2027 • No RSVP After April Means Not Coming";
+                    banner.textContent = "Reply by April 19, 2027";
                     banner.className = "mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-amber-50 text-amber-900 border border-amber-200/80";
                 }
             }
@@ -1828,8 +1829,10 @@
                     <p class="text-[10.5px] sm:text-[11px] font-semibold text-[#466185]">${draftAttendingCount} attending &bull; ${draftOpenCount} open &bull; ${draftDeclinedCount} declined</p>
 
                     ${draftDeclinedCount > 0 && !showDeclineWarning ? `
-                        <p class="text-[10.5px] text-rose-700 leading-snug max-w-md mx-auto">Declined seats lock once saved and cannot be edited online.</p>
+                        <p class="text-[10.5px] italic text-[#5C6573] leading-snug max-w-md mx-auto">Declined seats cannot be edited online once saved.</p>
                     ` : ""}
+
+                    <p class="text-[10.5px] italic text-[#5C6573] leading-snug max-w-md mx-auto">Replies after April 19, 2027 may not be accommodated, so we'll assume you can't make it if we haven't heard from you.</p>
 
                     ${formValidationNotice ? `<p class="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">${escapeHtml(formValidationNotice)}</p>` : ""}
 
@@ -2464,7 +2467,7 @@
             if (!party) return;
             const base = window.location.href.split("?")[0].split("#")[0];
             const link = `${base}?invite=${encodeURIComponent(party.id)}&v=${Date.now().toString(36)}`;
-            const note = `Hi ${party.partyLabel}! We saved ${party.guests.length} ${party.guests.length === 1 ? "seat" : "seats"} for our wedding on June 19, 2027 in Manila.\n\nTap here to RSVP by April 19, 2027:\n${link}\n\nIf we do not receive your RSVP after April 19, 2027, we will conclude that you are not coming.\n\n— Adrian & Cristine`;
+            const note = `Hi ${party.partyLabel}! We saved ${party.guests.length} ${party.guests.length === 1 ? "seat" : "seats"} for our wedding on June 19, 2027 in Manila.\n\nTap here to RSVP by April 19, 2027:\n${link}\n\nReplies after April 19, 2027 may not be accommodated, so we'll assume you can't make it if we haven't heard from you.\n\n— Adrian & Cristine`;
             copyTextSafe(note, `Copied invite note for ${party.partyLabel}`, party.id);
         }
 

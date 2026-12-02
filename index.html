@@ -158,7 +158,7 @@
             -webkit-user-drag: none;
         }
 
-        /* PASSBOOK VENUE TAP HOTSPOT (INVISIBLE INTERACTIVE ZONE OVER OPEN PASSBOOK) */
+        /* PASSBOOK VENUE TAP HOTSPOT */
         .passbook-venue-hotspot {
             position: absolute;
             left: 50%;
@@ -1175,7 +1175,7 @@
         };
 
         const normalizeSearchText = str => String(str || "")
-            .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .normalize("NFD").replace(/[\u0300-\u300f\u0300-\u036f]/g, "")
             .replace(/[^a-zA-Z0-9\s]+/g, " ").toLowerCase().replace(/\s+/g, " ").trim();
 
         const escapeHtml = str => String(str || "")
@@ -1261,6 +1261,46 @@
             };
         }
 
+        /* AUTOMATIC ROSTER DEDUPLICATION (BY ID & PARTY/GUEST SIGNATURE) */
+        function deduplicateRosterArray(list) {
+            const byKey = new Map();
+            list.forEach(raw => {
+                if (!raw) return;
+                const p = normalizePartyRecord(raw);
+                const sig = `${normalizeSearchText(p.partyLabel)}|${p.guests.map(normalizeSearchText).join(",")}`;
+                let existingKey = byKey.has(p.id) ? p.id : null;
+
+                if (!existingKey) {
+                    for (const [k, val] of byKey.entries()) {
+                        const valSig = `${normalizeSearchText(val.partyLabel)}|${val.guests.map(normalizeSearchText).join(",")}`;
+                        if (valSig === sig) {
+                            existingKey = k;
+                            break;
+                        }
+                    }
+                }
+
+                if (!existingKey) {
+                    byKey.set(p.id, p);
+                } else {
+                    const prev = byKey.get(existingKey);
+                    const rank = s => s === "confirmed" ? 2 : (s === "declined" ? 1 : 0);
+                    const prevTime = prev.updatedAt ? new Date(prev.updatedAt).getTime() : 0;
+                    const currTime = p.updatedAt ? new Date(p.updatedAt).getTime() : 0;
+
+                    if (rank(p.status) > rank(prev.status) || (rank(p.status) === rank(prev.status) && currTime >= prevTime)) {
+                        byKey.set(existingKey, {
+                            ...p,
+                            id: prev.id,
+                            tableTag: p.tableTag || prev.tableTag,
+                            message: p.message || prev.message
+                        });
+                    }
+                }
+            });
+            return Array.from(byKey.values());
+        }
+
         function getPartyDeclinedSeatCount(p) {
             if (p.status === "declined") return p.guests.length;
             if (p.status === "confirmed") return Math.max(p.declinedGuests.length, Math.max(0, p.guests.length - p.attendingGuests.length));
@@ -1292,7 +1332,7 @@
             try {
                 const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROSTER) || "[]");
                 if (Array.isArray(parsed) && parsed.length > 0) {
-                    rosterState = parsed.map(normalizePartyRecord);
+                    rosterState = deduplicateRosterArray(parsed);
                     isInitialSyncLoading = false;
                 }
             } catch (e) {}
@@ -1517,7 +1557,6 @@
             if (preselectId) selectPartyForRsvp(preselectId);
             else { backToGuestSearch(true); renderGuestSearchResults(); }
             if (window.lucide) lucide.createIcons();
-            // Trigger fresh background pull whenever modal opens (critical for Messenger browser)
             if (Date.now() - lastAutoPullTimestamp > 5000) {
                 pullLiveGoogleSheetRsvps(false);
             }
@@ -2433,6 +2472,7 @@
             }
 
             editingHostPartyId = null;
+            rosterState = deduplicateRosterArray(rosterState);
             saveRosterState();
             syncSinglePartyToSheet(p);
             updateSmartStatusDockUi();
@@ -2453,6 +2493,9 @@
             const tableTag = (tableEl?.value || "").trim();
 
             if (!partyLabel || !guests.length) return showToast("Add a name and guest");
+
+            const duplicateExists = rosterState.some(p => normalizeSearchText(p.partyLabel) === normalizeSearchText(partyLabel));
+            if (duplicateExists) return showToast("A party with this name already exists");
 
             const newParty = {
                 id: "p-" + String(Date.now()).slice(-6),
@@ -2478,15 +2521,35 @@
 
         function deleteHostParty(partyId) {
             const idx = rosterState.findIndex(p => p.id === partyId);
-            if (idx === -1 || !confirm(`Remove "${rosterState[idx].partyLabel}"?`)) return;
+            if (idx === -1 || !confirm(`Remove "${rosterState[idx].partyLabel}" permanently?`)) return;
             rosterState.splice(idx, 1);
             saveRosterState();
+
+            const url = getWebhookUrl();
+            if (url) {
+                pendingSheetSyncCount += 1;
+                renderSyncStatusBadge();
+                fetch(url, {
+                    method: "POST", mode: "no-cors", cache: "no-store",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "deleteParty", partyId })
+                }).then(() => {
+                    pendingSheetSyncCount = Math.max(0, pendingSheetSyncCount - 1);
+                    lastSheetSyncOk = true;
+                    updateLastSyncedLabel(new Date());
+                }).catch(() => {
+                    pendingSheetSyncCount = Math.max(0, pendingSheetSyncCount - 1);
+                    lastSheetSyncOk = false;
+                    renderSyncStatusBadge();
+                });
+            }
+
             populateHostPartySelect();
             populateHostTableFilterSelect();
             renderHostStats();
             renderTableHeadcountSummary();
             renderHostRosterTable();
-            showToast("Removed");
+            showToast("Removed from roster & Sheet");
         }
 
         function exportRsvpCsv() {
@@ -2598,6 +2661,8 @@
         function pushFullRosterToSheet() {
             const url = getWebhookUrl();
             if (!url) return showToast("Add a Sheet URL first");
+            rosterState = deduplicateRosterArray(rosterState);
+            saveRosterState();
             pendingSheetSyncCount += 1;
             renderSyncStatusBadge();
             fetch(url, {
@@ -2608,7 +2673,12 @@
                 pendingSheetSyncCount = Math.max(0, pendingSheetSyncCount - 1);
                 lastSheetSyncOk = true;
                 updateLastSyncedLabel(new Date());
-                showToast("Pushed to Google Sheets");
+                if (hostUnlocked) {
+                    renderHostStats();
+                    renderTableHeadcountSummary();
+                    renderHostRosterTable();
+                }
+                showToast("Pushed clean roster to Google Sheets");
             }).catch(() => {
                 pendingSheetSyncCount = Math.max(0, pendingSheetSyncCount - 1);
                 lastSheetSyncOk = false;
@@ -2622,7 +2692,6 @@
             if (!localParty) return normalizedSheet;
             const localTime = localParty.updatedAt ? new Date(localParty.updatedAt).getTime() : 0;
             const sheetTime = normalizedSheet.updatedAt ? new Date(normalizedSheet.updatedAt).getTime() : 0;
-            // Only keep local over sheet if local has a strictly newer timestamp (within last 2 minutes of an active save)
             if (localTime > sheetTime && Date.now() - localTime < 120000) {
                 return localParty;
             }
@@ -2651,25 +2720,22 @@
                         return;
                     }
 
-                    const incomingMap = new Map();
-                    rows.forEach(r => { if (r?.id) incomingMap.set(r.id, r); });
+                    const cleanSheetRows = deduplicateRosterArray(rows);
+                    const incomingIds = new Set(cleanSheetRows.map(r => r.id));
 
-                    // Sync roster cleanly from Google Sheet (also removing deleted rows unless just created locally)
-                    const mergedRoster = [];
-                    rows.forEach(r => {
-                        if (!r?.id) return;
+                    const mergedRoster = cleanSheetRows.map(r => {
                         const existingLocal = rosterState.find(lp => lp.id === r.id);
-                        mergedRoster.push(mergeSheetPartyWithLocal(existingLocal, r));
+                        return mergeSheetPartyWithLocal(existingLocal, r);
                     });
-                    // Keep any brand-new local party created in the last 2 minutes that hasn't settled in Sheet yet
+
                     rosterState.forEach(lp => {
                         const lpTime = lp.updatedAt ? new Date(lp.updatedAt).getTime() : 0;
-                        if (!incomingMap.has(lp.id) && Date.now() - lpTime < 120000) {
+                        if (!incomingIds.has(lp.id) && Date.now() - lpTime < 120000) {
                             mergedRoster.unshift(lp);
                         }
                     });
-                    rosterState = mergedRoster;
 
+                    rosterState = deduplicateRosterArray(mergedRoster);
                     saveRosterState();
                     updateLastSyncedLabel(new Date());
                     updateSmartStatusDockUi();
@@ -2697,7 +2763,7 @@
                         renderGuestSearchResults();
                     }
 
-                    if (manual) showToast("Synced from Google Sheets");
+                    if (manual) showToast("Synced & deduplicated from Sheet");
                 })
                 .catch(() => {
                     pendingSheetSyncCount = Math.max(0, pendingSheetSyncCount - 1);
@@ -2711,37 +2777,79 @@
 
         function copyAppsScriptCode() {
             const script = [
+                "function normalizeKey(str) {",
+                "  return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();",
+                "}",
+                "function deduplicateList(list) {",
+                "  var byId = new Map(), byName = new Map();",
+                "  list.forEach(function(p) {",
+                "    if (!p || !p.id) return;",
+                "    var nameKey = normalizeKey(p.partyLabel) + '|' + normalizeKey((p.guests || []).join(','));",
+                "    var existingKey = byId.has(p.id) ? p.id : (byName.has(nameKey) ? byName.get(nameKey) : null);",
+                "    if (!existingKey) { byId.set(p.id, p); byName.set(nameKey, p.id); }",
+                "    else {",
+                "      var prev = byId.get(existingKey);",
+                "      var prevRank = prev.status === 'confirmed' ? 2 : (prev.status === 'declined' ? 1 : 0);",
+                "      var currRank = p.status === 'confirmed' ? 2 : (p.status === 'declined' ? 1 : 0);",
+                "      if (currRank >= prevRank) { p.id = prev.id; byId.set(existingKey, p); }",
+                "    }",
+                "  });",
+                "  return Array.from(byId.values());",
+                "}",
                 "function doGet(e) {",
                 "  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('RSVPs') || SpreadsheetApp.getActiveSpreadsheet().insertSheet('RSVPs');",
-                "  var data = sheet.getDataRange().getValues(), roster = [];",
+                "  var data = sheet.getDataRange().getValues(), rawRoster = [];",
                 "  for (var i = 1; i < data.length; i++) {",
                 "    if (!data[i][0]) continue;",
                 "    try {",
                 "      var parsed = JSON.parse(data[i][9]);",
                 "      parsed.tableTag = data[i][2] || parsed.tableTag || '';",
                 "      parsed.status = String(data[i][3] || parsed.status || 'pending').toLowerCase();",
-                "      roster.push(parsed);",
+                "      rawRoster.push(parsed);",
                 "    } catch (err) {",
-                "      roster.push({ id: String(data[i][0]), partyLabel: String(data[i][1]||''), tableTag: String(data[i][2]||''), status: String(data[i][3]||'pending').toLowerCase(), confirmedSeats: Number(data[i][5]||0), attendingGuests: String(data[i][6]||''), declinedGuests: String(data[i][7]||''), message: String(data[i][8]||'') });",
+                "      rawRoster.push({ id: String(data[i][0]), partyLabel: String(data[i][1]||''), tableTag: String(data[i][2]||''), status: String(data[i][3]||'pending').toLowerCase(), confirmedSeats: Number(data[i][5]||0), attendingGuests: String(data[i][6]||''), declinedGuests: String(data[i][7]||''), message: String(data[i][8]||'') });",
                 "    }",
                 "  }",
-                "  return ContentService.createTextOutput(JSON.stringify({ roster: roster })).setMimeType(ContentService.MimeType.JSON);",
+                "  return ContentService.createTextOutput(JSON.stringify({ roster: deduplicateList(rawRoster) })).setMimeType(ContentService.MimeType.JSON);",
                 "}",
                 "function doPost(e) {",
-                "  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('RSVPs') || SpreadsheetApp.getActiveSpreadsheet().insertSheet('RSVPs');",
-                "  if (sheet.getLastRow() === 0) sheet.appendRow(['ID','Party','Table','Status','Reserved','Confirmed','Attending','Declined','Message','RawJSON']);",
-                "  var body = JSON.parse(e.postData.contents);",
-                "  var list = body.action === 'syncAll' ? body.roster : (body.party ? [body.party] : []);",
-                "  var ids = sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues().map(function(r){return r[0];}) : [];",
-                "  list.forEach(function(p) {",
-                "    var row = [p.id, p.partyLabel, p.tableTag||'', p.status, (p.guests||[]).length, (p.attendingGuests||[]).length, (p.attendingGuests||[]).join(', '), (p.declinedGuests||[]).join(', '), p.message||'', JSON.stringify(p)];",
-                "    var idx = ids.indexOf(p.id);",
-                "    if (idx >= 0) sheet.getRange(idx + 2, 1, 1, row.length).setValues([row]); else { sheet.appendRow(row); ids.push(p.id); }",
-                "  });",
-                "  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);",
+                "  var lock = LockService.getScriptLock();",
+                "  lock.waitLock(10000);",
+                "  try {",
+                "    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('RSVPs') || SpreadsheetApp.getActiveSpreadsheet().insertSheet('RSVPs');",
+                "    var headers = ['ID','Party','Table','Status','Reserved','Confirmed','Attending','Declined','Message','RawJSON'];",
+                "    if (sheet.getLastRow() === 0) sheet.appendRow(headers);",
+                "    var body = JSON.parse(e.postData.contents);",
+                "    var toRow = function(p) { return [p.id, p.partyLabel, p.tableTag||'', p.status, (p.guests||[]).length, (p.attendingGuests||[]).length, (p.attendingGuests||[]).join(', '), (p.declinedGuests||[]).join(', '), p.message||'', JSON.stringify(p)]; };",
+                "    if (body.action === 'deleteParty' && body.partyId) {",
+                "      var data = sheet.getDataRange().getValues();",
+                "      for (var d = data.length - 1; d >= 1; d--) { if (String(data[d][0]) === String(body.partyId)) sheet.deleteRow(d + 1); }",
+                "      return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);",
+                "    }",
+                "    if (body.action === 'syncAll' && Array.isArray(body.roster)) {",
+                "      var cleanRoster = deduplicateList(body.roster);",
+                "      sheet.clearContents();",
+                "      var allRows = [headers].concat(cleanRoster.map(toRow));",
+                "      sheet.getRange(1, 1, allRows.length, headers.length).setValues(allRows);",
+                "      return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);",
+                "    }",
+                "    var list = body.party ? [body.party] : [];",
+                "    var existingData = sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues() : [];",
+                "    list.forEach(function(p) {",
+                "      var row = toRow(p), matchIndexes = [];",
+                "      for (var i = 0; i < existingData.length; i++) {",
+                "        if (String(existingData[i][0]) === String(p.id) || normalizeKey(existingData[i][1]) === normalizeKey(p.partyLabel)) matchIndexes.push(i + 2);",
+                "      }",
+                "      if (matchIndexes.length > 0) {",
+                "        sheet.getRange(matchIndexes[0], 1, 1, row.length).setValues([row]);",
+                "        for (var k = matchIndexes.length - 1; k >= 1; k--) sheet.deleteRow(matchIndexes[k]);",
+                "      } else sheet.appendRow(row);",
+                "    });",
+                "    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);",
+                "  } finally { lock.releaseLock(); }",
                 "}"
             ].join("\n");
-            copyTextSafe(script, "2-Way Google Apps Script copied!");
+            copyTextSafe(script, "Deduplicating 2-Way Script copied!");
         }
 
         function saveVenueSettings() {
@@ -2782,10 +2890,8 @@
                 openRsvpModal("search", inviteId);
             }
 
-            // Initial live sync on load
             pullLiveGoogleSheetRsvps(false);
 
-            // Auto re-sync when returning to Messenger / Viber / Safari tab or restored from bfcache
             window.addEventListener("pageshow", (e) => {
                 if (e.persisted || Date.now() - lastAutoPullTimestamp > 5000) {
                     pullLiveGoogleSheetRsvps(false);

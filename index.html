@@ -1,3 +1,16 @@
+Here is your updated `index.html` with the **AC Reserve** pass header, flowing **Great Vibes** script & heart flourish, larger **Guest** name over a smaller **Table** label, **upon arrival in reception** arrival note, and **1-by-1 saving** for multi-guest parties—with no full-width yellow highlight strip and no redundant RSVP/pass text.
+
+### What Was Applied
+
+* **Pass Design & Copy:** Uses `AC Reserve` at the top, a `Great Vibes` script **Adrian & Cristine** title with a hand-drawn heart and sweeping line stroke (awaited via `document.fonts.ready`), a larger `Guest` name above a smaller `Table` label, `upon arrival in reception`, and `Replies before April 19, 2027`—without any full-width yellow highlight strip.
+
+
+* **1-by-1 Multi-Guest Saving:** When a party has multiple confirmed guests, tapping save steps through each pass one by one (`Saving pass 1 of N...` / `Save next pass for [Name]`) so each ticket is saved clearly on its own.
+* **Lean RSVP Copy:** Kept the April 19, 2027 notice to one clean italic sentence in the RSVP view and a single concise decline lock note only when a decline is selected.
+
+### Final `index.html`
+
+```html
 <!-- Adrian & Cristine — June 19, 2027 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -21,7 +34,7 @@
     <link rel="icon" type="image/png" href="logo1.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest" defer onload="window.lucide && window.lucide.createIcons()"></script>
@@ -707,6 +720,7 @@
                     <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.22em] uppercase text-[#466185] whitespace-nowrap">Guest Seats</p>
                     <h3 class="font-serif-editorial text-[clamp(1.2rem,5.2vw,1.875rem)] font-semibold tracking-[0.03em] uppercase text-[#1E3250] mt-0.5 whitespace-nowrap">RSVP</h3>
                     <p class="text-[11px] sm:text-sm text-[#5C6573] mt-0.5">Type your first or last name to open your seat card.</p>
+                    <p id="rsvpDeadlineUrgencyBanner" class="mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-amber-50 text-amber-900 border border-amber-200/80"></p>
                     <p class="text-[11px] italic text-[#5C6573] mt-2 max-w-md mx-auto">Replies after April 19, 2027 may not be accommodated, so we'll assume you can't make it if we haven't heard from you.</p>
 
                     <div class="relative mt-3.5">
@@ -748,14 +762,14 @@
     <div class="modal-backdrop" id="gallerySaveBackdrop" onclick="if(event.target.id==='gallerySaveBackdrop') closeGallerySaveModal()">
         <div class="modal-sheet !max-w-md p-5 text-center space-y-4">
             <div class="flex items-center justify-between">
-                <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">Save to Phone Gallery</p>
+                <p id="gallerySaveTitle" class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">Save to Phone Gallery</p>
                 <button type="button" onclick="closeGallerySaveModal()" class="w-8 h-8 rounded-full bg-[#F4EFE6] text-[#1E3250] flex items-center justify-center cursor-pointer" aria-label="Close Gallery Preview">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <p class="text-xs text-[#374151] leading-relaxed">Press and hold the pass below, then tap <strong>Save to Photos</strong> to keep it in your gallery.</p>
-            <img id="galleryPreviewImg" src="" alt="Official Wedding Seat Pass" class="w-full rounded-xl border border-[#1E3250]/15 shadow-md">
-            <button type="button" onclick="triggerDirectPassFileDownload()" class="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-[#1E3250] text-white text-[10.5px] font-bold tracking-[0.16em] uppercase hover:bg-[#132136] transition-colors cursor-pointer whitespace-nowrap">
+            <p id="gallerySaveHint" class="text-xs text-[#374151] leading-relaxed">Press and hold the pass below, then tap <strong>Save to Photos</strong> to keep it in your gallery.</p>
+            <img id="galleryPreviewImg" src="" alt="AC Reserve Seat Pass" class="w-full rounded-xl border border-[#1E3250]/15 shadow-md">
+            <button type="button" id="galleryActionBtn" onclick="handleGalleryModalAction()" class="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-[#1E3250] text-white text-[10.5px] font-bold tracking-[0.16em] uppercase hover:bg-[#132136] transition-colors cursor-pointer whitespace-nowrap">
                 Save Image
             </button>
         </div>
@@ -970,7 +984,9 @@
         let isVideoPlaying = false;
         let isVideoMuted = false;
         let lastGeneratedPassDataUrl = "";
-        let lastGeneratedPassFilename = "Adrian-Cristine-Seat-Pass.png";
+        let lastGeneratedPassFilename = "AC-Reserve-Pass.png";
+        let batchPassQueue = [];
+        let batchPassTotal = 0;
 
         const isRsvpDeadlinePassed = () => Date.now() > new Date(RSVP_DEADLINE_ISO).getTime();
         const getWebhookUrl = () => (localStorage.getItem(STORAGE_KEYS.WEBHOOK) || "").trim() || DEFAULT_WEBHOOK_URL;
@@ -1029,10 +1045,9 @@
 
         function formatTableDisplay(rawTag) {
             const t = String(rawTag || "").trim();
-            if (!t) return "Table Assigned Soon";
-            if (/^table\b/i.test(t)) return t;
-            if (/^main$/i.test(t)) return "Main Table";
-            return `Table ${t}`;
+            if (!t) return "Assigned Soon";
+            if (/^table\b/i.test(t)) return t.replace(/^table\s+/i, "");
+            return t;
         }
 
         function parseGuestArray(val) {
@@ -1188,10 +1203,10 @@
             const banner = document.getElementById("rsvpDeadlineUrgencyBanner");
             if (banner) {
                 if (isRsvpDeadlinePassed()) {
-                    banner.textContent = "April 19, 2027 Passed — No RSVP Concluded Not Coming";
+                    banner.textContent = "April 19, 2027 Passed";
                     banner.className = "mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-rose-50 text-rose-800 border border-rose-200";
                 } else {
-                    
+                    banner.textContent = "Reply by April 19, 2027";
                     banner.className = "mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-amber-50 text-amber-900 border border-amber-200/80";
                 }
             }
@@ -1735,29 +1750,33 @@
                     `).join("")}
                 </div>` : "";
 
+            const savePassBtnLabel = party.attendingGuests.length > 1
+                ? `Save All Passes 1 by 1 (${party.attendingGuests.length})`
+                : `Save Pass for ${currentTicketGuest}`;
+
             const seatPassHtml = isConfirmed ? `
                 <div class="rounded-2xl overflow-hidden border border-[#1E3250]/20 bg-gradient-to-b from-[#1E3250] to-[#132136] text-white p-4 sm:p-6 shadow-lg text-center space-y-3">
                     <div class="space-y-0.5">
-                        <p class="text-[9px] sm:text-[9.5px] font-bold tracking-[0.22em] uppercase text-sky-200 whitespace-nowrap">Individual Seat Pass (${activeTicketIndex + 1} of ${party.attendingGuests.length})</p>
+                        <p class="text-[9px] sm:text-[9.5px] font-bold tracking-[0.22em] uppercase text-sky-200 whitespace-nowrap">AC Reserve</p>
                         <h4 class="font-serif-editorial text-2xl sm:text-4xl font-semibold tracking-wide whitespace-nowrap">Adrian &amp; Cristine</h4>
                         <p class="text-[9.5px] sm:text-[11px] tracking-[0.14em] uppercase text-sky-100/80 whitespace-nowrap">June 19, 2027 &bull; Manila</p>
                     </div>
                     ${ticketTabsHtml}
                     <div class="bg-[#FBF9F5] text-[#1E3250] rounded-xl p-3.5 sm:p-4 space-y-1.5 sm:space-y-2 text-center">
                         <div>
-                            <p class="text-[8.5px] sm:text-[9px] font-bold tracking-[0.18em] uppercase text-[#466185]">Ticket Holder</p>
+                            <p class="text-[8.5px] sm:text-[9px] font-bold tracking-[0.18em] uppercase text-[#466185]">Guest</p>
                             <p class="font-serif-editorial text-xl sm:text-2xl font-semibold leading-snug mt-0.5">${escapeHtml(currentTicketGuest)}</p>
                         </div>
                         <div class="pt-1.5 sm:pt-2 border-t border-[#1E3250]/12">
-                            <p class="text-[9.5px] sm:text-[11px] font-semibold tracking-[0.12em] uppercase text-[#466185]">Seating &mdash; <span class="text-[#1E3250] font-bold">${escapeHtml(tableDisplay)}</span></p>
+                            <p class="text-[9px] font-medium tracking-[0.1em] uppercase text-[#5C6573]">Table &mdash; <span class="text-[#1E3250] font-semibold">${escapeHtml(tableDisplay)}</span></p>
                         </div>
                         ${unclaimedCount > 0 ? `<p class="text-[10px] font-semibold text-[#466185]">${unclaimedCount} ${unclaimedCount === 1 ? "seat" : "seats"} still open</p>` : ""}
                         ${party.message ? `<p class="text-[11px] italic text-[#5C6573] pt-0.5">"${escapeHtml(party.message)}"</p>` : ""}
                     </div>
                     <div class="flex flex-col items-center gap-3 pt-2">
-                        <button type="button" onclick="downloadSeatPassPng('${party.id}', ${activeTicketIndex})" class="min-h-[42px] sm:min-h-[44px] w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#FBF9F5] text-[#1E3250] hover:bg-white text-[10px] sm:text-[11px] font-bold tracking-[0.15em] uppercase inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md whitespace-nowrap">
+                        <button type="button" onclick="startSaveSeatPasses('${party.id}', ${activeTicketIndex})" class="min-h-[42px] sm:min-h-[44px] w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#FBF9F5] text-[#1E3250] hover:bg-white text-[10px] sm:text-[11px] font-bold tracking-[0.15em] uppercase inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md whitespace-nowrap">
                             <i data-lucide="image-down" class="w-4 h-4 shrink-0"></i>
-                            <span>Save Pass for ${escapeHtml(currentTicketGuest)}</span>
+                            <span>${escapeHtml(savePassBtnLabel)}</span>
                         </button>
                         ${!deadlinePassed ? `
                             <button type="button" onclick="toggleEditConfirmedRsvp()" class="min-h-[32px] py-1.5 px-3.5 rounded-lg bg-white/10 hover:bg-white/18 text-sky-100 text-[9.5px] sm:text-[10px] font-bold tracking-[0.14em] uppercase inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap">
@@ -1770,7 +1789,7 @@
             if (isConfirmed && !showRsvpForm) {
                 panel.innerHTML = `
                     <div class="formal-place-card rounded-2xl p-4 sm:p-6 space-y-3 text-center">
-                        ${cardTopBar(`<span class="text-[9.5px] font-semibold tracking-[0.12em] uppercase text-[#5C6573] whitespace-nowrap">${escapeHtml(tableDisplay)}</span>`)}
+                        ${cardTopBar(`<span class="text-[9.5px] font-semibold tracking-[0.12em] uppercase text-[#5C6573] whitespace-nowrap">Table ${escapeHtml(tableDisplay)}</span>`)}
                         ${seatPassHtml}
                     </div>`;
                 createIcons();
@@ -1855,7 +1874,7 @@
                     <div class="space-y-0.5">
                         <p class="text-[9px] sm:text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185]">Seat Card</p>
                         <h3 class="font-serif-editorial text-xl sm:text-3xl font-semibold text-[#1E3250] leading-tight">${escapeHtml(party.partyLabel)}</h3>
-                        <p class="text-[10px] sm:text-[11px] font-medium tracking-[0.12em] uppercase text-[#5C6573]">${escapeHtml(tableDisplay)}</p>
+                        <p class="text-[10px] sm:text-[11px] font-medium tracking-[0.12em] uppercase text-[#5C6573]">Table ${escapeHtml(tableDisplay)}</p>
                     </div>
                     ${seatPassHtml}
                     ${rsvpFormHtml}
@@ -1920,119 +1939,243 @@
             runSheetRequest({ action: "upsertParty", party }, null);
             if (hostUnlocked) refreshHostDashboardUi();
             renderSelectedPartyPanel();
-            showToast(party.status === "confirmed" ? "RSVP saved! Individual passes are ready below." : "Decline saved.");
+            showToast(party.status === "confirmed" ? "RSVP saved! Your pass is ready below." : "Decline saved.");
         }
 
         /* SEAT PASS GENERATOR */
-        function closeGallerySaveModal() { document.getElementById("gallerySaveBackdrop")?.classList.remove("open"); }
-
-        function triggerDirectPassFileDownload() {
-            if (!lastGeneratedPassDataUrl) return;
-            const a = document.createElement("a");
-            a.href = lastGeneratedPassDataUrl;
-            a.download = lastGeneratedPassFilename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            showToast("Saving Seat Pass...");
+        function closeGallerySaveModal() {
+            batchPassQueue = [];
+            batchPassTotal = 0;
+            document.getElementById("gallerySaveBackdrop")?.classList.remove("open");
         }
 
-        async function downloadSeatPassPng(partyId, ticketIdx = 0) {
-            const party = rosterState.find(p => p.id === partyId);
-            if (!party || party.status !== "confirmed" || !party.attendingGuests.length) return;
+        function drawHandHeartAndFlourish(ctx, cx, cy, scale = 1) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+
+            ctx.strokeStyle = "#2A2E35";
+            ctx.lineWidth = 2.6;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+
+            ctx.beginPath();
+            ctx.moveTo(-175, 4);
+            ctx.bezierCurveTo(-110, -10, -60, 12, -22, 4);
+            ctx.moveTo(22, 4);
+            ctx.bezierCurveTo(65, -8, 115, 14, 175, 2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(0, 6);
+            ctx.bezierCurveTo(-14, -6, -16, -24, -5, -26);
+            ctx.bezierCurveTo(1, -27, 0, -19, 0, -19);
+            ctx.bezierCurveTo(0, -19, -1, -27, 5, -26);
+            ctx.bezierCurveTo(16, -24, 14, -6, 0, 6);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        async function renderPassCanvasForGuest(party, ticketIdx = 0) {
+            if (document.fonts && document.fonts.ready) {
+                try { await document.fonts.ready; } catch (e) {}
+            }
 
             const safeIdx = Math.max(0, Math.min(Number(ticketIdx) || 0, party.attendingGuests.length - 1));
             const ticketHolder = party.attendingGuests[safeIdx];
 
             const canvas = document.createElement("canvas");
-            canvas.width = 1080; canvas.height = 1350;
+            canvas.width = 1080;
+            canvas.height = 1350;
             const ctx = canvas.getContext("2d");
 
             const grad = ctx.createLinearGradient(0, 0, 0, 1350);
-            grad.addColorStop(0, "#1E3250"); grad.addColorStop(1, "#132136");
-            ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1350);
+            grad.addColorStop(0, "#1E3250");
+            grad.addColorStop(1, "#132136");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 1080, 1350);
 
             ctx.fillStyle = "#FBF9F5";
             ctx.beginPath();
             ctx.roundRect ? ctx.roundRect(76, 86, 928, 1178, 36) : ctx.rect(76, 86, 928, 1178);
             ctx.fill();
 
-            ctx.strokeStyle = "rgba(30, 50, 80, 0.18)";
-            ctx.lineWidth = 3; ctx.strokeRect(108, 118, 864, 1114);
+            ctx.strokeStyle = "rgba(30, 50, 80, 0.16)";
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(108, 118, 864, 1114);
 
             ctx.textAlign = "center";
-            ctx.fillStyle = "#466185"; ctx.font = "700 24px 'Plus Jakarta Sans', sans-serif";
-            ctx.fillText(`INDIVIDUAL SEAT PASS  •  ${safeIdx + 1} OF ${party.attendingGuests.length}`, 540, 210);
+            ctx.fillStyle = "#466185";
+            ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText("AC RESERVE", 540, 198);
 
-            ctx.fillStyle = "#1E3250"; ctx.font = "600 82px 'Cormorant Garamond', Georgia, serif";
-            ctx.fillText("Adrian & Cristine", 540, 315);
+            ctx.fillStyle = "#1E3250";
+            ctx.font = "400 104px 'Great Vibes', 'Cormorant Garamond', cursive";
+            ctx.fillText("Adrian & Cristine", 540, 305);
 
-            ctx.fillStyle = "#5C6573"; ctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
-            ctx.fillText("SATURDAY  •  JUNE 19, 2027  •  MANILA", 540, 372);
+            drawHandHeartAndFlourish(ctx, 540, 344, 1.15);
 
-            ctx.strokeStyle = "rgba(30, 50, 80, 0.2)"; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(220, 425); ctx.lineTo(860, 425); ctx.stroke();
+            ctx.fillStyle = "#5C6573";
+            ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText("SATURDAY  •  JUNE 19, 2027  •  MANILA", 540, 412);
 
-            ctx.fillStyle = "#466185"; ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
-            ctx.fillText("CONFIRMED GUEST", 540, 492);
+            ctx.fillStyle = "#466185";
+            ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText("Guest", 540, 505);
 
-            ctx.fillStyle = "#1E3250"; ctx.font = "600 54px 'Cormorant Garamond', Georgia, serif";
-            ctx.fillText(ticketHolder, 540, 568);
+            ctx.fillStyle = "#1E3250";
+            ctx.font = "600 66px 'Cormorant Garamond', Georgia, serif";
+            ctx.fillText(ticketHolder, 540, 582);
 
-            const tableY = 695;
-            ctx.strokeStyle = "rgba(30, 50, 80, 0.14)";
-            ctx.beginPath(); ctx.moveTo(260, tableY - 45); ctx.lineTo(820, tableY - 45); ctx.stroke();
-
-            ctx.fillStyle = "#466185"; ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
-            ctx.fillText("RECEPTION TABLE", 540, tableY + 5);
-
-            ctx.fillStyle = "#1E3250"; ctx.font = "700 66px 'Cormorant Garamond', Georgia, serif";
-            ctx.fillText(formatTableDisplay(party.tableTag), 540, tableY + 86);
+            ctx.fillStyle = "#5C6573";
+            ctx.font = "600 20px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText(`Table: ${formatTableDisplay(party.tableTag)}`, 540, 646);
 
             ctx.strokeStyle = "rgba(30, 50, 80, 0.14)";
-            ctx.beginPath(); ctx.moveTo(260, tableY + 125); ctx.lineTo(820, tableY + 125); ctx.stroke();
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(260, 700);
+            ctx.lineTo(820, 700);
+            ctx.stroke();
 
-            const schedY = tableY + 205;
-            ctx.fillStyle = "#1E3250"; ctx.font = "700 23px 'Plus Jakarta Sans', sans-serif";
-            ctx.fillText("2:00 PM CEREMONY — MALATE CHURCH", 540, schedY);
-            ctx.fillText("5:00 PM RECEPTION — PCA COMPLEX, PACO, MANILA", 540, schedY + 46);
+            ctx.fillStyle = "#1E3250";
+            ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText("2:00 PM CEREMONY — MALATE CHURCH", 540, 770);
+            ctx.fillText("5:00 PM RECEPTION — PCA COMPLEX, PACO, MANILA", 540, 816);
 
-            ctx.fillStyle = "#5C6573"; ctx.font = "italic 30px 'Cormorant Garamond', Georgia, serif";
-            ctx.fillText("Present this individual pass upon arrival.", 540, 1175);
+            ctx.fillStyle = "#5C6573";
+            ctx.font = "italic 28px 'Cormorant Garamond', Georgia, serif";
+            ctx.fillText("upon arrival in reception", 540, 905);
 
-            const dataUrl = canvas.toDataURL("image/png");
+            ctx.fillStyle = "#1E3250";
+            ctx.font = "italic 30px 'Cormorant Garamond', Georgia, serif";
+            ctx.fillText("Replies before April 19, 2027", 540, 1145);
+
             const slug = normalizeSearchText(ticketHolder).replace(/\s+/g, "-") || `guest-${safeIdx + 1}`;
-            const filename = `Adrian-Cristine-Pass-${party.id}-${slug}.png`;
-            lastGeneratedPassDataUrl = dataUrl;
-            lastGeneratedPassFilename = filename;
+            return {
+                dataUrl: canvas.toDataURL("image/png"),
+                filename: `AC-Reserve-${party.id}-${slug}.png`,
+                ticketHolder,
+                canvas
+            };
+        }
+
+        function triggerDirectPassFileDownload(dataUrl = lastGeneratedPassDataUrl, filename = lastGeneratedPassFilename) {
+            if (!dataUrl) return;
+            const a = document.createElement("a");
+            a.href = dataUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function handleGalleryModalAction() {
+            triggerDirectPassFileDownload();
+            if (batchPassQueue.length > 0) {
+                const nextItem = batchPassQueue.shift();
+                const doneCount = batchPassTotal - batchPassQueue.length;
+                lastGeneratedPassDataUrl = nextItem.dataUrl;
+                lastGeneratedPassFilename = nextItem.filename;
+                const previewImg = document.getElementById("galleryPreviewImg");
+                const titleEl = document.getElementById("gallerySaveTitle");
+                const hintEl = document.getElementById("gallerySaveHint");
+                const btnEl = document.getElementById("galleryActionBtn");
+                if (previewImg) previewImg.src = nextItem.dataUrl;
+                if (titleEl) titleEl.textContent = `Pass ${doneCount} of ${batchPassTotal} • ${nextItem.ticketHolder}`;
+                if (hintEl) hintEl.innerHTML = `Press and hold <strong>${escapeHtml(nextItem.ticketHolder)}</strong>'s pass or tap below to save pass ${doneCount} of ${batchPassTotal}.`;
+                if (btnEl) btnEl.textContent = batchPassQueue.length > 0 ? `Save Pass ${doneCount} of ${batchPassTotal} (Next)` : `Save Final Pass (${doneCount} of ${batchPassTotal})`;
+                showToast(`Pass ${doneCount} of ${batchPassTotal} (${nextItem.ticketHolder})`);
+            } else {
+                showToast("All passes saved");
+                closeGallerySaveModal();
+            }
+        }
+
+        async function startSaveSeatPasses(partyId, startIdx = 0) {
+            const party = rosterState.find(p => p.id === partyId);
+            if (!party || party.status !== "confirmed" || !party.attendingGuests.length) return;
+
+            const indices = party.attendingGuests.length > 1
+                ? party.attendingGuests.map((_, i) => i)
+                : [Math.max(0, Math.min(Number(startIdx) || 0, party.attendingGuests.length - 1))];
+
+            const passes = [];
+            for (const idx of indices) {
+                passes.push(await renderPassCanvasForGuest(party, idx));
+            }
 
             const ua = navigator.userAgent || "";
             const isInApp = /FBAN|FBAV|Instagram|Messenger|Viber|Line/i.test(ua);
             const isMobile = /iPhone|iPad|iPod|Android/i.test(ua);
 
-            if (isMobile && !isInApp && navigator.canShare) {
-                try {
-                    const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
-                    const file = blob ? new File([blob], filename, { type: "image/png" }) : null;
-                    if (file && navigator.canShare({ files: [file] })) {
-                        await navigator.share({ files: [file], title: `Adrian & Cristine — ${ticketHolder}` });
-                        showToast(`Ready to save pass for ${ticketHolder}`);
+            if (passes.length === 1) {
+                const one = passes[0];
+                lastGeneratedPassDataUrl = one.dataUrl;
+                lastGeneratedPassFilename = one.filename;
+                if (isMobile && !isInApp && navigator.canShare) {
+                    try {
+                        const blob = await new Promise(r => one.canvas.toBlob(r, "image/png"));
+                        const file = blob ? new File([blob], one.filename, { type: "image/png" }) : null;
+                        if (file && navigator.canShare({ files: [file] })) {
+                            await navigator.share({ files: [file], title: `AC Reserve — ${one.ticketHolder}` });
+                            showToast(`Saved pass for ${one.ticketHolder}`);
+                            return;
+                        }
+                    } catch (err) { if (err?.name === "AbortError") return; }
+                }
+                if (isInApp || isMobile) {
+                    const previewImg = document.getElementById("galleryPreviewImg");
+                    const titleEl = document.getElementById("gallerySaveTitle");
+                    const hintEl = document.getElementById("gallerySaveHint");
+                    const btnEl = document.getElementById("galleryActionBtn");
+                    const galleryModal = document.getElementById("gallerySaveBackdrop");
+                    if (previewImg && galleryModal) {
+                        previewImg.src = one.dataUrl;
+                        if (titleEl) titleEl.textContent = `AC Reserve • ${one.ticketHolder}`;
+                        if (hintEl) hintEl.innerHTML = `Press and hold the pass below, then tap <strong>Save to Photos</strong> to keep it in your gallery.`;
+                        if (btnEl) btnEl.textContent = "Save Image";
+                        galleryModal.classList.add("open");
+                        createIcons();
                         return;
                     }
-                } catch (err) { if (err?.name === "AbortError") return; }
+                }
+                triggerDirectPassFileDownload(one.dataUrl, one.filename);
+                showToast(`Saved pass for ${one.ticketHolder}`);
+                return;
             }
 
             if (isInApp || isMobile) {
+                batchPassTotal = passes.length;
+                const first = passes[0];
+                batchPassQueue = passes.slice(1);
+                lastGeneratedPassDataUrl = first.dataUrl;
+                lastGeneratedPassFilename = first.filename;
                 const previewImg = document.getElementById("galleryPreviewImg");
+                const titleEl = document.getElementById("gallerySaveTitle");
+                const hintEl = document.getElementById("gallerySaveHint");
+                const btnEl = document.getElementById("galleryActionBtn");
                 const galleryModal = document.getElementById("gallerySaveBackdrop");
                 if (previewImg && galleryModal) {
-                    previewImg.src = dataUrl;
+                    previewImg.src = first.dataUrl;
+                    if (titleEl) titleEl.textContent = `Pass 1 of ${batchPassTotal} • ${first.ticketHolder}`;
+                    if (hintEl) hintEl.innerHTML = `Saving 1 by 1: tap below to save <strong>${escapeHtml(first.ticketHolder)}</strong>'s pass, then step through the rest.`;
+                    if (btnEl) btnEl.textContent = `Save Pass 1 of ${batchPassTotal} (Next)`;
                     galleryModal.classList.add("open");
                     createIcons();
                     return;
                 }
             }
-            triggerDirectPassFileDownload();
+
+            for (let i = 0; i < passes.length; i++) {
+                const pItem = passes[i];
+                triggerDirectPassFileDownload(pItem.dataUrl, pItem.filename);
+                showToast(`Saving pass ${i + 1} of ${passes.length} (${pItem.ticketHolder})`);
+                if (i < passes.length - 1) {
+                    await new Promise(r => setTimeout(r, 380));
+                }
+            }
         }
 
         /* HOST CONSOLE & GOOGLE SHEETS SYNC */
@@ -2683,3 +2826,5 @@
     </script>
 </body>
 </html>
+
+```

@@ -840,6 +840,9 @@
                             <button type="button" id="quickFilterCopiedBtn" onclick="applyHostFilters({ quick: 'copied' })" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
                                 Note Copied (<span id="quickCountCopied">0</span>)
                             </button>
+                            <button type="button" id="quickFilterRequestAttendBtn" onclick="applyHostFilters({ quick: 'requestAttend' })" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
+                                Request to Attend (<span id="quickCountRequestAttend">0</span>)
+                            </button>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-[#1E3250]/10">
@@ -989,6 +992,7 @@
         const getPartySignature = p => `${normalizeSearchText(p.partyLabel)}|${(p.guests || []).map(normalizeSearchText).join(",")}`;
         const needsFollowUp = p => p.status === "pending" || (p.status === "confirmed" && getPartyUnclaimedSeatCount(p) > 0);
         const hasPartyNote = p => Boolean(String(p.message || "").trim());
+        const hasRequestToAttend = p => /request\s*to\s*attend|requested\s*to\s*attend/i.test(String(p.message || ""));
         const hasPartialAttendance = p => {
             if (!Array.isArray(p.guests) || p.guests.length <= 1) return false;
             const decCount = getPartyDeclinedSeatCount(p);
@@ -1677,6 +1681,21 @@
             return isUnnamedGuestLabel(original) ? (String(memberNameDraft[idx] || "").trim() || original) : original;
         }
 
+        function requestAttendFromDeclined(partyId) {
+            const party = rosterState.find(p => p.id === partyId);
+            if (!party || isRsvpDeadlinePassed()) return;
+            const reqTag = `Request to attend (${party.partyLabel})`;
+            if (!hasRequestToAttend(party)) {
+                party.message = party.message ? `${party.message} • ${reqTag}` : reqTag;
+            }
+            party.updatedAt = new Date().toISOString();
+            saveRosterState();
+            runSheetRequest({ action: "upsertParty", party }, null);
+            if (hostUnlocked) refreshHostDashboardUi();
+            renderSelectedPartyPanel();
+            showToast("Request to attend sent");
+        }
+
         function renderSelectedPartyPanel(preservedWish = null) {
             const panel = document.getElementById("selectedPartyPanel");
             const party = rosterState.find(p => p.id === selectedPartyId);
@@ -1704,8 +1723,12 @@
                 const noteText = party.status === "declined"
                     ? "Declined &mdash; we will miss you and have noted your reply."
                     : "Concluded not coming &mdash; no RSVP was received by April 19, 2027.";
-                const elderlyContactNote = party.status === "declined"
-                    ? `<p class="text-xs text-[#374151] leading-relaxed max-w-md mx-auto">If you change your mind and wish to attend before April 19, 2027, please email Adrian &amp; Cristine at <strong>aandc192024@gmail.com</strong> (or ask a family member to help send your note).</p>`
+                const requestAttendBtnHtml = (party.status === "declined" && !deadlinePassed)
+                    ? `<div class="pt-1">
+                           <button type="button" onclick="requestAttendFromDeclined('${party.id}')" class="min-h-[42px] w-full py-2.5 px-5 rounded-xl bg-[#1E3250] hover:bg-[#132136] text-white text-[10.5px] font-bold tracking-[0.16em] uppercase transition-colors cursor-pointer shadow-sm whitespace-nowrap">
+                               ${hasRequestToAttend(party) ? "Request to Attend Sent" : "Request to Attend"}
+                           </button>
+                       </div>`
                     : "";
                 panel.innerHTML = `
                     <div class="formal-place-card rounded-2xl p-4 sm:p-6 text-center space-y-3">
@@ -1716,8 +1739,8 @@
                             <p class="text-[11px] text-[#5C6573]">${party.guests.map(escapeHtml).join(" • ")}</p>
                         </div>
                         <p class="font-serif-editorial italic text-base sm:text-lg text-[#5C6573] leading-snug">${noteText}</p>
-                        ${elderlyContactNote}
                         ${party.message ? `<p class="text-xs italic text-[#466185]">"${escapeHtml(party.message)}"</p>` : ""}
+                        ${requestAttendBtnHtml}
                     </div>`;
                 createIcons();
                 return;
@@ -1835,7 +1858,7 @@
 
                     ${showDeclineWarning ? `
                         <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2.5 text-center">
-                            <p class="text-xs font-medium text-rose-900">Declined seats cannot be edited online after saving. If plans change before April 19, 2027, email <strong>aandc192024@gmail.com</strong>. ${allDeclining ? "Confirm decline?" : "Confirm RSVP and lock declined seat(s)?"}</p>
+                            <p class="text-xs font-medium text-rose-900">Declined seats cannot be edited online once saved. ${allDeclining ? "Confirm decline?" : "Confirm RSVP and lock declined seat(s)?"}</p>
                             <div class="flex items-center justify-center gap-2">
                                 <button type="button" onclick="pendingDeclineConfirmPartyId=null;renderSelectedPartyPanel(syncDraftInputsFromDom(rosterState.find(item=>item.id==='${party.id}')))" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-800 text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Cancel</button>
                                 <button type="button" onclick="submitPartyRsvp(true)" class="min-h-[36px] px-4 py-1.5 rounded-xl ${allDeclining ? "bg-rose-800 hover:bg-rose-900" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">${allDeclining ? "Yes, Decline" : "Yes, Confirm"}</button>
@@ -2311,11 +2334,13 @@
             setText("quickCountHasNote", rosterState.filter(hasPartyNote).length);
             setText("quickCountPartial", rosterState.filter(hasPartialAttendance).length);
             setText("quickCountCopied", rosterState.filter(p => copiedInviteIds.has(String(p.id))).length);
+            setText("quickCountRequestAttend", rosterState.filter(hasRequestToAttend).length);
 
             [
                 { key: "hasNote", id: "quickFilterHasNoteBtn" },
                 { key: "partial", id: "quickFilterPartialBtn" },
-                { key: "copied", id: "quickFilterCopiedBtn" }
+                { key: "copied", id: "quickFilterCopiedBtn" },
+                { key: "requestAttend", id: "quickFilterRequestAttendBtn" }
             ].forEach(({ key, id }) => {
                 const btn = document.getElementById(id);
                 if (!btn) return;
@@ -2361,19 +2386,6 @@
             }).join("") : `<p class="col-span-full text-xs text-[#5C6573]">No table assignments loaded yet.</p>`;
         }
 
-        function markChangeDeclineToAttend(partyId) {
-            const p = rosterState.find(i => i.id === partyId);
-            if (!p) return;
-            const targetGuest = (p.declinedGuests && p.declinedGuests[0]) || p.guests[0] || p.partyLabel;
-            const customNote = `${targetGuest} want to change her/his status to attend (contact aandc192024@gmail.com)`;
-            p.message = p.message ? `${p.message} • ${customNote}` : customNote;
-            p.updatedAt = new Date().toISOString();
-            saveRosterState();
-            runSheetRequest({ action: "upsertParty", party: p }, null);
-            refreshHostDashboardUi();
-            showToast(`Note added for ${targetGuest}`);
-        }
-
         function renderHostRosterTable() {
             const searchVal = (document.getElementById("hostRosterFilter")?.value || "").trim();
             document.getElementById("resetHostFiltersBtn")?.classList.toggle("hidden", hostStatusFilter === "all" && !hostTableFilter && !hostQuickFilter && !searchVal);
@@ -2392,6 +2404,7 @@
                 if (hostQuickFilter === "hasNote" && !hasPartyNote(p)) return false;
                 if (hostQuickFilter === "partial" && !hasPartialAttendance(p)) return false;
                 if (hostQuickFilter === "copied" && !copiedInviteIds.has(String(p.id))) return false;
+                if (hostQuickFilter === "requestAttend" && !hasRequestToAttend(p)) return false;
                 return !q || normalizeSearchText([p.partyLabel, p.guests.join(" "), p.tableTag || "", p.message || ""].join(" ")).includes(q);
             });
 
@@ -2461,15 +2474,10 @@
                             <div class="flex flex-wrap items-center gap-1">${badge}</div>
                             ${extraBadges ? `<div class="flex flex-wrap items-center gap-1 mt-1">${extraBadges}</div>` : ""}
                         </td>
-                        <td class="py-2.5 px-3 text-right align-top">
-                            <div class="inline-flex flex-col items-end gap-1">
-                                <div class="whitespace-nowrap space-x-1">
-                                    <button type="button" onclick="copyPartyChatInviteById('${p.id}')" title="Copy Messenger / Viber Invite Note" class="px-2.5 py-1 rounded-lg ${isCopied ? "bg-teal-700 hover:bg-teal-800" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10px] font-bold uppercase cursor-pointer">${isCopied ? "Copied" : "Copy"}</button>
-                                    <button type="button" onclick="editingHostPartyId='${p.id}';renderHostRosterTable()" class="px-2.5 py-1 rounded-lg bg-[#F4EFE6] text-[#1E3250] hover:bg-[#1E3250] hover:text-white text-[10px] font-bold uppercase cursor-pointer">Edit</button>
-                                    <button type="button" onclick="deleteHostParty('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white text-[10px] font-bold uppercase cursor-pointer">Del</button>
-                                </div>
-                                <button type="button" onclick="markChangeDeclineToAttend('${p.id}')" title="Add note to change declined status to attend" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 text-[9.5px] font-bold uppercase cursor-pointer">Change</button>
-                            </div>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                            <button type="button" onclick="copyPartyChatInviteById('${p.id}')" title="Copy Messenger / Viber Invite Note" class="px-2.5 py-1 rounded-lg ${isCopied ? "bg-teal-700 hover:bg-teal-800" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10px] font-bold uppercase cursor-pointer">${isCopied ? "Copied" : "Copy"}</button>
+                            <button type="button" onclick="editingHostPartyId='${p.id}';renderHostRosterTable()" class="px-2.5 py-1 rounded-lg bg-[#F4EFE6] text-[#1E3250] hover:bg-[#1E3250] hover:text-white text-[10px] font-bold uppercase cursor-pointer">Edit</button>
+                            <button type="button" onclick="deleteHostParty('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white text-[10px] font-bold uppercase cursor-pointer">Del</button>
                         </td>
                     </tr>`;
             }).join("");
@@ -2750,7 +2758,7 @@
                 "    var body = JSON.parse(e.postData.contents);",
                 "    var toRow = function(p) { return [p.id, p.partyLabel, p.tableTag||'', p.status, (p.guests||[]).length, (p.attendingGuests||[]).length, (p.attendingGuests||[]).join(', '), (p.declinedGuests||[]).join(', '), p.message||'', JSON.stringify(p)]; };",
                 "    if (body.action === 'deleteParty' && body.partyId) { var dData = sheet.getDataRange().getValues(); for (var d = dData.length - 1; d >= 1; d--) { if (String(dData[d][0]) === String(body.partyId)) sheet.deleteRow(d + 1); } return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON); }",
-                "    if (body.action === 'syncAll' && Array.isArray(body.roster)) { var cleanRoster = deduplicateList(body.roster); sheet.clearContents(); var allRows = [headers].concat(cleanRoster.map(toRow)); sheet.getRange(1, 1, allRows.length, headers.length).setValues(allRows); return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON); }",
+                "    if (body.action === 'syncAll' && Array.isArray(body.roster)) { var cleanRoster = deduplicateList(body.roster); sheet.clearContents(); var allRows = [headers].concat(cleanRoster.map(toRow)); sheet.getRange(1, 1, allRows.length, headers.length).setValues(allRows); return ContentService.MimeType.JSON); }",
                 "    var list = body.party ? [body.party] : [];",
                 "    var existingData = sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues() : [];",
                 "    list.forEach(function(p) {",

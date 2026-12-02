@@ -723,14 +723,14 @@
                 <div id="selectedPartyPanel" class="hidden"></div>
             </div>
 
-            <!-- TAB 2: VENUES & DATE (MATCHED TO RSVP SCALE, COLORS & SIMPLE LABELS) -->
+            <!-- TAB 2: VENUES & DATE (EXACT MATCH TO RSVP MODAL) -->
             <div id="venuesDateView" class="hidden p-4 sm:p-6">
                 <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 sm:p-6 shadow-sm text-center space-y-4">
-                    <div class="space-y-1 pb-3.5 border-b border-[#1E3250]/10 text-center">
-                        <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.22em] uppercase text-[#466185]">DATE &amp; PLACES</p>
-                        <h3 class="font-serif-editorial text-2xl sm:text-[28px] font-semibold tracking-[0.03em] text-[#1E3250] leading-tight">JUNE 19, 2027</h3>
-                        <p class="text-[11px] sm:text-sm text-[#5C6573]">Saturday &bull; Manila</p>
-                        <div class="pt-1.5">
+                    <div class="text-center space-y-0.5">
+                        <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.22em] uppercase text-[#466185] whitespace-nowrap">Wedding Date</p>
+                        <h3 class="font-serif-editorial text-[clamp(1.2rem,5.2vw,1.875rem)] font-semibold tracking-[0.03em] uppercase text-[#1E3250] mt-0.5">JUNE 19, 2027</h3>
+                        <p class="text-[11px] sm:text-sm text-[#5C6573] mt-0.5">Saturday &bull; Manila</p>
+                        <div class="pt-2.5">
                             <button type="button" onclick="downloadCalendarIcs()" class="min-h-[38px] inline-flex items-center justify-center gap-1.5 bg-[#FBF9F5] hover:bg-[#F4EFE6] text-[#1E3250] border border-[#1E3250]/20 text-[10px] font-bold tracking-[0.14em] uppercase px-4 py-2 rounded-xl transition-colors cursor-pointer">
                                 <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-[#466185]"></i>
                                 <span>Add to Calendar</span>
@@ -738,7 +738,7 @@
                         </div>
                     </div>
 
-                    <div id="venuesCardsList" class="divide-y divide-[#1E3250]/10"></div>
+                    <div id="venuesCardsList" class="space-y-2.5 text-center"></div>
                 </div>
             </div>
         </div>
@@ -1467,12 +1467,12 @@
                     linkLabel: "Reception Map"
                 }
             ];
-            listEl.innerHTML = stops.map((s, idx) => `
-                <div class="${idx === 0 ? "pb-3.5" : "pt-3.5"} space-y-1.5 text-center">
+            listEl.innerHTML = stops.map(s => `
+                <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-3.5 sm:p-4 space-y-1 text-center">
                     <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185]">${escapeHtml(s.timeLabel)}</p>
                     <h4 class="text-sm sm:text-[15px] font-semibold text-[#1F242D] leading-snug">${escapeHtml(s.name)}</h4>
-                    <div class="pt-1">
-                        <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="min-h-[38px] inline-flex items-center justify-center gap-1.5 w-full sm:w-auto py-2 px-4 rounded-xl bg-[#FBF9F5] hover:bg-[#1E3250] text-[#1E3250] hover:text-white border border-[#1E3250]/20 text-[10px] font-bold tracking-[0.14em] uppercase transition-colors">
+                    <div class="pt-1.5">
+                        <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="min-h-[38px] inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.14em] uppercase transition-colors">
                             <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
                             <span>${escapeHtml(s.linkLabel)}</span>
                         </a>

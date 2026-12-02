@@ -158,20 +158,21 @@
             -webkit-user-drag: none;
         }
 
-        /* PASSBOOK VENUE TAP HOTSPOT */
+        /* PASSBOOK VENUE TAP HOTSPOT (ALIGNED TO OPEN PASSBOOK ON MOBILE & DESKTOP) */
         .passbook-venue-hotspot {
             position: absolute;
             left: 50%;
-            top: 16.5%;
-            width: 92%;
-            height: 14.5%;
+            top: 21.5%;
+            width: 94%;
+            height: 12%;
             transform: translate(-50%, -50%);
-            z-index: 14;
+            z-index: 16;
             background: transparent;
             border: 0;
             cursor: pointer;
             padding: 0;
             outline: none;
+            touch-action: manipulation;
         }
 
         /* RSVP CARD OVERLAY ZONE (BALANCED MARGINS) */
@@ -687,7 +688,7 @@
 
     <!-- FLOATING DOCK (SMART STATUS SWITCH + AUTO-FADE NEAR VIDEO) -->
     <div class="floating-dock" id="floatingDock">
-        <button type="button" id="ambientMusicBtn" onclick="toggleAmbientMusic()" class="dock-pill w-11 h-11 flex items-center justify-center cursor-pointer" title="Play Risk It All (Piano Version)" aria-label="Play Risk It All Piano Version">
+        <button type="button" id="ambientMusicBtn" onclick="toggleAmbientMusic()" class="dock-pill w-11 h-11 flex items-center justify-center cursor-pointer" title="Play Risk It All — Bruno Mars (Piano)" aria-label="Play Risk It All Bruno Mars Piano">
             <i data-lucide="music" class="w-4 h-4"></i>
         </button>
 
@@ -1175,7 +1176,7 @@
         };
 
         const normalizeSearchText = str => String(str || "")
-            .normalize("NFD").replace(/[\u0300-\u300f\u0300-\u036f]/g, "")
+            .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
             .replace(/[^a-zA-Z0-9\s]+/g, " ").toLowerCase().replace(/\s+/g, " ").trim();
 
         const escapeHtml = str => String(str || "")
@@ -1373,31 +1374,37 @@
             updateDeadlineUrgencyBanner();
         }
 
-        /* AMBIENT PIANO SYNTH */
+        /* RISK IT ALL — BRUNO MARS (PIANO ARRANGEMENT IN D MAJOR) */
         let audioCtx = null, pianoTimer = null, isMusicPlaying = false, pianoStepIndex = 0;
-        const RISK_IT_ALL_PIANO = [
-            { m: 392.00, h: [196.00, 293.66, 392.00], d: 2 },
-            { m: 440.00, h: [196.00, 293.66], d: 2 },
-            { m: 493.88, h: [196.00, 293.66, 392.00], d: 3 },
-            { m: 440.00, h: [185.00, 293.66], d: 1.5 },
-            { m: 392.00, h: [185.00, 293.66, 369.99], d: 3.5 },
-            { m: 392.00, h: [164.81, 246.94, 329.63], d: 2 },
-            { m: 440.00, h: [164.81, 246.94], d: 2 },
-            { m: 493.88, h: [164.81, 246.94, 392.00], d: 2.5 },
-            { m: 587.33, h: [130.81, 196.00, 293.66], d: 2.5 },
-            { m: 493.88, h: [130.81, 196.00, 329.63], d: 3.5 },
-            { m: 440.00, h: [110.00, 196.00, 261.63], d: 2 },
-            { m: 493.88, h: [110.00, 196.00], d: 2 },
-            { m: 523.25, h: [123.47, 220.00, 293.66], d: 2.5 },
-            { m: 587.33, h: [130.81, 196.00, 329.63], d: 2.5 },
-            { m: 659.25, h: [146.83, 220.00, 392.00], d: 3.5 },
-            { m: 587.33, h: [196.00, 293.66, 392.00], d: 2 },
-            { m: 659.25, h: [196.00, 293.66], d: 2 },
-            { m: 739.99, h: [185.00, 293.66, 369.99], d: 2.5 },
-            { m: 783.99, h: [185.00, 293.66], d: 2.5 },
-            { m: 659.25, h: [164.81, 246.94, 392.00], d: 3 },
-            { m: 587.33, h: [164.81, 246.94], d: 2 },
-            { m: 493.88, h: [196.00, 293.66, 392.00], d: 4.5 }
+        const RISK_IT_ALL_BRUNO_PIANO = [
+            // "It's crazy, but it's true: there's nothing I won't do" (Bm7 -> Em7 -> A7 -> Dmaj7)
+            { m: 587.33, h: [123.47, 185.00, 293.66], d: 1.5 },
+            { m: 523.25, h: [123.47, 220.00], d: 1.5 },
+            { m: 493.88, h: [164.81, 246.94, 392.00], d: 2.0 },
+            { m: 440.00, h: [164.81, 293.66], d: 1.0 },
+            { m: 392.00, h: [110.00, 220.00, 329.63], d: 2.0 },
+            { m: 369.99, h: [110.00, 246.94], d: 1.0 },
+            { m: 329.63, h: [146.83, 221.63, 369.99], d: 3.0 },
+
+            // "I would run through a fire just to be by your side" (C#dim7 -> D#dim7 -> Em7 -> Gm6 -> F#m7)
+            { m: 493.88, h: [138.59, 220.00, 329.63], d: 1.5 },
+            { m: 523.25, h: [155.56, 233.08, 349.23], d: 1.5 },
+            { m: 587.33, h: [164.81, 246.94, 392.00], d: 2.0 },
+            { m: 659.25, h: [196.00, 293.66, 392.00], d: 2.0 },
+            { m: 587.33, h: [185.00, 277.18, 369.99], d: 2.5 },
+
+            // "I would swim across the sea just to show you, sacrifice my life..." (Gm7 -> C7 -> Am7 -> D7 -> Gmaj7)
+            { m: 587.33, h: [196.00, 293.66, 466.16], d: 2.0 },
+            { m: 523.25, h: [130.81, 233.08, 392.00], d: 2.0 },
+            { m: 493.88, h: [110.00, 196.00, 261.63], d: 2.0 },
+            { m: 440.00, h: [146.83, 261.63, 369.99], d: 2.0 },
+            { m: 392.00, h: [196.00, 293.66, 369.99], d: 3.0 },
+
+            // "I'd risk it all for you" (Em7 -> A7 -> Dmaj7)
+            { m: 493.88, h: [164.81, 246.94, 392.00], d: 1.5 },
+            { m: 440.00, h: [110.00, 220.00, 369.99], d: 1.5 },
+            { m: 369.99, h: [146.83, 221.63, 329.63], d: 2.0 },
+            { m: 293.66, h: [146.83, 220.00, 293.66], d: 4.0 }
         ];
 
         function triggerPianoNote(freq, startTime, durationSec, peakGain, isMelody = false) {
@@ -1421,11 +1428,11 @@
 
         function scheduleNextPianoStep() {
             if (!isMusicPlaying || !audioCtx) return;
-            const step = RISK_IT_ALL_PIANO[pianoStepIndex];
-            const stepSec = step.d * 0.42, now = audioCtx.currentTime;
+            const step = RISK_IT_ALL_BRUNO_PIANO[pianoStepIndex];
+            const stepSec = step.d * 0.45, now = audioCtx.currentTime;
             (step.h || []).forEach((hFreq, idx) => triggerPianoNote(hFreq, now + idx * 0.14, stepSec + 0.5, idx === 0 ? 0.032 : 0.02, false));
             if (step.m > 0) triggerPianoNote(step.m, now + 0.02, stepSec + 0.4, 0.058, true);
-            pianoStepIndex = (pianoStepIndex + 1) % RISK_IT_ALL_PIANO.length;
+            pianoStepIndex = (pianoStepIndex + 1) % RISK_IT_ALL_BRUNO_PIANO.length;
             pianoTimer = setTimeout(scheduleNextPianoStep, stepSec * 1000);
         }
 
@@ -1445,7 +1452,7 @@
                     isMusicPlaying = true;
                     document.getElementById("ambientMusicBtn")?.classList.add("music-playing");
                     scheduleNextPianoStep();
-                    showToast("Playing: Risk It All (Piano Version)");
+                    showToast("Playing: Risk It All — Bruno Mars (Piano)");
                 } catch (e) {}
             } else {
                 stopRiskItAllPiano();

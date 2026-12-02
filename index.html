@@ -21,7 +21,7 @@
     <link rel="icon" type="image/png" href="logo1.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest" defer onload="window.lucide && window.lucide.createIcons()"></script>
@@ -528,11 +528,11 @@
 </head>
 <body>
 
-    <!-- Entrance Preloader (3000ms Heart Loading) -->
+    <!-- Entrance Preloader (4000ms Heart Loading) -->
     <div id="weddingPreloader" aria-hidden="true">
         <div class="kiss-stage">
             <svg class="kiss-svg" viewBox="0 0 156 112" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <ellipse cx="78" cy="101" rx="46" ry="5.5" fill="#1E3250" fill-opacity="0.1"/>
+                <path d="M78 109C78 109 64 100.5 64 92.5C64 88.6 67.1 85.5 70.9 85.5C73.4 85.5 75.6 86.9 78 89.1C80.4 86.9 82.6 85.5 85.1 85.5C88.9 85.5 92 88.6 92 92.5C92 100.5 78 109 78 109Z" fill="#5A82B0" fill-opacity="0.22"/>
                 <g class="kiss-heart-main">
                     <path d="M78 39C78 39 68 32.2 68 25.6C68 22.4 70.5 20 73.5 20C75.5 20 77.2 21.1 78 22.7C78.8 21.1 80.5 20 82.5 20C85.5 20 88 22.4 88 25.6C88 32.2 78 39 78 39Z" fill="#5A82B0"/>
                 </g>
@@ -564,7 +564,7 @@
 
     <script>
         (function () {
-            const MIN_LOAD_MS = 3000;
+            const MIN_LOAD_MS = 4000;
             const startTime = Date.now();
             let revealed = false;
 
@@ -578,7 +578,7 @@
                 setTimeout(revealInvitation, Math.max(0, MIN_LOAD_MS - (Date.now() - startTime)));
             }, { once: true });
 
-            setTimeout(revealInvitation, 6500);
+            setTimeout(revealInvitation, 7500);
         })();
     </script>
 
@@ -1907,38 +1907,27 @@
             showToast(party.status === "confirmed" ? "RSVP saved! Your pass is ready below." : "Decline saved.");
         }
 
-        /* SEAT PASS GENERATOR */
+        /* SEAT PASS GENERATOR (MINIMALIST MAFIA INVITATION) */
         function closeGallerySaveModal() {
             batchPassQueue = [];
             batchPassTotal = 0;
             document.getElementById("gallerySaveBackdrop")?.classList.remove("open");
         }
 
-        function drawHandHeartAndFlourish(ctx, cx, cy, scale = 1) {
+        function drawCornerMarks(ctx, x1, y1, x2, y2, len = 24) {
             ctx.save();
-            ctx.translate(cx, cy);
-            ctx.scale(scale, scale);
-
-            ctx.strokeStyle = "#2A2E35";
-            ctx.lineWidth = 2.6;
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-
+            ctx.strokeStyle = "rgba(218, 198, 160, 0.72)";
+            ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.moveTo(-175, 4);
-            ctx.bezierCurveTo(-110, -10, -60, 12, -22, 4);
-            ctx.moveTo(22, 4);
-            ctx.bezierCurveTo(65, -8, 115, 14, 175, 2);
+            // Top-left
+            ctx.moveTo(x1, y1 + len); ctx.lineTo(x1, y1); ctx.lineTo(x1 + len, y1);
+            // Top-right
+            ctx.moveTo(x2 - len, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 + len);
+            // Bottom-left
+            ctx.moveTo(x1, y2 - len); ctx.lineTo(x1, y2); ctx.lineTo(x1 + len, y2);
+            // Bottom-right
+            ctx.moveTo(x2 - len, y2); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 - len);
             ctx.stroke();
-
-            ctx.beginPath();
-            ctx.moveTo(0, 6);
-            ctx.bezierCurveTo(-14, -6, -16, -24, -5, -26);
-            ctx.bezierCurveTo(1, -27, 0, -19, 0, -19);
-            ctx.bezierCurveTo(0, -19, -1, -27, 5, -26);
-            ctx.bezierCurveTo(16, -24, 14, -6, 0, 6);
-            ctx.stroke();
-
             ctx.restore();
         }
 
@@ -1955,63 +1944,88 @@
             canvas.height = 1350;
             const ctx = canvas.getContext("2d");
 
-            const grad = ctx.createLinearGradient(0, 0, 0, 1350);
-            grad.addColorStop(0, "#1E3250");
-            grad.addColorStop(1, "#132136");
-            ctx.fillStyle = grad;
+            // Minimalist Mafia Noir Backdrop
+            const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1350);
+            bgGrad.addColorStop(0, "#0A0C10");
+            bgGrad.addColorStop(0.5, "#11151C");
+            bgGrad.addColorStop(1, "#080A0D");
+            ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, 1080, 1350);
 
-            ctx.fillStyle = "#FBF9F5";
+            // Inner Card Surface (Deep Charcoal / Noir Paper)
+            ctx.fillStyle = "#141820";
             ctx.beginPath();
-            ctx.roundRect ? ctx.roundRect(76, 86, 928, 1178, 36) : ctx.rect(76, 86, 928, 1178);
+            ctx.roundRect ? ctx.roundRect(72, 78, 936, 1194, 24) : ctx.rect(72, 78, 936, 1194);
             ctx.fill();
 
-            ctx.strokeStyle = "rgba(30, 50, 80, 0.16)";
-            ctx.lineWidth = 2.5;
-            ctx.strokeRect(108, 118, 864, 1114);
+            // Crisp Minimalist Frame & Corner Ticks
+            ctx.strokeStyle = "rgba(218, 198, 160, 0.24)";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(104, 110, 872, 1130);
+            drawCornerMarks(ctx, 104, 110, 976, 1240, 26);
 
             ctx.textAlign = "center";
-            ctx.fillStyle = "#466185";
+
+            // Top Dossier Label
+            ctx.fillStyle = "#CBB58D";
             ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
-            ctx.fillText("AC RESERVE", 540, 198);
+            ctx.fillText("AC RESERVE", 540, 200);
 
-            ctx.fillStyle = "#1E3250";
-            ctx.font = "400 104px 'Great Vibes', 'Cormorant Garamond', cursive";
-            ctx.fillText("Adrian & Cristine", 540, 305);
+            // Couple Name in Editorial Serif (No Underlined Heart)
+            ctx.fillStyle = "#F7F3EA";
+            ctx.font = "600 84px 'Cormorant Garamond', Georgia, serif";
+            ctx.fillText("Adrian & Cristine", 540, 304);
 
-            drawHandHeartAndFlourish(ctx, 540, 344, 1.15);
+            // Date & City Line
+            ctx.fillStyle = "#9BA3B0";
+            ctx.font = "600 21px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText("JUNE 19, 2027  •  MANILA", 540, 368);
 
-            ctx.fillStyle = "#5C6573";
-            ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
-            ctx.fillText("SATURDAY  •  JUNE 19, 2027  •  MANILA", 540, 412);
-
-            ctx.fillStyle = "#466185";
-            ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
-            ctx.fillText("Guest", 540, 505);
-
-            ctx.fillStyle = "#1E3250";
-            ctx.font = "600 66px 'Cormorant Garamond', Georgia, serif";
-            ctx.fillText(ticketHolder, 540, 582);
-
-            ctx.fillStyle = "#5C6573";
-            ctx.font = "600 20px 'Plus Jakarta Sans', sans-serif";
-            ctx.fillText(`Table: ${formatTableDisplay(party.tableTag)}`, 540, 646);
-
-            ctx.strokeStyle = "rgba(30, 50, 80, 0.14)";
-            ctx.lineWidth = 2;
+            // Thin Horizontal Rule
+            ctx.strokeStyle = "rgba(218, 198, 160, 0.22)";
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
-            ctx.moveTo(260, 700);
-            ctx.lineTo(820, 700);
+            ctx.moveTo(250, 422);
+            ctx.lineTo(830, 422);
             ctx.stroke();
 
-            ctx.fillStyle = "#1E3250";
-            ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
-            ctx.fillText("2:00 PM CEREMONY — MALATE CHURCH", 540, 770);
-            ctx.fillText("5:00 PM RECEPTION — PCA COMPLEX, PACO, MANILA", 540, 816);
+            // Guest Label & Prominent Name
+            ctx.fillStyle = "#CBB58D";
+            ctx.font = "700 20px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText("GUEST", 540, 496);
 
-            ctx.fillStyle = "#5C6573";
-            ctx.font = "italic 28px 'Cormorant Garamond', Georgia, serif";
-            ctx.fillText("show this ticket upon arrival in reception venue", 540, 960);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "600 68px 'Cormorant Garamond', Georgia, serif";
+            ctx.fillText(ticketHolder, 540, 578);
+
+            // Smaller Table Line
+            ctx.fillStyle = "#B7BEC9";
+            ctx.font = "600 21px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText(`Table: ${formatTableDisplay(party.tableTag)}`, 540, 642);
+
+            // Second Thin Divider
+            ctx.strokeStyle = "rgba(218, 198, 160, 0.22)";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(250, 696);
+            ctx.lineTo(830, 696);
+            ctx.stroke();
+
+            // Ceremony & Reception Details
+            ctx.fillStyle = "#EFE9DC";
+            ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText("2:00 PM CEREMONY — MALATE CHURCH", 540, 768);
+            ctx.fillText("5:00 PM RECEPTION — PCA COMPLEX, PACO, MANILA", 540, 814);
+
+            // Arrival Note
+            ctx.fillStyle = "#CBB58D";
+            ctx.font = "italic 29px 'Cormorant Garamond', Georgia, serif";
+            ctx.fillText("show this ticket upon arrival in reception venue", 540, 965);
+
+            // Subtle Bottom Sign-off
+            ctx.fillStyle = "#7D8592";
+            ctx.font = "600 18px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText("ADRIAN & CRISTINE  •  OFFICIAL ENTRY", 540, 1175);
 
             const slug = normalizeSearchText(ticketHolder).replace(/\s+/g, "-") || `guest-${safeIdx + 1}`;
             return {

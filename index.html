@@ -708,7 +708,6 @@
                     <h3 class="font-serif-editorial text-[clamp(1.2rem,5.2vw,1.875rem)] font-semibold tracking-[0.03em] uppercase text-[#1E3250] mt-0.5 whitespace-nowrap">RSVP</h3>
                     <p class="text-[11px] sm:text-sm text-[#5C6573] mt-0.5">Type your first or last name to open your seat card.</p>
                     <p id="rsvpDeadlineUrgencyBanner" class="mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-amber-50 text-amber-900 border border-amber-200/80"></p>
-                    <p class="text-[11px] text-[#5C6573] mt-2 max-w-md mx-auto">If we do not receive your RSVP after April 19, 2027, we will conclude that you are not coming.</p>
 
                     <div class="relative mt-3.5">
                         <i data-lucide="search" class="w-4 h-4 text-[#5C6573] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -763,14 +762,14 @@
     </div>
 
     <!-- PRIVATE HOST CONSOLE MODAL -->
-    <div class="modal-backdrop" id="hostModalBackdrop" onclick="if(event.target.id==='hostModalBackdrop') closeHostModal()">
+    <div class="modal-backdrop" id="hostModalBackdrop" onclick="if(event.target.id==='hostModalBackdrop') document.getElementById('hostModalBackdrop').classList.remove('open')">
         <div class="modal-sheet !max-w-4xl" role="dialog" aria-modal="true" aria-labelledby="hostConsoleTitle">
             <div class="sticky top-0 z-20 bg-[#1E3250] text-white px-5 sm:px-6 py-4 flex items-center justify-between">
                 <div>
                     <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-sky-200">Private Host Console</p>
                     <h2 id="hostConsoleTitle" class="font-serif-editorial text-xl sm:text-2xl font-semibold">Adrian &amp; Cristine &mdash; Guest &amp; Table Manager</h2>
                 </div>
-                <button type="button" onclick="closeHostModal()" class="w-9 h-9 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer" aria-label="Close Host Console">
+                <button type="button" onclick="document.getElementById('hostModalBackdrop').classList.remove('open')" class="w-9 h-9 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer" aria-label="Close Host Console">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -806,25 +805,6 @@
 
                 <div id="hostTabRsvpView" class="space-y-5">
                     <div id="hostStatsCardsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5"></div>
-
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Personal 1-Tap Guest Link Generator</h4>
-                                <p class="text-[11px] text-[#5C6573] mt-0.5">Select a guest party to copy their cache-busted direct link or Messenger / Viber invite note.</p>
-                            </div>
-                            <span id="selectedPartyCopyStatus" class="px-2.5 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase bg-[#EFEAE1] text-[#5C6573]">Note Not Copied</span>
-                        </div>
-                        <div class="flex flex-col sm:flex-row gap-2">
-                            <select id="hostInvitePartySelect" onchange="updateSelectedPartyCopyStatus()" class="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250] font-medium"></select>
-                            <button type="button" onclick="copySelectedPartyLink()" class="min-h-[42px] py-2 px-4 rounded-xl bg-[#F4EFE6] text-[#1E3250] border border-[#1E3250]/20 text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#1E3250] hover:text-white transition-colors cursor-pointer whitespace-nowrap">
-                                Copy Link
-                            </button>
-                            <button type="button" onclick="copySelectedPartyChatInvite()" class="min-h-[42px] py-2 px-4 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#132136] transition-colors cursor-pointer whitespace-nowrap">
-                                Copy Note
-                            </button>
-                        </div>
-                    </div>
 
                     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -866,10 +846,10 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
                             <input type="text" id="hostRosterFilter" oninput="renderHostRosterTable()" placeholder="Filter Party & Guests..." class="min-h-[42px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250]">
-                            <select id="hostTableSelectFilter" onchange="setHostTableDropdownFilter(this.value)" class="min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250]">
+                            <select id="hostTableSelectFilter" onchange="applyHostFilters({ table: this.value })" class="min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250]">
                                 <option value="">All Table Seating</option>
                             </select>
-                            <select id="hostStatusSelectFilter" onchange="setHostStatusFilter(this.value)" class="min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250]">
+                            <select id="hostStatusSelectFilter" onchange="applyHostFilters({ status: this.value })" class="min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250]">
                                 <option value="all">All Statuses</option>
                                 <option value="confirmed">Confirmed</option>
                                 <option value="pending">Pending</option>
@@ -993,7 +973,6 @@
         let lastGeneratedPassFilename = "Adrian-Cristine-Seat-Pass.png";
 
         const isRsvpDeadlinePassed = () => Date.now() > new Date(RSVP_DEADLINE_ISO).getTime();
-        const getDaysUntilDeadline = () => Math.max(0, Math.ceil((new Date(RSVP_DEADLINE_ISO).getTime() - Date.now()) / 86400000));
         const getWebhookUrl = () => (localStorage.getItem(STORAGE_KEYS.WEBHOOK) || "").trim() || DEFAULT_WEBHOOK_URL;
         const getUrlInviteParam = () => new URLSearchParams(window.location.search).get("invite")?.trim() || new URLSearchParams(window.location.search).get("party")?.trim() || "";
         const isUnnamedGuestLabel = name => !String(name || "").trim() || /^guest$/i.test(name.trim()) || /'s\s+guest$/i.test(name.trim());
@@ -1010,29 +989,7 @@
             return (attCount > 0 && (decCount > 0 || unclaimed > 0)) || (decCount > 0 && decCount < p.guests.length);
         };
 
-        function loadCopiedInvites() {
-            try {
-                const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.COPIED_INVITES) || "[]");
-                copiedInviteIds = new Set(Array.isArray(arr) ? arr.map(String) : []);
-            } catch (e) {
-                copiedInviteIds = new Set();
-            }
-        }
-
-        function markInviteNoteCopied(partyId) {
-            if (!partyId) return;
-            copiedInviteIds.add(String(partyId));
-            try {
-                localStorage.setItem(STORAGE_KEYS.COPIED_INVITES, JSON.stringify(Array.from(copiedInviteIds)));
-            } catch (e) {}
-            if (hostUnlocked) {
-                updateQuickFilterCountsAndStyles();
-                updateSelectedPartyCopyStatus();
-                renderHostRosterTable();
-            }
-        }
-
-        function refreshIcons() {
+        function createIcons() {
             if (window.lucide) window.lucide.createIcons();
         }
 
@@ -1045,7 +1002,11 @@
 
         function copyTextSafe(text, successMsg, copiedPartyId = null) {
             const done = () => {
-                if (copiedPartyId) markInviteNoteCopied(copiedPartyId);
+                if (copiedPartyId) {
+                    copiedInviteIds.add(String(copiedPartyId));
+                    try { localStorage.setItem(STORAGE_KEYS.COPIED_INVITES, JSON.stringify(Array.from(copiedInviteIds))); } catch (e) {}
+                    if (hostUnlocked) refreshHostDashboardUi();
+                }
                 if (successMsg) showToast(successMsg);
             };
             if (navigator.clipboard?.writeText) {
@@ -1187,7 +1148,7 @@
                     : { label: `CONFIRMED (${p.attendingGuests.length}/${total})`, cls: "bg-emerald-100 text-emerald-800" };
             }
             if (p.status === "declined") return { label: "DECLINED", cls: "bg-[#EFEAE1] text-[#5C6573]" };
-            if (isRsvpDeadlinePassed()) return { label: "NOT COMING (NO RSVP)", cls: "bg-rose-100 text-rose-800" };
+            if (isRsvpDeadlinePassed()) return { label: "NOT COMING", cls: "bg-rose-100 text-rose-800" };
             return { label: `${total} ${total === 1 ? "SEAT" : "SEATS"} • PENDING`, cls: "bg-amber-100 text-amber-900" };
         }
 
@@ -1223,6 +1184,17 @@
                 subEl.className = `text-[9.5px] sm:text-[10px] font-bold tracking-[0.16em] uppercase whitespace-nowrap ${isConfirmed ? "text-emerald-700" : "text-[#5C6573]"}`;
             }
             if (heroBtnLabel) heroBtnLabel.textContent = isConfirmed ? "View Seat Pass" : "Confirm RSVP";
+
+            const banner = document.getElementById("rsvpDeadlineUrgencyBanner");
+            if (banner) {
+                if (isRsvpDeadlinePassed()) {
+                    banner.textContent = "April 19, 2027 Passed — No RSVP Concluded Not Coming";
+                    banner.className = "mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-rose-50 text-rose-800 border border-rose-200";
+                } else {
+                    banner.textContent = "Reply by April 19, 2027 • No RSVP After April Means Not Coming";
+                    banner.className = "mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-amber-50 text-amber-900 border border-amber-200/80";
+                }
+            }
         }
 
         function handleSmartRsvpDockClick() {
@@ -1239,30 +1211,11 @@
             }, { threshold: 0.15 }).observe(videoSection);
         }
 
-        function updateDeadlineUrgencyBanner() {
-            const banner = document.getElementById("rsvpDeadlineUrgencyBanner");
-            if (!banner) return;
-            const base = "mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase ";
-            if (isRsvpDeadlinePassed()) {
-                banner.textContent = "April 19, 2027 Passed — Concluded Not Coming";
-                banner.className = base + "bg-rose-50 text-rose-800 border border-rose-200";
-                return;
-            }
-            const d = getDaysUntilDeadline();
-            if (d <= 14) {
-                banner.textContent = `Final Call: ${d} ${d === 1 ? "Day" : "Days"} Left Until April 19, 2027`;
-                banner.className = base + "bg-rose-50 text-rose-800 border border-rose-200";
-            } else if (d <= 45) {
-                banner.textContent = `RSVP Soon: ${d} Days Until April 19, 2027`;
-                banner.className = base + "bg-amber-50 text-amber-900 border border-amber-200";
-            } else {
-                banner.textContent = `Kindly Reply by April 19, 2027 • ${d} Days Left`;
-                banner.className = base + "bg-[#FBF9F5] text-[#466185] border border-[#1E3250]/12";
-            }
-        }
-
         function loadState() {
-            loadCopiedInvites();
+            try {
+                const copied = JSON.parse(localStorage.getItem(STORAGE_KEYS.COPIED_INVITES) || "[]");
+                copiedInviteIds = new Set(Array.isArray(copied) ? copied.map(String) : []);
+            } catch (e) { copiedInviteIds = new Set(); }
             try { rememberedPartyId = (localStorage.getItem(STORAGE_KEYS.MY_PARTY) || "").trim(); } catch (e) {}
             try {
                 const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROSTER) || "[]");
@@ -1459,6 +1412,16 @@
         }
 
         /* MODAL & VENUES */
+        function resetRsvpSelectionState() {
+            selectedPartyId = null;
+            activeTicketIndex = 0;
+            isEditingConfirmedRsvp = false;
+            formValidationNotice = "";
+            pendingDeclineConfirmPartyId = null;
+            memberAttendanceDraft = {};
+            memberNameDraft = {};
+        }
+
         function hasUnsavedRsvpChanges() {
             const party = rosterState.find(p => p.id === selectedPartyId);
             if (!party || party.status === "declined" || isRsvpDeadlinePassed()) return false;
@@ -1477,7 +1440,11 @@
         }
 
         const confirmDiscardUnsavedIfNeeded = () => !hasUnsavedRsvpChanges() || confirm("You have unsaved RSVP changes. Leave without saving?");
-        function attemptCloseRsvpModal() { if (confirmDiscardUnsavedIfNeeded()) closeRsvpModal(); }
+        function attemptCloseRsvpModal() {
+            if (!confirmDiscardUnsavedIfNeeded()) return;
+            resetRsvpSelectionState();
+            document.getElementById("rsvpModalBackdrop")?.classList.remove("open");
+        }
         function attemptSwitchModalTab(tab) { if (tab === "search" || confirmDiscardUnsavedIfNeeded()) switchModalTab(tab); }
 
         function openRsvpModal(tab = "search", preselectId = null) {
@@ -1485,17 +1452,8 @@
             switchModalTab(tab);
             if (preselectId) selectPartyForRsvp(preselectId);
             else { backToGuestSearch(true); renderGuestSearchResults(); }
-            refreshIcons();
+            createIcons();
             if (Date.now() - lastAutoPullTimestamp > 5000) pullLiveGoogleSheetRsvps(false);
-        }
-
-        function closeRsvpModal() {
-            selectedPartyId = null;
-            activeTicketIndex = 0;
-            isEditingConfirmedRsvp = false;
-            formValidationNotice = "";
-            pendingDeclineConfirmPartyId = null;
-            document.getElementById("rsvpModalBackdrop")?.classList.remove("open");
         }
 
         function switchModalTab(tab) {
@@ -1504,7 +1462,7 @@
             document.getElementById("venuesDateView")?.classList.toggle("hidden", !isVenues);
             setSegTabStyle(document.getElementById("tabFindBtn"), !isVenues);
             setSegTabStyle(document.getElementById("tabVenuesBtn"), isVenues);
-            refreshIcons();
+            createIcons();
         }
 
         function applyVenueConfigToUi() {
@@ -1536,7 +1494,7 @@
                     </a>
                 </div>
             `).join("");
-            refreshIcons();
+            createIcons();
         }
 
         function downloadCalendarIcs() {
@@ -1584,7 +1542,7 @@
         }
 
         function renderGuestSearchResults() {
-            updateDeadlineUrgencyBanner();
+            updateSmartStatusDockUi();
             const input = document.getElementById("guestSearchInput");
             const resultsBox = document.getElementById("guestSearchResults");
             const clearBtn = document.getElementById("clearSearchBtn");
@@ -1646,13 +1604,7 @@
 
         function backToGuestSearch(force = false) {
             if (!force && !confirmDiscardUnsavedIfNeeded()) return;
-            selectedPartyId = null;
-            activeTicketIndex = 0;
-            isEditingConfirmedRsvp = false;
-            formValidationNotice = "";
-            pendingDeclineConfirmPartyId = null;
-            memberAttendanceDraft = {};
-            memberNameDraft = {};
+            resetRsvpSelectionState();
             document.getElementById("guestSearchContainer")?.classList.remove("hidden");
             const panel = document.getElementById("selectedPartyPanel");
             if (panel) { panel.classList.add("hidden"); panel.innerHTML = ""; }
@@ -1664,13 +1616,9 @@
             const attSet = new Set(party.attendingGuests || []);
             party.guests.forEach((g, idx) => {
                 nameDraft[idx] = isUnnamedGuestLabel(g) ? "" : g;
-                if (party.status === "declined" || decSet.has(g)) {
-                    draft[idx] = "decline";
-                } else if (party.status === "confirmed") {
-                    draft[idx] = attSet.has(g) ? "attend" : "open";
-                } else {
-                    draft[idx] = "open";
-                }
+                if (party.status === "declined" || decSet.has(g)) draft[idx] = "decline";
+                else if (party.status === "confirmed") draft[idx] = attSet.has(g) ? "attend" : "open";
+                else draft[idx] = "open";
             });
             return { draft, nameDraft };
         }
@@ -1678,12 +1626,9 @@
         function selectPartyForRsvp(partyId) {
             const party = rosterState.find(p => p.id === partyId);
             if (!party) return backToGuestSearch(true);
+            resetRsvpSelectionState();
             selectedPartyId = partyId;
-            activeTicketIndex = 0;
             if (party.status === "confirmed") setRememberedPartyId(partyId);
-            isEditingConfirmedRsvp = false;
-            formValidationNotice = "";
-            pendingDeclineConfirmPartyId = null;
             const initialized = initMemberDraftForParty(party);
             memberAttendanceDraft = initialized.draft;
             memberNameDraft = initialized.nameDraft;
@@ -1698,11 +1643,11 @@
             if (!party || isRsvpDeadlinePassed()) return;
             isEditingConfirmedRsvp = !isEditingConfirmedRsvp;
             formValidationNotice = "";
+            pendingDeclineConfirmPartyId = null;
             if (isEditingConfirmedRsvp) {
                 const initialized = initMemberDraftForParty(party);
                 memberAttendanceDraft = initialized.draft;
                 memberNameDraft = initialized.nameDraft;
-                pendingDeclineConfirmPartyId = null;
             }
             renderSelectedPartyPanel();
         }
@@ -1726,11 +1671,6 @@
             formValidationNotice = "";
             pendingDeclineConfirmPartyId = null;
             renderSelectedPartyPanel(currentWish);
-        }
-
-        function selectIndividualPass(idx) {
-            activeTicketIndex = Math.max(0, Number(idx) || 0);
-            renderSelectedPartyPanel();
         }
 
         function getResolvedGuestName(party, idx) {
@@ -1758,36 +1698,25 @@
                     ${rightBadgeHtml}
                 </div>`;
 
-            if (party.status === "declined") {
+            if (party.status === "declined" || (deadlinePassed && party.status !== "confirmed")) {
+                const badgeHtml = party.status === "declined"
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-[0.12em] uppercase bg-[#EFEAE1] text-[#5C6573] whitespace-nowrap">Declined</span>`
+                    : `<span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-[0.12em] uppercase bg-rose-100 text-rose-800 whitespace-nowrap">Not Coming</span>`;
+                const noteText = party.status === "declined"
+                    ? "Declined &mdash; we will miss you and have noted your reply."
+                    : "Concluded not coming &mdash; no RSVP was received by April 19, 2027.";
                 panel.innerHTML = `
                     <div class="formal-place-card rounded-2xl p-4 sm:p-6 text-center space-y-3">
-                        ${cardTopBar(`<span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-[0.12em] uppercase bg-[#EFEAE1] text-[#5C6573] whitespace-nowrap">Declined</span>`)}
+                        ${cardTopBar(badgeHtml)}
                         <div class="space-y-0.5">
                             <p class="text-[9.5px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">Seat Card</p>
                             <h3 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#1E3250] leading-tight">${escapeHtml(party.partyLabel)}</h3>
                             <p class="text-[11px] text-[#5C6573]">${party.guests.map(escapeHtml).join(" • ")}</p>
                         </div>
-                        <p class="font-serif-editorial italic text-base sm:text-lg text-[#5C6573] leading-snug">Declined &mdash; we will miss you and have noted your reply.</p>
-                        <p class="text-[11px] text-[#5C6573] leading-relaxed max-w-md mx-auto">If you decline, you cannot edit this anymore. If you want to attend before April 19, 2027, please tell Adrian &amp; Cristine.</p>
+                        <p class="font-serif-editorial italic text-base sm:text-lg text-[#5C6573] leading-snug">${noteText}</p>
                         ${party.message ? `<p class="text-xs italic text-[#466185]">"${escapeHtml(party.message)}"</p>` : ""}
                     </div>`;
-                refreshIcons();
-                return;
-            }
-
-            if (deadlinePassed && party.status !== "confirmed") {
-                panel.innerHTML = `
-                    <div class="formal-place-card rounded-2xl p-4 sm:p-6 text-center space-y-3">
-                        ${cardTopBar(`<span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-[0.12em] uppercase bg-rose-100 text-rose-800 whitespace-nowrap">Not Coming</span>`)}
-                        <div class="space-y-0.5">
-                            <p class="text-[9.5px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">Seat Card</p>
-                            <h3 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#1E3250] leading-tight">${escapeHtml(party.partyLabel)}</h3>
-                            <p class="text-[11px] text-[#5C6573]">${party.guests.map(escapeHtml).join(" • ")}</p>
-                        </div>
-                        <p class="font-serif-editorial italic text-base sm:text-lg text-[#5C6573] leading-snug">Concluded not coming &mdash; no RSVP was received by April 19, 2027.</p>
-                        <p class="text-[11px] text-[#5C6573] leading-relaxed max-w-md mx-auto">Since April 19, 2027 has passed without a confirmed RSVP, we have concluded you are not coming. Please reach out to Adrian &amp; Cristine directly if anything changes.</p>
-                    </div>`;
-                refreshIcons();
+                createIcons();
                 return;
             }
 
@@ -1799,15 +1728,11 @@
 
             const ticketTabsHtml = isConfirmed && party.attendingGuests.length > 1 ? `
                 <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
-                    ${party.attendingGuests.map((guestName, tIdx) => {
-                        const active = tIdx === activeTicketIndex;
-                        return `
-                            <button type="button" onclick="selectIndividualPass(${tIdx})" class="min-h-[32px] px-3 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer whitespace-nowrap ${
-                                active ? "bg-[#FBF9F5] text-[#1E3250] shadow-sm" : "bg-white/10 text-sky-100 hover:bg-white/20"
-                            }">
-                                ${escapeHtml(guestName)}
-                            </button>`;
-                    }).join("")}
+                    ${party.attendingGuests.map((guestName, tIdx) => `
+                        <button type="button" onclick="activeTicketIndex=${tIdx};renderSelectedPartyPanel()" class="min-h-[32px] px-3 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer whitespace-nowrap ${
+                            tIdx === activeTicketIndex ? "bg-[#FBF9F5] text-[#1E3250] shadow-sm" : "bg-white/10 text-sky-100 hover:bg-white/20"
+                        }">${escapeHtml(guestName)}</button>
+                    `).join("")}
                 </div>` : "";
 
             const seatPassHtml = isConfirmed ? `
@@ -1826,8 +1751,7 @@
                         <div class="pt-1.5 sm:pt-2 border-t border-[#1E3250]/12">
                             <p class="text-[9.5px] sm:text-[11px] font-semibold tracking-[0.12em] uppercase text-[#466185]">Seating &mdash; <span class="text-[#1E3250] font-bold">${escapeHtml(tableDisplay)}</span></p>
                         </div>
-                        ${unclaimedCount > 0 ? `<p class="text-[10px] font-semibold text-[#466185]">${unclaimedCount} ${unclaimedCount === 1 ? "seat" : "seats"} still open / not sure yet (no pass until confirmed)</p>` : ""}
-                        ${!deadlinePassed ? `<p class="text-[10px] text-[#5C6573]">Any seat not confirmed by April 19, 2027 will be concluded not coming.</p>` : ""}
+                        ${unclaimedCount > 0 ? `<p class="text-[10px] font-semibold text-[#466185]">${unclaimedCount} ${unclaimedCount === 1 ? "seat" : "seats"} still open</p>` : ""}
                         ${party.message ? `<p class="text-[11px] italic text-[#5C6573] pt-0.5">"${escapeHtml(party.message)}"</p>` : ""}
                     </div>
                     <div class="flex flex-col items-center gap-3 pt-2">
@@ -1849,7 +1773,7 @@
                         ${cardTopBar(`<span class="text-[9.5px] font-semibold tracking-[0.12em] uppercase text-[#5C6573] whitespace-nowrap">${escapeHtml(tableDisplay)}</span>`)}
                         ${seatPassHtml}
                     </div>`;
-                refreshIcons();
+                createIcons();
                 return;
             }
 
@@ -1858,14 +1782,12 @@
             const draftAttendingCount = party.guests.filter((_, idx) => memberAttendanceDraft[idx] === "attend").length;
             const draftOpenCount = party.guests.filter((g, idx) => !lockedDeclinedSet.has(g) && (memberAttendanceDraft[idx] || "open") === "open").length;
             const showDeclineWarning = pendingDeclineConfirmPartyId === party.id && anyNewDeclining;
-            const headcountSummaryText = `${draftAttendingCount} attending • ${draftOpenCount} open / not sure`;
 
             const rsvpFormHtml = showRsvpForm ? `
                 <div class="space-y-3 sm:space-y-3.5 pt-0.5">
                     <div class="space-y-1.5 pt-0.5 text-center">
                         <p class="text-[9.5px] font-bold tracking-[0.16em] uppercase text-[#466185]">${party.guests.length > 1 ? "Each Person" : "Your Seat"}</p>
-                        <p class="text-[10.5px] text-[#5C6573]">Leave unsure seats on <strong>Open</strong>—only <strong>Attend</strong> seats get a pass. If you do not RSVP after April 19, 2027, we will conclude you are not coming.</p>
-                        <div class="space-y-1.5 pt-1">
+                        <div class="space-y-1.5">
                             ${party.guests.map((g, idx) => {
                                 if (lockedDeclinedSet.has(g)) {
                                     return `
@@ -1902,17 +1824,14 @@
                         <textarea id="partyWishInput" rows="2" placeholder="${allDeclining ? "Sending our warmest wishes..." : "Write a short note..."}" class="w-full px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-sm text-center text-[#1F242D] focus:outline-none focus:border-[#1E3250] focus:bg-white">${escapeHtml(wishValue)}</textarea>
                     </div>
 
-                    <p class="text-[10.5px] sm:text-[11px] font-semibold text-[#466185]">${escapeHtml(headcountSummaryText)} &bull; Reply by April 19, 2027</p>
-
-                    ${anyNewDeclining && !showDeclineWarning ? `
-                        <p class="text-[10.5px] text-rose-700 leading-snug max-w-md mx-auto">If you decline, you cannot edit this anymore. If you want to attend before April 19, 2027, please tell Adrian &amp; Cristine.</p>
-                    ` : ""}
+                    <p class="text-[10.5px] sm:text-[11px] font-semibold text-[#466185]">${draftAttendingCount} attending &bull; ${draftOpenCount} open &bull; Reply by April 19, 2027</p>
+                    <p class="text-[10.5px] text-[#5C6573] leading-snug max-w-md mx-auto">No RSVP after April 19, 2027 means we will conclude you are not coming.</p>
 
                     ${formValidationNotice ? `<p class="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">${escapeHtml(formValidationNotice)}</p>` : ""}
 
                     ${showDeclineWarning ? `
                         <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2.5 text-center">
-                            <p class="text-xs font-medium text-rose-900">If you decline, you cannot edit this anymore. If you want to attend before April 19, 2027, please tell Adrian &amp; Cristine. ${allDeclining ? "Confirm decline?" : "Confirm RSVP and lock declined seat(s)?"}</p>
+                            <p class="text-xs font-medium text-rose-900">Declined seats cannot be edited online after saving. ${allDeclining ? "Confirm decline?" : "Confirm RSVP and lock declined seat(s)?"}</p>
                             <div class="flex items-center justify-center gap-2">
                                 <button type="button" onclick="pendingDeclineConfirmPartyId=null;renderSelectedPartyPanel(syncDraftInputsFromDom(rosterState.find(item=>item.id==='${party.id}')))" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-800 text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Cancel</button>
                                 <button type="button" onclick="submitPartyRsvp(true)" class="min-h-[36px] px-4 py-1.5 rounded-xl ${allDeclining ? "bg-rose-800 hover:bg-rose-900" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">${allDeclining ? "Yes, Decline" : "Yes, Confirm"}</button>
@@ -1935,7 +1854,7 @@
                     ${seatPassHtml}
                     ${rsvpFormHtml}
                 </div>`;
-            refreshIcons();
+            createIcons();
         }
 
         function submitPartyRsvp(confirmedDeclineLock = false) {
@@ -1992,7 +1911,7 @@
             pendingDeclineConfirmPartyId = null;
             isEditingConfirmedRsvp = false;
             saveRosterState();
-            syncSinglePartyToSheet(party);
+            runSheetRequest({ action: "upsertParty", party }, null);
             if (hostUnlocked) refreshHostDashboardUi();
             renderSelectedPartyPanel();
             showToast(party.status === "confirmed" ? "RSVP saved! Individual passes are ready below." : "Decline saved.");
@@ -2103,7 +2022,7 @@
                 if (previewImg && galleryModal) {
                     previewImg.src = dataUrl;
                     galleryModal.classList.add("open");
-                    refreshIcons();
+                    createIcons();
                     return;
                 }
             }
@@ -2137,55 +2056,19 @@
             renderSyncStatusBadge();
         }
 
-        function updateQuickFilterCountsAndStyles() {
-            const hasNoteCount = rosterState.filter(hasPartyNote).length;
-            const partialCount = rosterState.filter(hasPartialAttendance).length;
-            const copiedCount = rosterState.filter(p => copiedInviteIds.has(String(p.id))).length;
+        function applyHostFilters({ status = null, table = null, quick = null, toggleTable = null } = {}) {
+            if (status !== null) {
+                hostStatusFilter = status;
+                const statusSelect = document.getElementById("hostStatusSelectFilter");
+                if (statusSelect && statusSelect.value !== status) statusSelect.value = status;
+            }
+            if (table !== null) hostTableFilter = table;
+            if (toggleTable !== null) hostTableFilter = hostTableFilter === toggleTable ? "" : toggleTable;
+            if (quick !== null) hostQuickFilter = hostQuickFilter === quick ? "" : quick;
 
-            const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
-            setText("quickCountHasNote", hasNoteCount);
-            setText("quickCountPartial", partialCount);
-            setText("quickCountCopied", copiedCount);
+            const tableSel = document.getElementById("hostTableSelectFilter");
+            if (tableSel) tableSel.value = hostTableFilter;
 
-            const items = [
-                { key: "hasNote", id: "quickFilterHasNoteBtn" },
-                { key: "partial", id: "quickFilterPartialBtn" },
-                { key: "copied", id: "quickFilterCopiedBtn" }
-            ];
-            items.forEach(({ key, id }) => {
-                const btn = document.getElementById(id);
-                if (!btn) return;
-                const active = hostQuickFilter === key;
-                btn.className = `min-h-[32px] px-3 py-1 rounded-full border text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer ${
-                    active
-                        ? "bg-[#1E3250] text-white border-[#1E3250]"
-                        : "border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] hover:bg-[#F4EFE6]"
-                }`;
-            });
-        }
-
-        function toggleQuickHostFilter(key) {
-            hostQuickFilter = hostQuickFilter === key ? "" : key;
-            updateQuickFilterCountsAndStyles();
-            renderHostRosterTable();
-        }
-
-        function updateSelectedPartyCopyStatus() {
-            const selId = String(document.getElementById("hostInvitePartySelect")?.value || "");
-            const badge = document.getElementById("selectedPartyCopyStatus");
-            if (!badge) return;
-            const isCopied = Boolean(selId && copiedInviteIds.has(selId));
-            badge.textContent = isCopied ? "Note Copied" : "Note Not Copied";
-            badge.className = `px-2.5 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase ${
-                isCopied ? "bg-emerald-100 text-emerald-800" : "bg-[#EFEAE1] text-[#5C6573]"
-            }`;
-        }
-
-        function refreshHostDashboardUi() {
-            populateHostPartySelect();
-            populateHostTableFilterSelect();
-            updateQuickFilterCountsAndStyles();
-            updateSelectedPartyCopyStatus();
             renderHostStats();
             renderTableHeadcountSummary();
             renderHostRosterTable();
@@ -2195,16 +2078,29 @@
             hostTableFilter = "";
             hostQuickFilter = "";
             const searchEl = document.getElementById("hostRosterFilter");
-            const tableSel = document.getElementById("hostTableSelectFilter");
             if (searchEl) searchEl.value = "";
-            if (tableSel) tableSel.value = "";
-            updateQuickFilterCountsAndStyles();
-            setHostStatusFilter("all");
+            applyHostFilters({ status: "all", table: "" });
+        }
+
+        function toggleQuickHostFilter(key) {
+            applyHostFilters({ quick: key });
+        }
+
+        function refreshHostDashboardUi() {
+            const sel = document.getElementById("hostTableSelectFilter");
+            if (sel) {
+                const tables = Array.from(new Set(rosterState.map(p => String(p.tableTag || "").trim() || "Unassigned")))
+                    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+                sel.innerHTML = `<option value="">All Table Seating</option>` +
+                    tables.map(t => `<option value="${escapeHtml(t)}" ${hostTableFilter === t ? "selected" : ""}>${escapeHtml(t)}</option>`).join("");
+            }
+            renderHostStats();
             renderTableHeadcountSummary();
+            renderHostRosterTable();
         }
 
         function openHostLogin() {
-            closeRsvpModal();
+            attemptCloseRsvpModal();
             const modal = document.getElementById("hostModalBackdrop");
             if (!modal) return;
             modal.classList.add("open");
@@ -2215,10 +2111,8 @@
                 const input = document.getElementById("hostPasscodeInput");
                 if (input) { input.value = ""; setTimeout(() => input.focus(), 80); }
             }
-            refreshIcons();
+            createIcons();
         }
-
-        const closeHostModal = () => document.getElementById("hostModalBackdrop")?.classList.remove("open");
 
         function verifyHostPasscode() {
             const input = document.getElementById("hostPasscodeInput");
@@ -2259,37 +2153,6 @@
             setSegTabStyle(document.getElementById("hostTabSettingsBtn"), isSettings);
         }
 
-        function setHostStatusFilter(filter) {
-            hostStatusFilter = filter;
-            const statusSelect = document.getElementById("hostStatusSelectFilter");
-            if (statusSelect && statusSelect.value !== filter) statusSelect.value = filter;
-            renderHostStats();
-            renderHostRosterTable();
-        }
-
-        function setHostTableDropdownFilter(tableVal) {
-            hostTableFilter = tableVal;
-            renderTableHeadcountSummary();
-            renderHostRosterTable();
-        }
-
-        function toggleTableFilter(tableKey) {
-            hostTableFilter = hostTableFilter === tableKey ? "" : tableKey;
-            const tableSel = document.getElementById("hostTableSelectFilter");
-            if (tableSel) tableSel.value = hostTableFilter;
-            renderTableHeadcountSummary();
-            renderHostRosterTable();
-        }
-
-        function populateHostTableFilterSelect() {
-            const sel = document.getElementById("hostTableSelectFilter");
-            if (!sel) return;
-            const tables = Array.from(new Set(rosterState.map(p => String(p.tableTag || "").trim() || "Unassigned")))
-                .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-            sel.innerHTML = `<option value="">All Table Seating</option>` +
-                tables.map(t => `<option value="${escapeHtml(t)}" ${hostTableFilter === t ? "selected" : ""}>${escapeHtml(t)}</option>`).join("");
-        }
-
         function renderHostStats() {
             const grid = document.getElementById("hostStatsCardsGrid");
             if (!grid) return;
@@ -2314,16 +2177,30 @@
 
             grid.innerHTML = cards.map(c => {
                 const parts = c.cls.split(" ");
-                const bgBorder = `${parts[0]} ${parts[1]} ${parts[2]}`;
-                const numCls = parts[3];
-                const lblCls = parts[4];
                 const active = hostStatusFilter === c.key ? "ring-2 ring-[#1E3250]" : "";
                 return `
-                    <button type="button" onclick="setHostStatusFilter('${c.key}')" class="${bgBorder} ${c.span} ${active} p-3.5 rounded-2xl border transition-all text-left cursor-pointer">
-                        <p class="text-[9px] font-bold tracking-[0.15em] uppercase ${lblCls}">${c.label}</p>
-                        <p class="font-serif-editorial text-2xl sm:text-3xl font-bold ${numCls} mt-1">${c.value}</p>
+                    <button type="button" onclick="applyHostFilters({ status: '${c.key}' })" class="${parts[0]} ${parts[1]} ${parts[2]} ${c.span} ${active} p-3.5 rounded-2xl border transition-all text-left cursor-pointer">
+                        <p class="text-[9px] font-bold tracking-[0.15em] uppercase ${parts[4]}">${c.label}</p>
+                        <p class="font-serif-editorial text-2xl sm:text-3xl font-bold ${parts[3]} mt-1">${c.value}</p>
                     </button>`;
             }).join("");
+
+            const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+            setText("quickCountHasNote", rosterState.filter(hasPartyNote).length);
+            setText("quickCountPartial", rosterState.filter(hasPartialAttendance).length);
+            setText("quickCountCopied", rosterState.filter(p => copiedInviteIds.has(String(p.id))).length);
+
+            [
+                { key: "hasNote", id: "quickFilterHasNoteBtn" },
+                { key: "partial", id: "quickFilterPartialBtn" },
+                { key: "copied", id: "quickFilterCopiedBtn" }
+            ].forEach(({ key, id }) => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.className = `min-h-[32px] px-3 py-1 rounded-full border text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer ${
+                    hostQuickFilter === key ? "bg-[#1E3250] text-white border-[#1E3250]" : "border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] hover:bg-[#F4EFE6]"
+                }`;
+            });
         }
 
         function renderTableHeadcountSummary() {
@@ -2350,7 +2227,7 @@
             grid.innerHTML = entries.length ? entries.map(item => {
                 const sel = hostTableFilter === item.key;
                 return `
-                    <button type="button" onclick="toggleTableFilter('${escapeHtml(item.key)}')" class="p-2.5 rounded-xl border text-left transition-all cursor-pointer ${sel ? "bg-[#1E3250] text-white border-[#1E3250]" : "bg-[#FBF9F5] hover:bg-white text-[#1E3250] border-[#1E3250]/12"}">
+                    <button type="button" onclick="applyHostFilters({ toggleTable: '${escapeHtml(item.key)}' })" class="p-2.5 rounded-xl border text-left transition-all cursor-pointer ${sel ? "bg-[#1E3250] text-white border-[#1E3250]" : "bg-[#FBF9F5] hover:bg-white text-[#1E3250] border-[#1E3250]/12"}">
                         <div class="flex items-center justify-between gap-1">
                             <span class="text-[11px] font-bold truncate">${escapeHtml(item.key)}</span>
                             <span class="text-[10px] font-semibold ${sel ? "text-sky-200" : "text-[#5C6573]"}">${item.total} seats</span>
@@ -2481,7 +2358,7 @@
             editingHostPartyId = null;
             rosterState = deduplicateRosterArray(rosterState);
             saveRosterState();
-            syncSinglePartyToSheet(p);
+            runSheetRequest({ action: "upsertParty", party: p }, null);
             updateSmartStatusDockUi();
             refreshHostDashboardUi();
             showToast("Updated");
@@ -2513,7 +2390,7 @@
             if (tableEl) tableEl.value = "";
 
             saveRosterState();
-            syncSinglePartyToSheet(newParty);
+            runSheetRequest({ action: "upsertParty", party: newParty }, null);
             refreshHostDashboardUi();
             showToast("Added guest");
         }
@@ -2578,40 +2455,13 @@
             setTimeout(() => printEl.classList.add("hidden"), 500);
         }
 
-        function populateHostPartySelect() {
-            const sel = document.getElementById("hostInvitePartySelect");
-            if (!sel) return;
-            const prevVal = sel.value;
-            sel.innerHTML = rosterState.map(p => {
-                const copiedTag = copiedInviteIds.has(String(p.id)) ? " ✓ Copied" : "";
-                return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.partyLabel)} (${p.guests.length} ${p.guests.length === 1 ? "seat" : "seats"})${escapeHtml(copiedTag)}</option>`;
-            }).join("");
-            if (prevVal && rosterState.some(p => p.id === prevVal)) sel.value = prevVal;
-            updateSelectedPartyCopyStatus();
-        }
-
-        function getDirectPartyUrl(partyId) {
-            const base = window.location.href.split("?")[0].split("#")[0];
-            return `${base}?invite=${encodeURIComponent(partyId)}&v=${Date.now().toString(36)}`;
-        }
-
-        function buildPartyChatInviteNote(party) {
-            return `Hi ${party.partyLabel}! We saved ${party.guests.length} ${party.guests.length === 1 ? "seat" : "seats"} for our wedding on June 19, 2027 in Manila.\n\nTap here to RSVP by April 19, 2027:\n${getDirectPartyUrl(party.id)}\n\nPlease note: if we do not receive your RSVP after April 19, 2027, we will conclude that you are not coming.\n\n— Adrian & Cristine`;
-        }
-
-        function copySelectedPartyLink() {
-            const val = document.getElementById("hostInvitePartySelect")?.value;
-            if (val) copyTextSafe(getDirectPartyUrl(val), "Direct link copied", val);
-        }
-
-        function copySelectedPartyChatInvite() {
-            const val = document.getElementById("hostInvitePartySelect")?.value;
-            if (val) copyPartyChatInviteById(val);
-        }
-
         function copyPartyChatInviteById(partyId) {
             const party = rosterState.find(p => p.id === partyId);
-            if (party) copyTextSafe(buildPartyChatInviteNote(party), `Copied invite note for ${party.partyLabel}`, party.id);
+            if (!party) return;
+            const base = window.location.href.split("?")[0].split("#")[0];
+            const link = `${base}?invite=${encodeURIComponent(party.id)}&v=${Date.now().toString(36)}`;
+            const note = `Hi ${party.partyLabel}! We saved ${party.guests.length} ${party.guests.length === 1 ? "seat" : "seats"} for our wedding on June 19, 2027 in Manila.\n\nTap here to RSVP by April 19, 2027:\n${link}\n\nIf we do not receive your RSVP after April 19, 2027, we will conclude that you are not coming.\n\n— Adrian & Cristine`;
+            copyTextSafe(note, `Copied invite note for ${party.partyLabel}`, party.id);
         }
 
         function saveWebhookUrl() {
@@ -2644,8 +2494,6 @@
                 if (onSuccessMsg !== null) showToast("Sync failed");
             });
         }
-
-        const syncSinglePartyToSheet = party => runSheetRequest({ action: "upsertParty", party }, null);
 
         function pushFullRosterToSheet() {
             rosterState = deduplicateRosterArray(rosterState);
@@ -2808,7 +2656,7 @@
             initPrenupPlayer();
             initFloatingDockAutoFade();
             renderGuestSearchResults();
-            refreshIcons();
+            createIcons();
 
             const inviteId = getUrlInviteParam();
             if (inviteId && rosterState.some(p => p.id === inviteId)) openRsvpModal("search", inviteId);

@@ -874,7 +874,7 @@
                         <div id="tableHeadcountGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
                     </div>
 
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 space-y-4">
+                    <div id="guestRosterSectionCard" class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2.5">
                             <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Guest Roster &amp; Table Seating</h4>
                             <div class="flex flex-wrap gap-2">
@@ -1019,6 +1019,7 @@
         let memberNameDraft = {};
         let formValidationNotice = "";
         let pendingDeclineConfirmPartyId = null;
+        let pendingRequestAttendConfirmKey = null;
         let editingHostPartyId = null;
         let hostStatusFilter = "all";
         let hostTableFilter = "";
@@ -1254,7 +1255,11 @@
 
         function getPartyDeclinedSeatCount(p) {
             if (p.status === "declined") return p.guests.length;
-            if (p.status === "confirmed") return Math.max(p.declinedGuests.length, Math.max(0, p.guests.length - p.attendingGuests.length));
+            if (p.status === "confirmed") {
+                const attSet = new Set(p.attendingGuests || []);
+                const decFromList = (p.declinedGuests || []).filter(g => !attSet.has(g)).length;
+                return Math.max(decFromList, Math.max(0, p.guests.length - (p.attendingGuests || []).length));
+            }
             return Array.isArray(p.declinedGuests) ? p.declinedGuests.length : 0;
         }
 
@@ -1532,6 +1537,7 @@
             isEditingConfirmedRsvp = false;
             formValidationNotice = "";
             pendingDeclineConfirmPartyId = null;
+            pendingRequestAttendConfirmKey = null;
             memberAttendanceDraft = {};
             memberNameDraft = {};
         }
@@ -1762,6 +1768,7 @@
             isEditingConfirmedRsvp = !isEditingConfirmedRsvp;
             formValidationNotice = "";
             pendingDeclineConfirmPartyId = null;
+            pendingRequestAttendConfirmKey = null;
             if (isEditingConfirmedRsvp) {
                 const initialized = initMemberDraftForParty(party);
                 memberAttendanceDraft = initialized.draft;
@@ -1796,6 +1803,14 @@
             return isUnnamedGuestLabel(original) ? (String(memberNameDraft[idx] || "").trim() || original) : original;
         }
 
+        function promptRequestAttendConfirm(partyId, guestName = "") {
+            const party = rosterState.find(p => p.id === partyId);
+            if (!party || isRsvpDeadlinePassed()) return;
+            const targetLabel = guestName || ((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests.join(", ") : party.partyLabel);
+            pendingRequestAttendConfirmKey = `${partyId}::${normalizeSearchText(targetLabel)}`;
+            renderSelectedPartyPanel();
+        }
+
         function requestAttendFromDeclined(partyId, guestName = "") {
             const party = rosterState.find(p => p.id === partyId);
             if (!party || isRsvpDeadlinePassed()) return;
@@ -1817,6 +1832,7 @@
                 party.message = party.message ? `${party.message} • ${reqTag}` : reqTag;
             }
 
+            pendingRequestAttendConfirmKey = null;
             party.updatedAt = new Date().toISOString();
             saveRosterState();
             runSheetRequest({ action: "upsertParty", party }, null);
@@ -1884,14 +1900,25 @@
                     ? "Declined &mdash; we will miss you and have noted your reply."
                     : "Concluded not coming &mdash; no RSVP was received by April 19, 2027.";
                 const isRequestSent = hasGuestRequestedAttend(party, party.partyLabel) || hasRequestToAttend(party);
+                const confirmKey = `${party.id}::${normalizeSearchText((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests.join(", ") : party.partyLabel)}`;
+                const isConfirmingThis = pendingRequestAttendConfirmKey === confirmKey;
+
                 const requestAttendSectionHtml = (party.status === "declined" && !deadlinePassed)
                     ? (isRequestSent
                         ? `<p class="text-xs text-[#374151] leading-relaxed max-w-md mx-auto pt-1">Thank you for your request, please note that this is not automatically guarantee seats, will notify you once confirmed</p>`
-                        : `<div class="pt-1">
-                               <button type="button" onclick="requestAttendFromDeclined('${party.id}')" class="request-attend-btn-light">
-                                   Request to Attend
-                               </button>
-                           </div>`)
+                        : (isConfirmingThis
+                            ? `<div class="p-3 rounded-xl bg-[#F4EFE6] border border-[#1E3250]/15 space-y-2 text-center">
+                                   <p class="text-xs font-medium text-[#1E3250]">Are you sure you want to request to attend?</p>
+                                   <div class="flex items-center justify-center gap-2">
+                                       <button type="button" onclick="pendingRequestAttendConfirmKey=null;renderSelectedPartyPanel()" class="min-h-[34px] px-3.5 py-1.5 rounded-xl bg-white border border-[#1E3250]/20 text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer">Cancel</button>
+                                       <button type="button" onclick="requestAttendFromDeclined('${party.id}')" class="min-h-[34px] px-3.5 py-1.5 rounded-xl bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer">Yes, Request</button>
+                                   </div>
+                               </div>`
+                            : `<div class="pt-1">
+                                   <button type="button" onclick="promptRequestAttendConfirm('${party.id}')" class="request-attend-btn-light">
+                                       Request to Attend
+                                   </button>
+                               </div>`))
                     : "";
                 panel.innerHTML = `
                     <div class="formal-place-card rounded-2xl p-4 sm:p-6 text-center space-y-3">
@@ -1931,7 +1958,17 @@
                            if (hasGuestRequestedAttend(party, decGuest)) {
                                return `<p class="text-xs text-white leading-relaxed"><strong>${escapeHtml(decGuest)}:</strong> Thank you for your request, please note that this is not automatically guarantee seats, will notify you once confirmed</p>`;
                            }
-                           return `<button type="button" onclick="requestAttendFromDeclined('${party.id}', '${escapeHtml(decGuest)}')" class="request-attend-btn">
+                           const gKey = `${party.id}::${normalizeSearchText(decGuest)}`;
+                           if (pendingRequestAttendConfirmKey === gKey) {
+                               return `<div class="p-3 rounded-xl bg-white/12 border border-white/25 space-y-2 text-center">
+                                   <p class="text-xs font-medium text-white">Are you sure you want to request to attend for ${escapeHtml(decGuest)}?</p>
+                                   <div class="flex items-center justify-center gap-2">
+                                       <button type="button" onclick="pendingRequestAttendConfirmKey=null;renderSelectedPartyPanel()" class="min-h-[32px] px-3 py-1 rounded-lg bg-white/15 text-white text-[9.5px] font-bold uppercase cursor-pointer">Cancel</button>
+                                       <button type="button" onclick="requestAttendFromDeclined('${party.id}', '${escapeHtml(decGuest)}')" class="min-h-[32px] px-3 py-1 rounded-lg bg-white text-[#132136] text-[9.5px] font-bold uppercase cursor-pointer">Yes, Request</button>
+                                   </div>
+                               </div>`;
+                           }
+                           return `<button type="button" onclick="promptRequestAttendConfirm('${party.id}', '${escapeHtml(decGuest)}')" class="request-attend-btn">
                                Request to Attend (${escapeHtml(decGuest)})
                            </button>`;
                        }).join("")}
@@ -2398,6 +2435,7 @@
             renderHostStats();
             renderTableHeadcountSummary();
             renderHostRosterTable();
+            document.getElementById("guestRosterSectionCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
         }
 
         function resetAllHostFilters() {

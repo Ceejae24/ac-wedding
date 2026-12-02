@@ -814,7 +814,18 @@
                 </button>
             </div>
             <p id="gallerySaveHint" class="text-xs text-[#374151] leading-relaxed">Press and hold the pass below, then tap <strong>Save to Photos</strong> to keep it in your gallery.</p>
-            <img id="galleryPreviewImg" src="" alt="AC Reserve Seat Pass" class="w-full rounded-xl border border-[#1E3250]/15 shadow-md">
+            <div id="gallerySwipeStage" class="relative select-none" ontouchstart="handleGalleryTouchStart(event)" ontouchend="handleGalleryTouchEnd(event)">
+                <img id="galleryPreviewImg" src="" alt="AC Reserve Seat Pass" class="w-full rounded-xl border border-[#1E3250]/15 shadow-md">
+            </div>
+            <div id="galleryNavRow" class="hidden items-center justify-between gap-2">
+                <button type="button" onclick="stepGalleryPreview(-1)" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase hover:bg-[#1E3250] hover:text-white transition-colors cursor-pointer whitespace-nowrap">
+                    &larr; Prev
+                </button>
+                <span id="gallerySlideCounter" class="text-[10.5px] font-semibold text-[#5C6573]"></span>
+                <button type="button" onclick="stepGalleryPreview(1)" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase hover:bg-[#1E3250] hover:text-white transition-colors cursor-pointer whitespace-nowrap">
+                    Next &rarr;
+                </button>
+            </div>
             <button type="button" id="galleryActionBtn" onclick="handleGalleryModalAction()" class="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-[#1E3250] text-white text-[10.5px] font-bold tracking-[0.16em] uppercase hover:bg-[#132136] transition-colors cursor-pointer whitespace-nowrap">
                 Save Image
             </button>
@@ -1037,8 +1048,9 @@
         let isVideoMuted = false;
         let lastGeneratedPassDataUrl = "";
         let lastGeneratedPassFilename = "AC-Reserve-Pass.png";
-        let batchPassQueue = [];
-        let batchPassTotal = 0;
+        let galleryPassesList = [];
+        let galleryActiveSlideIdx = 0;
+        let galleryTouchStartX = 0;
 
         const isRsvpDeadlinePassed = () => Date.now() > new Date(RSVP_DEADLINE_ISO).getTime();
         const getWebhookUrl = () => (localStorage.getItem(STORAGE_KEYS.WEBHOOK) || "").trim() || DEFAULT_WEBHOOK_URL;
@@ -1083,6 +1095,12 @@
                 m[1].split(",").map(s => s.trim()).filter(Boolean).forEach(name => matches.push(name));
             }
             return matches;
+        }
+
+        function hasGuestUsedRequest(party, guestName) {
+            const target = normalizeSearchText(guestName);
+            const usedList = Array.isArray(party.requestUsedGuests) ? party.requestUsedGuests : [];
+            return usedList.some(g => normalizeSearchText(g) === target);
         }
 
         function hasGuestRequestedAttend(party, guestName) {
@@ -1226,6 +1244,7 @@
             const fromMsgReq = parseRequestedGuestsFromText(p.message || "");
             const requestedGuests = status === "pending" ? [] : Array.from(new Set([...parsedReq, ...fromMsgReq]));
             const rejectedGuests = status === "pending" ? [] : parseGuestArray(p.rejectedGuests);
+            const requestUsedGuests = status === "pending" ? [] : Array.from(new Set([...parseGuestArray(p.requestUsedGuests), ...requestedGuests, ...rejectedGuests]));
             const message = status === "pending" ? "" : (p.message || "");
 
             return {
@@ -1241,6 +1260,7 @@
                 guestSeats,
                 requestedGuests,
                 rejectedGuests,
+                requestUsedGuests,
                 message,
                 pendingClearedAt: p.pendingClearedAt || (status === "pending" ? (p.updatedAt || new Date().toISOString()) : ""),
                 attendRequestSent: requestedGuests.length > 0 || (status !== "pending" && Boolean(p.attendRequestSent))
@@ -1275,6 +1295,9 @@
                     const mergedRej = (p.status === "pending" || prev.status === "pending")
                         ? []
                         : Array.from(new Set([...(prev.rejectedGuests || []), ...(p.rejectedGuests || [])]));
+                    const mergedUsed = (p.status === "pending" || prev.status === "pending")
+                        ? []
+                        : Array.from(new Set([...(prev.requestUsedGuests || []), ...(p.requestUsedGuests || []), ...mergedReq, ...mergedRej]));
                     if (rank(p.status) > rank(prev.status) || (rank(p.status) === rank(prev.status) && currTime >= prevTime)) {
                         byKey.set(matchKey, {
                             ...p,
@@ -1284,11 +1307,13 @@
                             pendingClearedAt: p.status === "pending" ? (p.pendingClearedAt || prev.pendingClearedAt || p.updatedAt || "") : "",
                             requestedGuests: mergedReq,
                             rejectedGuests: mergedRej,
+                            requestUsedGuests: mergedUsed,
                             attendRequestSent: mergedReq.length > 0 || (p.status !== "pending" && (Boolean(p.attendRequestSent) || Boolean(prev.attendRequestSent)))
                         });
                     } else {
                         prev.requestedGuests = mergedReq;
                         prev.rejectedGuests = mergedRej;
+                        prev.requestUsedGuests = mergedUsed;
                         prev.attendRequestSent = mergedReq.length > 0 || (prev.status !== "pending" && Boolean(p.attendRequestSent));
                     }
                 }
@@ -1465,6 +1490,7 @@
 
         function scheduleNextPianoStep() {
             if (!isMusicPlaying || !audioCtx) return;
+            if (audioCtx.state === "suspended") audioCtx.resume();
             const step = RISK_IT_ALL_BRUNO_PIANO[pianoStepIndex];
             const stepSec = step.d * 0.45, now = audioCtx.currentTime;
             (step.h || []).forEach((hFreq, idx) => triggerPianoNote(hFreq, now + idx * 0.14, stepSec + 0.5, idx === 0 ? 0.032 : 0.02, false));
@@ -1611,11 +1637,11 @@
         }
         function attemptSwitchModalTab(tab) { if (tab === currentModalTab || confirmDiscardUnsavedIfNeeded()) switchModalTab(tab); }
 
-        function openRsvpModal(tab = "search", preselectId = null) {
+        function openRsvpModal(tab = "search", preselectId = null, searchedNameQuery = "") {
             document.getElementById("rsvpModalBackdrop")?.classList.add("open");
             switchModalTab(tab);
             if (tab === "search") {
-                if (preselectId) selectPartyForRsvp(preselectId);
+                if (preselectId) selectPartyForRsvp(preselectId, searchedNameQuery);
                 else { backToGuestSearch(true); renderGuestSearchResults(); }
             }
             createIcons();
@@ -1760,7 +1786,7 @@
                 const statusInfo = getPartyStatusReminder(party);
                 const dupHint = getDuplicateNameHint(party, matches);
                 return `
-                    <button type="button" onclick="selectPartyForRsvp('${party.id}')" class="w-full min-h-[60px] text-center p-3.5 sm:p-4 rounded-2xl bg-[#FBF9F5] hover:bg-white border border-[#1E3250]/12 hover:border-[#1E3250]/40 transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                    <button type="button" onclick="selectPartyForRsvp('${party.id}', '${escapeHtml(rawQuery)}')" class="w-full min-h-[60px] text-center p-3.5 sm:p-4 rounded-2xl bg-[#FBF9F5] hover:bg-white border border-[#1E3250]/12 hover:border-[#1E3250]/40 transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer">
                         <p class="font-serif-editorial text-lg sm:text-2xl font-semibold text-[#1E3250] leading-tight max-w-full truncate">${escapeHtml(party.partyLabel)}</p>
                         <p class="text-[10.5px] sm:text-[11px] text-[#5C6573] max-w-full truncate">${party.guests.map(escapeHtml).join(" • ")}</p>
                         ${dupHint ? `<p class="text-[9.5px] font-semibold text-[#466185]">${escapeHtml(dupHint)}</p>` : ""}
@@ -1791,11 +1817,33 @@
             return { draft, nameDraft };
         }
 
-        function selectPartyForRsvp(partyId) {
+        function findMatchingTicketIndex(party, rawQuery = "") {
+            const attList = Array.isArray(party.attendingGuests) ? party.attendingGuests : [];
+            if (!attList.length) return 0;
+            const normQuery = normalizeSearchText(rawQuery || document.getElementById("guestSearchInput")?.value || "");
+            if (!normQuery) return 0;
+
+            const tokens = normQuery.split(" ").filter(Boolean);
+            const exactIdx = attList.findIndex(name => normalizeSearchText(name) === normQuery);
+            if (exactIdx >= 0) return exactIdx;
+
+            const prefixIdx = attList.findIndex(name => normalizeSearchText(name).startsWith(normQuery));
+            if (prefixIdx >= 0) return prefixIdx;
+
+            const tokenIdx = attList.findIndex(name => {
+                const n = normalizeSearchText(name);
+                return tokens.every(tok => n.includes(tok)) || tokens.some(tok => n.split(" ").includes(tok));
+            });
+            return tokenIdx >= 0 ? tokenIdx : 0;
+        }
+
+        function selectPartyForRsvp(partyId, searchedNameQuery = "") {
             const party = rosterState.find(p => p.id === partyId);
             if (!party) return backToGuestSearch(true);
+            const matchedIdx = findMatchingTicketIndex(party, searchedNameQuery);
             resetRsvpSelectionState();
             selectedPartyId = partyId;
+            activeTicketIndex = matchedIdx;
             if (party.status === "confirmed") setRememberedPartyId(partyId);
             const initialized = initMemberDraftForParty(party);
             memberAttendanceDraft = initialized.draft;
@@ -1851,8 +1899,8 @@
             const party = rosterState.find(p => p.id === partyId);
             if (!party || isRsvpDeadlinePassed()) return;
             const targets = allDeclined
-                ? ((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests : party.guests).filter(g => !hasGuestBeenRejectedAttend(party, g))
-                : (guestName ? [guestName] : ((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests : [party.partyLabel]).filter(g => !hasGuestBeenRejectedAttend(party, g)));
+                ? ((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests : party.guests).filter(g => !hasGuestBeenRejectedAttend(party, g) && !hasGuestUsedRequest(party, g))
+                : (guestName ? [guestName] : ((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests : [party.partyLabel]).filter(g => !hasGuestBeenRejectedAttend(party, g) && !hasGuestUsedRequest(party, g)));
             if (!targets.length) return;
             pendingRequestAttendConfirmKey = `${partyId}::${allDeclined ? "all" : normalizeSearchText(targets.join(", "))}`;
             renderSelectedPartyPanel();
@@ -1864,7 +1912,7 @@
             const targets = (allDeclined
                 ? ((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests : party.guests)
                 : (guestName ? [guestName] : ((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests : [party.partyLabel]))
-            ).filter(g => !hasGuestBeenRejectedAttend(party, g));
+            ).filter(g => !hasGuestBeenRejectedAttend(party, g) && !hasGuestUsedRequest(party, g));
 
             if (!targets.length) {
                 pendingRequestAttendConfirmKey = null;
@@ -1873,12 +1921,17 @@
             }
 
             const reqSet = new Set(Array.isArray(party.requestedGuests) ? party.requestedGuests : []);
+            const usedSet = new Set(Array.isArray(party.requestUsedGuests) ? party.requestUsedGuests : []);
             targets.forEach(name => {
                 if (!Array.from(reqSet).some(existing => normalizeSearchText(existing) === normalizeSearchText(name))) {
                     reqSet.add(name);
                 }
+                if (!Array.from(usedSet).some(existing => normalizeSearchText(existing) === normalizeSearchText(name))) {
+                    usedSet.add(name);
+                }
             });
             party.requestedGuests = Array.from(reqSet);
+            party.requestUsedGuests = Array.from(usedSet);
             party.attendRequestSent = party.requestedGuests.length > 0;
 
             const reqTag = `Request to attend (${targets.join(", ")})`;
@@ -1916,6 +1969,13 @@
 
             p.attendingGuests = Array.from(attSet);
             p.declinedGuests = p.guests.filter(g => !p.attendingGuests.includes(g));
+            const usedSet = new Set(Array.isArray(p.requestUsedGuests) ? p.requestUsedGuests : []);
+            reqList.forEach(g => {
+                if (!Array.from(usedSet).some(existing => normalizeSearchText(existing) === normalizeSearchText(g))) {
+                    usedSet.add(g);
+                }
+            });
+            p.requestUsedGuests = Array.from(usedSet);
             p.requestedGuests = [];
             p.rejectedGuests = (p.rejectedGuests || []).filter(g => !p.attendingGuests.some(att => normalizeSearchText(att) === normalizeSearchText(g)));
             p.attendRequestSent = false;
@@ -1943,6 +2003,13 @@
             reqList.forEach(g => decSet.add(g));
             p.declinedGuests = Array.from(decSet);
             p.attendingGuests = (p.attendingGuests || []).filter(g => !p.declinedGuests.includes(g));
+            const usedSet = new Set(Array.isArray(p.requestUsedGuests) ? p.requestUsedGuests : []);
+            reqList.forEach(g => {
+                if (!Array.from(usedSet).some(existing => normalizeSearchText(existing) === normalizeSearchText(g))) {
+                    usedSet.add(g);
+                }
+            });
+            p.requestUsedGuests = Array.from(usedSet);
             p.requestedGuests = [];
             p.attendRequestSent = false;
             p.status = p.attendingGuests.length > 0 ? "confirmed" : "declined";
@@ -1975,7 +2042,7 @@
 
         function buildMultiGuestRequestBlockHtml(party, declinedList, darkSurface = false) {
             if (!Array.isArray(declinedList) || declinedList.length === 0) return "";
-            const eligibleList = declinedList.filter(decGuest => !hasGuestBeenRejectedAttend(party, decGuest));
+            const eligibleList = declinedList.filter(decGuest => !hasGuestBeenRejectedAttend(party, decGuest) && !hasGuestUsedRequest(party, decGuest));
             if (!eligibleList.length) return "";
 
             const btnClass = darkSurface ? "request-attend-btn" : "request-attend-btn-light";
@@ -1991,10 +2058,11 @@
                 ? "min-h-[32px] px-3 py-1 rounded-lg bg-white text-[#132136] text-[9.5px] font-bold uppercase cursor-pointer"
                 : "min-h-[34px] px-3.5 py-1.5 rounded-xl bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer";
 
-            const hasAnyRequest = eligibleList.some(decGuest => hasGuestRequestedAttend(party, decGuest));
+            const activeReqList = Array.isArray(party.requestedGuests) ? party.requestedGuests : [];
+            const hasAnyRequest = eligibleList.some(decGuest => activeReqList.some(r => normalizeSearchText(r) === normalizeSearchText(decGuest)));
 
             const perGuestHtml = eligibleList
-                .filter(decGuest => !hasGuestRequestedAttend(party, decGuest))
+                .filter(decGuest => !activeReqList.some(r => normalizeSearchText(r) === normalizeSearchText(decGuest)))
                 .map(decGuest => {
                     const gKey = `${party.id}::${normalizeSearchText(decGuest)}`;
                     if (pendingRequestAttendConfirmKey === gKey) {
@@ -2013,7 +2081,7 @@
 
             let allBtnHtml = "";
             if (eligibleList.length >= 2) {
-                const allPending = eligibleList.every(g => hasGuestRequestedAttend(party, g));
+                const allPending = eligibleList.every(g => activeReqList.some(r => normalizeSearchText(r) === normalizeSearchText(g)));
                 const allKey = `${party.id}::all`;
                 if (!allPending) {
                     if (pendingRequestAttendConfirmKey === allKey) {
@@ -2074,8 +2142,9 @@
                         requestAttendSectionHtml = buildMultiGuestRequestBlockHtml(party, decList, false);
                     } else {
                         const singleName = party.guests[0] || party.partyLabel;
-                        if (!hasGuestBeenRejectedAttend(party, singleName)) {
-                            const isRequestSent = hasGuestRequestedAttend(party, singleName) || hasRequestToAttend(party);
+                        if (!hasGuestBeenRejectedAttend(party, singleName) && !hasGuestUsedRequest(party, singleName)) {
+                            const activeReqList = Array.isArray(party.requestedGuests) ? party.requestedGuests : [];
+                            const isRequestSent = activeReqList.some(r => normalizeSearchText(r) === normalizeSearchText(singleName));
                             const confirmKey = `${party.id}::${normalizeSearchText(singleName)}`;
                             if (isRequestSent) {
                                 requestAttendSectionHtml = `<p class="text-xs text-[#374151] leading-relaxed max-w-md mx-auto pt-1">Thank you for your request, please note that this is not automatically guarantee seats, will notify you once confirmed</p>`;
@@ -2183,7 +2252,10 @@
             const draftAttendingCount = party.guests.filter((_, idx) => memberAttendanceDraft[idx] === "attend").length;
             const draftOpenCount = party.guests.filter((g, idx) => !lockedDeclinedSet.has(g) && (memberAttendanceDraft[idx] || "open") === "open").length;
             const draftDeclinedCount = party.guests.filter((g, idx) => lockedDeclinedSet.has(g) || memberAttendanceDraft[idx] === "decline").length;
-            const showDeclineWarning = isMultiGuestParty && pendingDeclineConfirmPartyId === party.id && anyNewDeclining;
+            const showDeclineWarning = pendingDeclineConfirmPartyId === party.id && (anyNewDeclining || allDeclining);
+            const declineConfirmText = isMultiGuestParty
+                ? `Are you sure you want to decline? Declined seats cannot be edited online once saved.`
+                : `Are you sure you want to decline this seat?`;
 
             const rsvpFormHtml = showRsvpForm ? `
                 <div class="space-y-3 sm:space-y-3.5 pt-0.5">
@@ -2232,7 +2304,7 @@
 
                     ${showDeclineWarning ? `
                         <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2.5 text-center">
-                            <p class="text-xs font-medium text-rose-900">Declined seats cannot be edited online once saved. ${allDeclining ? "Confirm decline?" : "Confirm RSVP and lock declined seat(s)?"}</p>
+                            <p class="text-xs font-medium text-rose-900">${escapeHtml(declineConfirmText)}</p>
                             <div class="flex items-center justify-center gap-2">
                                 <button type="button" onclick="pendingDeclineConfirmPartyId=null;renderSelectedPartyPanel(syncDraftInputsFromDom(rosterState.find(item=>item.id==='${party.id}')))" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-800 text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Cancel</button>
                                 <button type="button" onclick="submitPartyRsvp(true)" class="min-h-[36px] px-4 py-1.5 rounded-xl ${allDeclining ? "bg-rose-800 hover:bg-rose-900" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">${allDeclining ? "Yes, Decline" : "Yes, Confirm"}</button>
@@ -2262,7 +2334,6 @@
             const party = rosterState.find(p => p.id === selectedPartyId);
             if (!party || isRsvpDeadlinePassed() || party.status === "declined") return;
 
-            const isMultiGuestParty = Array.isArray(party.guests) && party.guests.length >= 2;
             const wishFromDom = syncDraftInputsFromDom(party);
             const message = wishFromDom !== null ? wishFromDom.trim() : (party.message || "");
             const lockedDeclinedSet = new Set(party.declinedGuests || []);
@@ -2295,7 +2366,7 @@
                 return;
             }
 
-            if (isMultiGuestParty && (attending.length === 0 || hasNewDecline) && !confirmedDeclineLock) {
+            if ((attending.length === 0 || hasNewDecline) && !confirmedDeclineLock) {
                 formValidationNotice = "";
                 pendingDeclineConfirmPartyId = party.id;
                 renderSelectedPartyPanel(message);
@@ -2310,7 +2381,9 @@
             party.status = attending.length > 0 ? "confirmed" : "declined";
             party.pendingClearedAt = "";
             party.updatedAt = new Date().toISOString();
-            activeTicketIndex = 0;
+
+            const searchedName = document.getElementById("guestSearchInput")?.value || "";
+            activeTicketIndex = party.status === "confirmed" ? findMatchingTicketIndex(party, searchedName) : 0;
 
             setRememberedPartyId(party.status === "confirmed" ? party.id : (rememberedPartyId === party.id ? "" : rememberedPartyId));
             formValidationNotice = "";
@@ -2325,9 +2398,55 @@
 
         /* SEAT PASS GENERATOR (MINIMALIST MAFIA INVITATION - ALL WHITE TEXT) */
         function closeGallerySaveModal() {
-            batchPassQueue = [];
-            batchPassTotal = 0;
+            galleryPassesList = [];
+            galleryActiveSlideIdx = 0;
             document.getElementById("gallerySaveBackdrop")?.classList.remove("open");
+        }
+
+        function syncGallerySlideUi() {
+            if (!galleryPassesList.length) return;
+            const safeIdx = Math.max(0, Math.min(galleryActiveSlideIdx, galleryPassesList.length - 1));
+            galleryActiveSlideIdx = safeIdx;
+            const item = galleryPassesList[safeIdx];
+            lastGeneratedPassDataUrl = item.dataUrl;
+            lastGeneratedPassFilename = item.filename;
+
+            const previewImg = document.getElementById("galleryPreviewImg");
+            const titleEl = document.getElementById("gallerySaveTitle");
+            const hintEl = document.getElementById("gallerySaveHint");
+            const navRow = document.getElementById("galleryNavRow");
+            const counterEl = document.getElementById("gallerySlideCounter");
+
+            if (previewImg) previewImg.src = item.dataUrl;
+            if (titleEl) titleEl.textContent = `AC Reserve • ${item.ticketHolder}`;
+            if (hintEl) {
+                hintEl.innerHTML = galleryPassesList.length > 1
+                    ? `Swipe or tap Prev/Next to view each guest pass, then tap <strong>Save Image</strong> or press and hold to save.`
+                    : `Press and hold the pass below, then tap <strong>Save to Photos</strong> to keep it in your gallery.`;
+            }
+            if (navRow) {
+                navRow.classList.toggle("hidden", galleryPassesList.length <= 1);
+                navRow.classList.toggle("flex", galleryPassesList.length > 1);
+            }
+            if (counterEl) counterEl.textContent = `${safeIdx + 1} / ${galleryPassesList.length}`;
+        }
+
+        function stepGalleryPreview(delta) {
+            if (galleryPassesList.length <= 1) return;
+            galleryActiveSlideIdx = (galleryActiveSlideIdx + delta + galleryPassesList.length) % galleryPassesList.length;
+            syncGallerySlideUi();
+        }
+
+        function handleGalleryTouchStart(event) {
+            galleryTouchStartX = event.changedTouches?.[0]?.clientX || 0;
+        }
+
+        function handleGalleryTouchEnd(event) {
+            const endX = event.changedTouches?.[0]?.clientX || 0;
+            const diffX = endX - galleryTouchStartX;
+            if (Math.abs(diffX) > 40) {
+                stepGalleryPreview(diffX < 0 ? 1 : -1);
+            }
         }
 
         function drawCornerMarks(ctx, x1, y1, x2, y2, len = 24) {
@@ -2445,110 +2564,62 @@
             document.body.removeChild(a);
         }
 
-        function handleGalleryModalAction() {
-            triggerDirectPassFileDownload();
-            if (batchPassQueue.length > 0) {
-                const nextItem = batchPassQueue.shift();
-                const doneCount = batchPassTotal - batchPassQueue.length;
-                lastGeneratedPassDataUrl = nextItem.dataUrl;
-                lastGeneratedPassFilename = nextItem.filename;
-                const previewImg = document.getElementById("galleryPreviewImg");
-                const titleEl = document.getElementById("gallerySaveTitle");
-                const hintEl = document.getElementById("gallerySaveHint");
-                const btnEl = document.getElementById("galleryActionBtn");
-                if (previewImg) previewImg.src = nextItem.dataUrl;
-                if (titleEl) titleEl.textContent = `Pass ${doneCount} of ${batchPassTotal} • ${nextItem.ticketHolder}`;
-                if (hintEl) hintEl.innerHTML = `Press and hold <strong>${escapeHtml(nextItem.ticketHolder)}</strong>'s pass or tap below to save pass ${doneCount} of ${batchPassTotal}.`;
-                if (btnEl) btnEl.textContent = batchPassQueue.length > 0 ? `Save Pass ${doneCount} of ${batchPassTotal} (Next)` : `Save Final Pass (${doneCount} of ${batchPassTotal})`;
-                showToast(`Pass ${doneCount} of ${batchPassTotal} (${nextItem.ticketHolder})`);
-            } else {
-                showToast("All passes saved");
-                closeGallerySaveModal();
+        async function handleGalleryModalAction() {
+            const currentPass = galleryPassesList[galleryActiveSlideIdx];
+            if (!currentPass) return;
+            const ua = navigator.userAgent || "";
+            const isInApp = /FBAN|FBAV|Instagram|Messenger|Viber|Line/i.test(ua);
+            const isMobile = /iPhone|iPad|iPod|Android/i.test(ua);
+
+            if (isMobile && !isInApp && navigator.canShare) {
+                try {
+                    const blob = await new Promise(r => currentPass.canvas.toBlob(r, "image/png"));
+                    const file = blob ? new File([blob], currentPass.filename, { type: "image/png" }) : null;
+                    if (file && navigator.canShare({ files: [file] })) {
+                        await navigator.share({ files: [file], title: `AC Reserve — ${currentPass.ticketHolder}` });
+                        showToast(`Saved pass for ${currentPass.ticketHolder}`);
+                        return;
+                    }
+                } catch (err) { if (err?.name === "AbortError") return; }
             }
+
+            triggerDirectPassFileDownload(currentPass.dataUrl, currentPass.filename);
+            showToast(`Saved pass for ${currentPass.ticketHolder}`);
         }
 
-        async function startSaveSeatPasses(partyId, startIdx = 0) {
+        async function startSaveSeatPasses(partyId, targetIdx = activeTicketIndex) {
             const party = rosterState.find(p => p.id === partyId);
             if (!party || party.status !== "confirmed" || !party.attendingGuests.length) return;
 
-            const indices = party.attendingGuests.length > 1
-                ? party.attendingGuests.map((_, i) => i)
-                : [Math.max(0, Math.min(Number(startIdx) || 0, party.attendingGuests.length - 1))];
+            const safeIdx = Math.max(0, Math.min(Number(targetIdx) || 0, party.attendingGuests.length - 1));
+            const selectedPass = await renderPassCanvasForGuest(party, safeIdx);
+            lastGeneratedPassDataUrl = selectedPass.dataUrl;
+            lastGeneratedPassFilename = selectedPass.filename;
 
-            const passes = [];
-            for (const idx of indices) {
-                passes.push(await renderPassCanvasForGuest(party, idx));
+            const allPasses = [];
+            for (let i = 0; i < party.attendingGuests.length; i++) {
+                allPasses.push(i === safeIdx ? selectedPass : await renderPassCanvasForGuest(party, i));
             }
 
             const ua = navigator.userAgent || "";
             const isInApp = /FBAN|FBAV|Instagram|Messenger|Viber|Line/i.test(ua);
             const isMobile = /iPhone|iPad|iPod|Android/i.test(ua);
 
-            if (passes.length === 1) {
-                const one = passes[0];
-                lastGeneratedPassDataUrl = one.dataUrl;
-                lastGeneratedPassFilename = one.filename;
-                if (isMobile && !isInApp && navigator.canShare) {
-                    try {
-                        const blob = await new Promise(r => one.canvas.toBlob(r, "image/png"));
-                        const file = blob ? new File([blob], one.filename, { type: "image/png" }) : null;
-                        if (file && navigator.canShare({ files: [file] })) {
-                            await navigator.share({ files: [file], title: `AC Reserve — ${one.ticketHolder}` });
-                            showToast(`Saved pass for ${one.ticketHolder}`);
-                            return;
-                        }
-                    } catch (err) { if (err?.name === "AbortError") return; }
-                }
-                if (isInApp || isMobile) {
-                    const previewImg = document.getElementById("galleryPreviewImg");
-                    const titleEl = document.getElementById("gallerySaveTitle");
-                    const hintEl = document.getElementById("gallerySaveHint");
-                    const btnEl = document.getElementById("galleryActionBtn");
-                    const galleryModal = document.getElementById("gallerySaveBackdrop");
-                    if (previewImg && galleryModal) {
-                        previewImg.src = one.dataUrl;
-                        if (titleEl) titleEl.textContent = `AC Reserve • ${one.ticketHolder}`;
-                        if (hintEl) hintEl.innerHTML = `Press and hold the pass below, then tap <strong>Save to Photos</strong> to keep it in your gallery.`;
-                        if (btnEl) btnEl.textContent = "Save Image";
-                        galleryModal.classList.add("open");
-                        createIcons();
-                        return;
-                    }
-                }
-                triggerDirectPassFileDownload(one.dataUrl, one.filename);
-                showToast(`Saved pass for ${one.ticketHolder}`);
+            if (!isMobile && !isInApp && allPasses.length === 1) {
+                triggerDirectPassFileDownload(selectedPass.dataUrl, selectedPass.filename);
+                showToast(`Saved pass for ${selectedPass.ticketHolder}`);
                 return;
             }
 
-            if (isInApp || isMobile) {
-                batchPassTotal = passes.length;
-                const first = passes[0];
-                batchPassQueue = passes.slice(1);
-                lastGeneratedPassDataUrl = first.dataUrl;
-                lastGeneratedPassFilename = first.filename;
-                const previewImg = document.getElementById("galleryPreviewImg");
-                const titleEl = document.getElementById("gallerySaveTitle");
-                const hintEl = document.getElementById("gallerySaveHint");
-                const btnEl = document.getElementById("galleryActionBtn");
-                const galleryModal = document.getElementById("gallerySaveBackdrop");
-                if (previewImg && galleryModal) {
-                    previewImg.src = first.dataUrl;
-                    if (titleEl) titleEl.textContent = `Pass 1 of ${batchPassTotal} • ${first.ticketHolder}`;
-                    if (hintEl) hintEl.innerHTML = `Saving 1 by 1: tap below to save <strong>${escapeHtml(first.ticketHolder)}</strong>'s pass, then step through the rest.`;
-                    if (btnEl) btnEl.textContent = `Save Pass 1 of ${batchPassTotal} (Next)`;
-                    galleryModal.classList.add("open");
-                    createIcons();
-                    return;
-                }
-            }
-
-            for (let i = 0; i < passes.length; i++) {
-                const pItem = passes[i];
-                triggerDirectPassFileDownload(pItem.dataUrl, pItem.filename);
-                showToast(`Saving pass ${i + 1} of ${passes.length} (${pItem.ticketHolder})`);
-                if (i < passes.length - 1) {
-                    await new Promise(r => setTimeout(r, 380));
-                }
+            galleryPassesList = allPasses;
+            galleryActiveSlideIdx = safeIdx;
+            const btnEl = document.getElementById("galleryActionBtn");
+            const galleryModal = document.getElementById("gallerySaveBackdrop");
+            if (btnEl) btnEl.textContent = "Save Image";
+            syncGallerySlideUi();
+            if (galleryModal) {
+                galleryModal.classList.add("open");
+                createIcons();
             }
         }
 
@@ -2921,14 +2992,17 @@
                 p.pendingClearedAt = "";
                 p.attendingGuests = [];
                 p.declinedGuests = [...p.guests];
+                if (rememberedPartyId === p.id) setRememberedPartyId("");
             } else {
                 p.attendingGuests = [];
                 p.declinedGuests = [];
                 p.requestedGuests = [];
                 p.rejectedGuests = [];
+                p.requestUsedGuests = [];
                 p.attendRequestSent = false;
                 p.message = "";
                 p.pendingClearedAt = nowIso;
+                if (rememberedPartyId === p.id) setRememberedPartyId("");
             }
 
             p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, []);
@@ -2966,7 +3040,8 @@
                 partyLabel, guests, group: "Invited Guest", tableTag,
                 status: "pending", attendingGuests: [], declinedGuests: [],
                 guestSeats: guests.map(g => ({ name: g, state: "open" })),
-                requestedGuests: [], rejectedGuests: [], contact: "", message: "", pendingClearedAt: "", attendRequestSent: false,
+                requestedGuests: [], rejectedGuests: [], requestUsedGuests: [],
+                contact: "", message: "", pendingClearedAt: "", attendRequestSent: false,
                 updatedAt: new Date().toISOString()
             };
 
@@ -2987,6 +3062,7 @@
             if (idx === -1 || !confirm(`Remove "${rosterState[idx].partyLabel}" permanently?`)) return;
             rosterState.splice(idx, 1);
             copiedInviteIds.delete(String(partyId));
+            if (rememberedPartyId === String(partyId)) setRememberedPartyId("");
             try { localStorage.setItem(STORAGE_KEYS.COPIED_INVITES, JSON.stringify(Array.from(copiedInviteIds))); } catch (e) {}
             saveRosterState();
             runSheetRequest({ action: "deleteParty", partyId }, null);
@@ -3103,6 +3179,7 @@
                     declinedGuests: [],
                     requestedGuests: [],
                     rejectedGuests: [],
+                    requestUsedGuests: [],
                     attendRequestSent: false,
                     message: "",
                     pendingClearedAt: localParty.pendingClearedAt,
@@ -3213,7 +3290,7 @@
                 "    var body = JSON.parse(e.postData.contents);",
                 "    var toRow = function(p) { return [p.id, p.partyLabel, p.tableTag||'', p.status, (p.guests||[]).length, (p.attendingGuests||[]).length, (p.attendingGuests||[]).join(', '), (p.declinedGuests||[]).join(', '), p.message||'', JSON.stringify(p)]; };",
                 "    if (body.action === 'deleteParty' && body.partyId) { var dData = sheet.getDataRange().getValues(); for (var d = dData.length - 1; d >= 1; d--) { if (String(dData[d][0]) === String(body.partyId)) sheet.deleteRow(d + 1); } return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON); }",
-                "    if (body.action === 'syncAll' && Array.isArray(body.roster)) { var cleanRoster = deduplicateList(body.roster); sheet.clearContents(); var allRows = [headers].concat(cleanRoster.map(toRow)); sheet.getRange(1, 1, allRows.length, headers.length).setValues(allRows); return ContentService.MimeType.JSON); }",
+                "    if (body.action === 'syncAll' && Array.isArray(body.roster)) { var cleanRoster = deduplicateList(body.roster); sheet.clearContents(); var allRows = [headers].concat(cleanRoster.map(toRow)); sheet.getRange(1, 1, allRows.length, headers.length).setValues(allRows); return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON); }",
                 "    var list = body.party ? [body.party] : [];",
                 "    var existingData = sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues() : [];",
                 "    list.forEach(function(p) {",

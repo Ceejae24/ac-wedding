@@ -525,7 +525,7 @@
         }
 
         /* =========================================================
-           FLOATING DOCK (AMBIENT MUSIC + LIVE COUNTDOWN)
+           FLOATING DOCK (AMBIENT MUSIC + DAYS COUNTDOWN)
         ========================================================= */
         .floating-dock {
             position: fixed;
@@ -586,7 +586,7 @@
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 10px;
+            padding: 8px;
             overflow-y: auto;
         }
 
@@ -637,7 +637,13 @@
             position: relative;
             background: linear-gradient(180deg, #FFFFFF 0%, #FBF9F5 100%);
             border: 1px solid rgba(30, 50, 80, 0.16);
-            box-shadow: 0 12px 32px rgba(30, 50, 80, 0.06), inset 0 0 0 4px #FFFFFF, inset 0 0 0 5px rgba(30, 50, 80, 0.09);
+            box-shadow: 0 8px 24px rgba(30, 50, 80, 0.06), inset 0 0 0 3px #FFFFFF, inset 0 0 0 4px rgba(30, 50, 80, 0.09);
+        }
+
+        @media (min-width: 640px) {
+            .formal-place-card {
+                box-shadow: 0 12px 32px rgba(30, 50, 80, 0.06), inset 0 0 0 4px #FFFFFF, inset 0 0 0 5px rgba(30, 50, 80, 0.09);
+            }
         }
 
         /* Toast Notification */
@@ -758,7 +764,7 @@
          MAIN EDITORIAL FLAT-LAY INVITATION STAGE
     ========================================================= -->
     <main class="invitation-stage" id="invitationStage">
-        <img id="invitationBgImg" src="background.webp" onerror="this.onerror=null;this.src='https://placehold.co/1600x3600/36261B/FBF9F5?text=Adrian+%26+Cristine+Invitation';" alt="Adrian and Cristine Wedding Invitation Flat-lay" class="invitation-bg-img" fetchpriority="high" decoding="async">
+        <img id="invitationBgImg" src="background.png" onerror="this.onerror=null;this.src='https://placehold.co/1600x3600/36261B/FBF9F5?text=Adrian+%26+Cristine+Invitation';" alt="Adrian and Cristine Wedding Invitation Flat-lay" class="invitation-bg-img" fetchpriority="high" decoding="async">
 
         <!-- Interactive RSVP Overlay Card (Centered on White Stationery Card) -->
         <section class="rsvp-overlay-zone" aria-label="RSVP Invitation Card">
@@ -826,7 +832,7 @@
     </main>
 
     <!-- =========================================================
-         FLOATING AMBIENT MUSIC & LIVE COUNTDOWN DOCK
+         FLOATING AMBIENT MUSIC & DAYS COUNTDOWN DOCK
     ========================================================= -->
     <div class="floating-dock">
         <button type="button" id="ambientMusicBtn" onclick="toggleAmbientMusic()" class="dock-pill w-11 h-11 flex items-center justify-center cursor-pointer" title="Play Risk It All (Piano Version)" aria-label="Play Risk It All Piano Version">
@@ -854,89 +860,90 @@
     <div class="modal-backdrop" id="rsvpModalBackdrop" onclick="handleBackdropClick(event)">
         <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalCoupleTitle">
             <!-- Sticky Top Header -->
-            <div class="sticky top-0 z-20 bg-[#FBF9F5]/95 backdrop-blur-md border-b border-[#1E3250]/10 px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between">
+            <div class="sticky top-0 z-20 bg-[#FBF9F5]/95 backdrop-blur-md border-b border-[#1E3250]/10 px-3.5 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
                 <div class="flex items-center gap-2.5 sm:gap-3">
                     <!-- Secret Host Console Trigger (Tap Monogram) -->
-                    <button type="button" onclick="openHostLogin()" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#F4EFE6] border border-[#1E3250]/15 flex items-center justify-center focus:outline-none shrink-0" aria-label="Adrian and Cristine Monogram">
+                    <button type="button" onclick="openHostLogin()" class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#F4EFE6] border border-[#1E3250]/15 flex items-center justify-center focus:outline-none shrink-0" aria-label="Adrian and Cristine Monogram">
                         <img src="logo1.png" alt="A & C" class="w-6 h-6 sm:w-7 sm:h-7 object-contain" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
                         <span class="hidden font-serif-editorial italic font-semibold text-sm text-[#1E3250]">A&amp;C</span>
                     </button>
                     <div>
-                        <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">June 19, 2027 &bull; Manila</p>
+                        <p class="text-[9px] sm:text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">June 19, 2027 &bull; Manila</p>
                         <h2 id="modalCoupleTitle" class="font-serif-editorial text-xl sm:text-[28px] font-semibold tracking-[0.04em] text-[#1E3250] leading-none mt-0.5 whitespace-nowrap">Adrian &amp; Cristine</h2>
                     </div>
                 </div>
 
-                <button type="button" onclick="closeRsvpModal()" class="w-9 h-9 rounded-full bg-[#F4EFE6] text-[#1E3250] hover:bg-[#1E3250] hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0" aria-label="Close Modal">
+                <button type="button" onclick="attemptCloseRsvpModal()" class="w-9 h-9 rounded-full bg-[#F4EFE6] text-[#1E3250] hover:bg-[#1E3250] hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0" aria-label="Close Modal">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
 
             <!-- Modal Navigation Tabs -->
-            <div class="px-3.5 sm:px-6 pt-4 sm:pt-5">
+            <div class="px-2.5 sm:px-6 pt-3 sm:pt-5">
                 <div class="grid grid-cols-2 bg-[#EFEAE1] p-1 rounded-2xl">
-                    <button type="button" id="tabFindBtn" onclick="switchModalTab('search')" class="min-h-[40px] py-2 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer">
+                    <button type="button" id="tabFindBtn" onclick="attemptSwitchModalTab('search')" class="min-h-[38px] sm:min-h-[40px] py-1.5 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer">
                         Find Invite
                     </button>
-                    <button type="button" id="tabVenuesBtn" onclick="switchModalTab('venues')" class="min-h-[40px] py-2 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer">
+                    <button type="button" id="tabVenuesBtn" onclick="attemptSwitchModalTab('venues')" class="min-h-[38px] sm:min-h-[40px] py-1.5 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer">
                         Venues &amp; Date
                     </button>
                 </div>
             </div>
 
             <!-- TAB 1: FIND INVITATION & FORMAL PLACE CARD RSVP -->
-            <div id="findInvitationView" class="p-3.5 sm:p-6">
-                <div id="guestSearchContainer" class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 sm:p-6 shadow-sm text-center">
-                    <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-[#466185] whitespace-nowrap">Guest Seats</p>
-                    <h3 class="font-serif-editorial text-[clamp(1.25rem,5.4vw,1.875rem)] font-semibold tracking-[0.03em] uppercase text-[#1E3250] mt-1 whitespace-nowrap">Find Your Invite</h3>
-                    <p class="text-xs sm:text-sm text-[#5C6573] mt-1">Type your first or last name to open your seat card.</p>
+            <div id="findInvitationView" class="p-2.5 sm:p-6">
+                <div id="guestSearchContainer" class="bg-white rounded-2xl border border-[#1E3250]/10 p-3.5 sm:p-6 shadow-sm text-center">
+                    <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.22em] uppercase text-[#466185] whitespace-nowrap">Guest Seats</p>
+                    <h3 class="font-serif-editorial text-[clamp(1.2rem,5.2vw,1.875rem)] font-semibold tracking-[0.03em] uppercase text-[#1E3250] mt-0.5 whitespace-nowrap">Find Your Invite</h3>
+                    <p class="text-[11px] sm:text-sm text-[#5C6573] mt-0.5">Type your first or last name to open your seat card.</p>
+                    <p id="rsvpDeadlineUrgencyBanner" class="mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-amber-50 text-amber-900 border border-amber-200/80"></p>
 
-                    <div class="relative mt-4">
-                        <i data-lucide="search" class="w-4 h-4 text-[#5C6573] absolute left-4 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="guestSearchInput" oninput="renderGuestSearchResults()" placeholder="First or last name..." autocomplete="off" class="w-full min-h-[46px] pl-10 pr-10 py-3 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-sm text-center text-[#1F242D] placeholder:text-[#5C6573] focus:outline-none focus:border-[#1E3250] focus:bg-white transition-all">
+                    <div class="relative mt-3">
+                        <i data-lucide="search" class="w-4 h-4 text-[#5C6573] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="guestSearchInput" oninput="renderGuestSearchResults()" placeholder="First or last name..." autocomplete="off" class="w-full min-h-[42px] sm:min-h-[46px] pl-10 pr-10 py-2.5 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs sm:text-sm text-center text-[#1F242D] placeholder:text-[#5C6573] focus:outline-none focus:border-[#1E3250] focus:bg-white transition-all">
                         <button type="button" id="clearSearchBtn" onclick="clearGuestSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-[#5C6573] hover:text-[#1E3250]" aria-label="Clear search">
                             <i data-lucide="x-circle" class="w-4 h-4"></i>
                         </button>
                     </div>
 
-                    <div id="guestSearchResults" class="mt-4 space-y-2.5 max-h-[52vh] overflow-y-auto pr-0.5"></div>
+                    <div id="guestSearchResults" class="mt-3.5 space-y-2 max-h-[52vh] overflow-y-auto pr-0.5"></div>
                 </div>
 
                 <div id="selectedPartyPanel" class="hidden"></div>
             </div>
 
             <!-- TAB 2: DEDICATED VENUES & DATE TAB -->
-            <div id="venuesDateView" class="hidden p-3.5 sm:p-6">
-                <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 sm:p-6 shadow-sm space-y-5 text-center sm:text-left">
-                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pb-4 border-b border-[#1E3250]/10">
+            <div id="venuesDateView" class="hidden p-2.5 sm:p-6">
+                <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-3.5 sm:p-6 shadow-sm space-y-4 sm:space-y-5 text-center sm:text-left">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pb-3.5 border-b border-[#1E3250]/10">
                         <div>
                             <p class="text-[10px] font-bold tracking-[0.24em] uppercase text-[#466185] whitespace-nowrap">Wedding Date</p>
-                            <h3 class="font-serif-editorial text-2xl sm:text-3xl font-semibold tracking-[0.03em] text-[#1E3250] mt-1 whitespace-nowrap">Saturday, June 19, 2027</h3>
+                            <h3 class="font-serif-editorial text-2xl sm:text-3xl font-semibold tracking-[0.03em] text-[#1E3250] mt-0.5 whitespace-nowrap">Saturday, June 19, 2027</h3>
                         </div>
-                        <button type="button" onclick="downloadCalendarIcs()" class="min-h-[42px] inline-flex items-center justify-center gap-2 bg-[#1E3250] text-white text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] uppercase px-4 py-2.5 rounded-xl hover:bg-[#132136] transition-colors whitespace-nowrap cursor-pointer">
+                        <button type="button" onclick="downloadCalendarIcs()" class="min-h-[40px] inline-flex items-center justify-center gap-2 bg-[#1E3250] text-white text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] uppercase px-4 py-2 rounded-xl hover:bg-[#132136] transition-colors whitespace-nowrap cursor-pointer">
                             <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
                             <span>Add to Calendar</span>
                         </button>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-                        <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-4 sm:p-5 flex flex-col justify-between gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                        <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-3.5 sm:p-5 flex flex-col justify-between gap-3.5">
                             <div>
                                 <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">2:00 PM &bull; Ceremony</p>
                                 <h4 id="ceremonyVenueDisplay" class="font-serif-editorial text-xl sm:text-2xl font-semibold tracking-[0.02em] text-[#1E3250] mt-1 leading-snug">Our Lady of Remedios Parish, Malate Church</h4>
                             </div>
-                            <a id="ceremonyMapLink" href="https://maps.google.com/?q=Our+Lady+of+Remedios+Parish+Malate+Church+Manila" target="_blank" rel="noopener noreferrer" class="min-h-[42px] inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-white border border-[#1E3250]/20 text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] uppercase text-[#1E3250] hover:bg-[#1E3250] hover:text-white transition-colors whitespace-nowrap">
+                            <a id="ceremonyMapLink" href="https://maps.google.com/?q=Our+Lady+of+Remedios+Parish+Malate+Church+Manila" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-2 w-full py-2 px-4 rounded-xl bg-white border border-[#1E3250]/20 text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] uppercase text-[#1E3250] hover:bg-[#1E3250] hover:text-white transition-colors whitespace-nowrap">
                                 <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                                 <span>One-Tap Directions</span>
                             </a>
                         </div>
 
-                        <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-4 sm:p-5 flex flex-col justify-between gap-4">
+                        <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-3.5 sm:p-5 flex flex-col justify-between gap-3.5">
                             <div>
                                 <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">5:00 PM &bull; Reception</p>
                                 <h4 id="receptionVenueDisplay" class="font-serif-editorial text-xl sm:text-2xl font-semibold tracking-[0.02em] text-[#1E3250] mt-1 leading-snug">PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila</h4>
                             </div>
-                            <a id="receptionMapLink" href="https://maps.google.com/?q=PCA+Complex+Plaza+Dilao+Canonigo+St+Paco+Manila" target="_blank" rel="noopener noreferrer" class="min-h-[42px] inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-white border border-[#1E3250]/20 text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] uppercase text-[#1E3250] hover:bg-[#1E3250] hover:text-white transition-colors whitespace-nowrap">
+                            <a id="receptionMapLink" href="https://maps.google.com/?q=PCA+Complex+Plaza+Dilao+Canonigo+St+Paco+Manila" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-2 w-full py-2 px-4 rounded-xl bg-white border border-[#1E3250]/20 text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] uppercase text-[#1E3250] hover:bg-[#1E3250] hover:text-white transition-colors whitespace-nowrap">
                                 <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                                 <span>One-Tap Directions</span>
                             </a>
@@ -1006,7 +1013,10 @@
                             Settings &amp; Links
                         </button>
                     </div>
-                    <p id="hostLastSyncedText" class="text-[10.5px] text-[#5C6573] text-center sm:text-right whitespace-nowrap">Last synced: Not yet synced</p>
+                    <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2">
+                        <span id="hostSyncStatusBadge" class="px-2.5 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase bg-[#EFEAE1] text-[#1E3250]">Sync Check: Ready</span>
+                        <span id="hostLastSyncedText" class="text-[10.5px] text-[#5C6573] whitespace-nowrap">Not yet synced</span>
+                    </div>
                 </div>
 
                 <!-- HOST TAB 1: RSVP & GUEST ROSTER -->
@@ -1026,7 +1036,7 @@
                             <p id="statPending" class="font-serif-editorial text-2xl sm:text-3xl font-bold text-amber-800 mt-1">0</p>
                         </button>
                         <button type="button" id="filterCardFollowup" onclick="setHostStatusFilter('followup')" class="bg-sky-50/80 p-3.5 rounded-2xl border border-sky-200 hover:border-sky-400 transition-all text-left cursor-pointer">
-                            <p class="text-[9px] font-bold tracking-[0.15em] uppercase text-[#1E3250]">Follow-Up</p>
+                            <p class="text-[9px] font-bold tracking-[0.15em] uppercase text-[#1E3250]">Unclaimed / Follow-Up</p>
                             <p id="statFollowup" class="font-serif-editorial text-2xl sm:text-3xl font-bold text-[#1E3250] mt-1">0</p>
                         </button>
                         <button type="button" id="filterCardDeclined" onclick="setHostStatusFilter('declined')" class="col-span-2 sm:col-span-1 bg-rose-50/70 p-3.5 rounded-2xl border border-rose-200 hover:border-rose-400 transition-all text-left cursor-pointer">
@@ -1305,6 +1315,8 @@
         let isEditingConfirmedRsvp = false;
         let memberAttendanceDraft = {};
         let memberNameDraft = {};
+        let adultsOnlyCheckedDraft = false;
+        let formValidationNotice = "";
         let pendingDeclineConfirmPartyId = null;
         let editingHostPartyId = null;
         let hostStatusFilter = "all";
@@ -1312,6 +1324,8 @@
         let hostActiveTab = "rsvp";
         let hostUnlocked = false;
         let lastSyncedAt = null;
+        let pendingSheetSyncCount = 0;
+        let lastSheetSyncOk = true;
         let venueConfig = { ...DEFAULT_VENUES };
         let videoConfig = { ...DEFAULT_VIDEO_CONFIG };
         let isVideoPlaying = false;
@@ -1328,6 +1342,32 @@
 
         function isRsvpDeadlinePassed() {
             return Date.now() > new Date(RSVP_DEADLINE_ISO).getTime();
+        }
+
+        function getDaysUntilDeadline() {
+            const diffMs = new Date(RSVP_DEADLINE_ISO).getTime() - Date.now();
+            return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+        }
+
+        function updateDeadlineUrgencyBanner() {
+            const banner = document.getElementById("rsvpDeadlineUrgencyBanner");
+            if (!banner) return;
+            if (isRsvpDeadlinePassed()) {
+                banner.textContent = "RSVP Deadline Passed (April 19, 2027)";
+                banner.className = "mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-rose-50 text-rose-800 border border-rose-200";
+                return;
+            }
+            const daysLeft = getDaysUntilDeadline();
+            if (daysLeft <= 14) {
+                banner.textContent = `Final Call: ${daysLeft} ${daysLeft === 1 ? "Day" : "Days"} Left Until April 19, 2027`;
+                banner.className = "mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-rose-50 text-rose-800 border border-rose-200";
+            } else if (daysLeft <= 45) {
+                banner.textContent = `RSVP Soon: ${daysLeft} Days Until April 19, 2027`;
+                banner.className = "mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-amber-50 text-amber-900 border border-amber-200";
+            } else {
+                banner.textContent = `Kindly Reply by April 19, 2027 • ${daysLeft} Days Left`;
+                banner.className = "mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-[#FBF9F5] text-[#466185] border border-[#1E3250]/12";
+            }
         }
 
         function getWebhookUrl() {
@@ -1347,6 +1387,16 @@
             const n = String(name || "").trim();
             if (!n) return true;
             return /^guest$/i.test(n) || /'s\s+guest$/i.test(n);
+        }
+
+        function normalizeSearchText(str) {
+            return String(str || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-zA-Z0-9\s]+/g, " ")
+                .toLowerCase()
+                .replace(/\s+/g, " ")
+                .trim();
         }
 
         function escapeHtml(str) {
@@ -1462,12 +1512,22 @@
             return Array.isArray(p.declinedGuests) ? p.declinedGuests.length : 0;
         }
 
+        function getPartyUnclaimedSeatCount(p) {
+            if (p.status === "declined") return 0;
+            const total = p.guests.length;
+            const filled = p.status === "confirmed" ? p.attendingGuests.length : 0;
+            const declined = getPartyDeclinedSeatCount(p);
+            return Math.max(0, total - filled - declined);
+        }
+
         function getPartyStatusReminder(p) {
             const total = p.guests.length;
+            const unclaimed = getPartyUnclaimedSeatCount(p);
+
             if (p.status === "confirmed") {
-                if (p.attendingGuests.length < total) {
+                if (unclaimed > 0) {
                     return {
-                        label: `PARTIALLY CONFIRMED (${p.attendingGuests.length}/${total})`,
+                        label: `CONFIRMED (${p.attendingGuests.length}/${total}) • ${unclaimed} OPEN`,
                         cls: "bg-sky-100 text-[#1E3250]"
                     };
                 }
@@ -1509,6 +1569,7 @@
             } catch (e) {}
 
             applyVenueConfigToUi();
+            updateDeadlineUrgencyBanner();
         }
 
         function saveRosterState() {
@@ -1529,23 +1590,23 @@
         }
 
         /* ---------------------------------------------------------
-           4. COUNTDOWN TIMER
+           4. DAYS-ONLY COUNTDOWN TIMER
         --------------------------------------------------------- */
         function updateCountdown() {
             const target = new Date(WEDDING_DATE_ISO).getTime();
             const now = Date.now();
             const diff = Math.max(0, target - now);
-
-            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-            const mins = Math.floor((diff / (1000 * 60)) % 60);
+            const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
 
             const el = document.getElementById("countdownTimerText");
             if (el) {
-                el.textContent = diff === 0
-                    ? "Today Is Our Wedding Day!"
-                    : `${days}d ${hours}h ${mins}m Until I Do`;
+                if (diff === 0) {
+                    el.textContent = "Wedding Day";
+                } else {
+                    el.textContent = `${days} ${days === 1 ? "Day" : "Days"}`;
+                }
             }
+            updateDeadlineUrgencyBanner();
         }
 
         /* ---------------------------------------------------------
@@ -1794,8 +1855,50 @@
         }
 
         /* ---------------------------------------------------------
-           7. MODAL NAVIGATION & VENUES
+           7. MODAL NAVIGATION, UNSAVED GUARD & VENUES
         --------------------------------------------------------- */
+        function hasUnsavedRsvpChanges() {
+            const party = rosterState.find(p => p.id === selectedPartyId);
+            if (!party || party.status === "declined" || isRsvpDeadlinePassed()) return false;
+
+            const isConfirmed = party.status === "confirmed" && party.attendingGuests.length > 0;
+            const formVisible = !isConfirmed || isEditingConfirmedRsvp;
+            if (!formVisible) return false;
+
+            const initial = initMemberDraftForParty(party);
+            const wishFromDom = syncDraftInputsFromDom(party);
+            const currentWish = wishFromDom !== null ? wishFromDom.trim() : (party.message || "");
+            const savedWish = (party.message || "").trim();
+
+            if (currentWish !== savedWish) return true;
+            if (adultsOnlyCheckedDraft) return true;
+
+            for (let i = 0; i < party.guests.length; i++) {
+                if ((memberAttendanceDraft[i] || "attend") !== (initial.draft[i] || "attend")) {
+                    return true;
+                }
+                if ((memberNameDraft[i] || "").trim() !== (initial.nameDraft[i] || "").trim()) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function confirmDiscardUnsavedIfNeeded() {
+            if (!hasUnsavedRsvpChanges()) return true;
+            return confirm("You have unsaved RSVP changes. Leave without saving?");
+        }
+
+        function attemptCloseRsvpModal() {
+            if (!confirmDiscardUnsavedIfNeeded()) return;
+            closeRsvpModal();
+        }
+
+        function attemptSwitchModalTab(tab) {
+            if (tab !== "search" && !confirmDiscardUnsavedIfNeeded()) return;
+            switchModalTab(tab);
+        }
+
         function openRsvpModal(tab = "search", preselectId = null) {
             const modal = document.getElementById("rsvpModalBackdrop");
             modal.classList.add("open");
@@ -1804,18 +1907,23 @@
             if (preselectId) {
                 selectPartyForRsvp(preselectId);
             } else {
-                backToGuestSearch();
+                backToGuestSearch(true);
                 renderGuestSearchResults();
             }
             if (window.lucide) lucide.createIcons();
         }
 
         function closeRsvpModal() {
+            selectedPartyId = null;
+            isEditingConfirmedRsvp = false;
+            adultsOnlyCheckedDraft = false;
+            formValidationNotice = "";
+            pendingDeclineConfirmPartyId = null;
             document.getElementById("rsvpModalBackdrop").classList.remove("open");
         }
 
         function handleBackdropClick(e) {
-            if (e.target.id === "rsvpModalBackdrop") closeRsvpModal();
+            if (e.target.id === "rsvpModalBackdrop") attemptCloseRsvpModal();
         }
 
         function switchModalTab(tab) {
@@ -1827,13 +1935,13 @@
             if (tab === "venues") {
                 findView.classList.add("hidden");
                 venuesView.classList.remove("hidden");
-                tabVenues.className = "min-h-[40px] py-2 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer";
-                tabFind.className = "min-h-[40px] py-2 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer";
+                tabVenues.className = "min-h-[38px] sm:min-h-[40px] py-1.5 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer";
+                tabFind.className = "min-h-[38px] sm:min-h-[40px] py-1.5 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer";
             } else {
                 venuesView.classList.add("hidden");
                 findView.classList.remove("hidden");
-                tabFind.className = "min-h-[40px] py-2 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer";
-                tabVenues.className = "min-h-[40px] py-2 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer";
+                tabFind.className = "min-h-[38px] sm:min-h-[40px] py-1.5 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer";
+                tabVenues.className = "min-h-[38px] sm:min-h-[40px] py-1.5 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer";
             }
             if (window.lucide) lucide.createIcons();
         }
@@ -1876,7 +1984,7 @@
         }
 
         /* ---------------------------------------------------------
-           8. GUEST SEARCH, STATUS REMINDERS & SEAT CARD RSVP
+           8. SMART SEARCH, DUPLICATE CHECK & SEAT CARD RSVP
         --------------------------------------------------------- */
         function clearGuestSearch() {
             const input = document.getElementById("guestSearchInput");
@@ -1884,49 +1992,96 @@
             renderGuestSearchResults();
         }
 
+        function scorePartySearchMatch(party, normQuery) {
+            const tokens = normQuery.split(" ").filter(Boolean);
+            const labelNorm = normalizeSearchText(party.partyLabel);
+            const guestNorms = party.guests.map(g => normalizeSearchText(g));
+            const allText = [labelNorm, ...guestNorms].join(" ");
+
+            if (!tokens.every(tok => allText.includes(tok))) {
+                return 0;
+            }
+
+            let score = 10;
+            if (labelNorm === normQuery || guestNorms.some(gn => gn === normQuery)) {
+                score += 100;
+            } else if (labelNorm.startsWith(normQuery) || guestNorms.some(gn => gn.startsWith(normQuery))) {
+                score += 60;
+            } else if (tokens.some(tok => labelNorm.split(" ").includes(tok) || guestNorms.some(gn => gn.split(" ").includes(tok)))) {
+                score += 35;
+            }
+            return score;
+        }
+
+        function getDuplicateNameHint(party, allMatches) {
+            const partyTokens = normalizeSearchText(party.partyLabel)
+                .split(" ")
+                .filter(w => w.length > 2 && !["mrs", "ms", "mr", "atty", "and", "family", "guest"].includes(w));
+
+            const similarOthers = allMatches.filter(other => {
+                if (other.id === party.id) return false;
+                const otherTokens = new Set(normalizeSearchText(other.partyLabel).split(" ").filter(w => w.length > 2));
+                return partyTokens.some(tok => otherTokens.has(tok));
+            });
+
+            if (similarOthers.length > 0) {
+                return `Similar name match • ${formatTableDisplay(party.tableTag)}`;
+            }
+            return "";
+        }
+
         function renderGuestSearchResults() {
+            updateDeadlineUrgencyBanner();
             const input = document.getElementById("guestSearchInput");
             const resultsBox = document.getElementById("guestSearchResults");
             const clearBtn = document.getElementById("clearSearchBtn");
             if (!input || !resultsBox) return;
 
-            const query = input.value.trim().toLowerCase();
-            if (clearBtn) clearBtn.classList.toggle("hidden", query.length === 0);
+            const rawQuery = input.value.trim();
+            const normQuery = normalizeSearchText(rawQuery);
+            if (clearBtn) clearBtn.classList.toggle("hidden", rawQuery.length === 0);
 
-            if (!query) {
+            if (!normQuery) {
                 resultsBox.innerHTML = `
-                    <div class="text-center py-7 px-3 rounded-2xl bg-[#FBF9F5] border border-dashed border-[#1E3250]/15">
+                    <div class="text-center py-5 px-3 rounded-2xl bg-[#FBF9F5] border border-dashed border-[#1E3250]/15">
                         <p class="font-serif-editorial italic text-xl sm:text-2xl text-[#1E3250]">Type your name above</p>
-                        <p class="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#466185] mt-1">Seats &amp; digital pass</p>
+                        <p class="text-[9.5px] sm:text-[10px] font-semibold tracking-[0.14em] uppercase text-[#466185] mt-0.5">Seats &amp; digital pass</p>
                     </div>
                 `;
                 return;
             }
 
-            const matches = rosterState.filter(party => {
-                const inLabel = party.partyLabel.toLowerCase().includes(query);
-                const inGuests = party.guests.some(g => g.toLowerCase().includes(query));
-                return inLabel || inGuests;
-            });
+            const scored = rosterState
+                .map(party => ({ party, score: scorePartySearchMatch(party, normQuery) }))
+                .filter(entry => entry.score > 0)
+                .sort((a, b) => b.score - a.score || a.party.partyLabel.localeCompare(b.party.partyLabel));
+
+            const matches = scored.map(entry => entry.party);
 
             if (matches.length === 0) {
                 resultsBox.innerHTML = `
-                    <div class="text-center py-7 px-3 rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/10">
+                    <div class="text-center py-5 px-3 rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/10">
                         <p class="font-serif-editorial italic text-xl sm:text-2xl text-[#1E3250]">Name not found</p>
-                        <p class="text-xs text-[#5C6573] mt-1">Try just your first or last name.</p>
+                        <p class="text-xs text-[#5C6573] mt-0.5">Try your first name, surname, or partner's name.</p>
                     </div>
                 `;
                 return;
             }
 
-            resultsBox.innerHTML = matches.map(party => {
+            const duplicateNoteBanner = matches.length > 1
+                ? `<p class="text-[10.5px] text-[#466185] font-medium pb-1">${matches.length} matching invites found — check your full name &amp; table before tapping.</p>`
+                : "";
+
+            resultsBox.innerHTML = duplicateNoteBanner + matches.map(party => {
                 const statusInfo = getPartyStatusReminder(party);
+                const dupHint = getDuplicateNameHint(party, matches);
 
                 return `
-                    <button type="button" onclick="selectPartyForRsvp('${party.id}')" class="w-full min-h-[64px] text-center p-3.5 sm:p-4 rounded-2xl bg-[#FBF9F5] hover:bg-white border border-[#1E3250]/12 hover:border-[#1E3250]/40 transition-all flex flex-col items-center justify-center gap-1 cursor-pointer">
-                        <p class="font-serif-editorial text-xl sm:text-2xl font-semibold text-[#1E3250] leading-tight max-w-full truncate">${escapeHtml(party.partyLabel)}</p>
-                        <p class="text-[11px] text-[#5C6573] max-w-full truncate">${party.guests.map(escapeHtml).join(" • ")}</p>
-                        <span class="mt-0.5 px-3 py-0.5 rounded-full text-[9.5px] font-bold tracking-[0.13em] uppercase whitespace-nowrap ${statusInfo.cls}">
+                    <button type="button" onclick="selectPartyForRsvp('${party.id}')" class="w-full min-h-[60px] text-center p-3 sm:p-4 rounded-2xl bg-[#FBF9F5] hover:bg-white border border-[#1E3250]/12 hover:border-[#1E3250]/40 transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                        <p class="font-serif-editorial text-lg sm:text-2xl font-semibold text-[#1E3250] leading-tight max-w-full truncate">${escapeHtml(party.partyLabel)}</p>
+                        <p class="text-[10.5px] sm:text-[11px] text-[#5C6573] max-w-full truncate">${party.guests.map(escapeHtml).join(" • ")}</p>
+                        ${dupHint ? `<p class="text-[9.5px] font-semibold text-[#466185]">${escapeHtml(dupHint)}</p>` : ""}
+                        <span class="mt-0.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-[0.12em] uppercase whitespace-nowrap ${statusInfo.cls}">
                             ${escapeHtml(statusInfo.label)}
                         </span>
                     </button>
@@ -1934,9 +2089,12 @@
             }).join("");
         }
 
-        function backToGuestSearch() {
+        function backToGuestSearch(force = false) {
+            if (!force && !confirmDiscardUnsavedIfNeeded()) return;
             selectedPartyId = null;
             isEditingConfirmedRsvp = false;
+            adultsOnlyCheckedDraft = false;
+            formValidationNotice = "";
             pendingDeclineConfirmPartyId = null;
             memberAttendanceDraft = {};
             memberNameDraft = {};
@@ -1967,11 +2125,13 @@
         function selectPartyForRsvp(partyId) {
             const party = rosterState.find(p => p.id === partyId);
             if (!party) {
-                backToGuestSearch();
+                backToGuestSearch(true);
                 return;
             }
             selectedPartyId = partyId;
             isEditingConfirmedRsvp = false;
+            adultsOnlyCheckedDraft = party.status === "confirmed" && party.attendingGuests.length > 0;
+            formValidationNotice = "";
             pendingDeclineConfirmPartyId = null;
             const initialized = initMemberDraftForParty(party);
             memberAttendanceDraft = initialized.draft;
@@ -1989,10 +2149,12 @@
             const party = rosterState.find(p => p.id === selectedPartyId);
             if (!party || isRsvpDeadlinePassed()) return;
             isEditingConfirmedRsvp = !isEditingConfirmedRsvp;
+            formValidationNotice = "";
             if (isEditingConfirmedRsvp) {
                 const initialized = initMemberDraftForParty(party);
                 memberAttendanceDraft = initialized.draft;
                 memberNameDraft = initialized.nameDraft;
+                adultsOnlyCheckedDraft = party.status === "confirmed" && party.attendingGuests.length > 0;
                 pendingDeclineConfirmPartyId = null;
             }
             renderSelectedPartyPanel();
@@ -2007,6 +2169,10 @@
                     }
                 }
             });
+            const adultCheckbox = document.getElementById("adultsOnlyCheckbox");
+            if (adultCheckbox) {
+                adultsOnlyCheckedDraft = Boolean(adultCheckbox.checked);
+            }
             const wishEl = document.getElementById("partyWishInput");
             return wishEl ? wishEl.value : null;
         }
@@ -2020,6 +2186,7 @@
 
             const currentWish = syncDraftInputsFromDom(party);
             memberAttendanceDraft[idx] = choice;
+            formValidationNotice = "";
             pendingDeclineConfirmPartyId = null;
 
             renderSelectedPartyPanel(currentWish);
@@ -2041,30 +2208,30 @@
             const deadlinePassed = isRsvpDeadlinePassed();
             const tableDisplay = formatTableDisplay(party.tableTag);
             const lockedDeclinedSet = new Set(party.declinedGuests || []);
-            const statusInfo = getPartyStatusReminder(party);
+            const unclaimedCount = getPartyUnclaimedSeatCount(party);
 
             if (party.status === "declined") {
                 panel.innerHTML = `
-                    <div class="formal-place-card rounded-2xl p-4 sm:p-6 text-center space-y-4">
-                        <div class="flex items-center justify-between border-b border-[#1E3250]/10 pb-3">
-                            <button type="button" onclick="backToGuestSearch()" class="min-h-[36px] inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.15em] uppercase text-[#466185] hover:text-[#1E3250] whitespace-nowrap cursor-pointer">
+                    <div class="formal-place-card rounded-2xl p-3.5 sm:p-6 text-center space-y-3">
+                        <div class="flex items-center justify-between border-b border-[#1E3250]/10 pb-2">
+                            <button type="button" onclick="backToGuestSearch()" class="min-h-[34px] inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.15em] uppercase text-[#466185] hover:text-[#1E3250] whitespace-nowrap cursor-pointer">
                                 <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                                 <span>Search</span>
                             </button>
-                            <span class="px-2.5 py-0.5 rounded-full text-[9.5px] font-bold tracking-[0.13em] uppercase bg-[#EFEAE1] text-[#5C6573] whitespace-nowrap">Declined</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-[0.12em] uppercase bg-[#EFEAE1] text-[#5C6573] whitespace-nowrap">Declined</span>
                         </div>
 
-                        <div class="space-y-1">
-                            <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">Seat Card</p>
+                        <div class="space-y-0.5">
+                            <p class="text-[9.5px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">Seat Card</p>
                             <h3 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#1E3250] leading-tight">${escapeHtml(party.partyLabel)}</h3>
-                            <p class="text-xs text-[#5C6573]">${party.guests.map(escapeHtml).join(" • ")}</p>
+                            <p class="text-[11px] text-[#5C6573]">${party.guests.map(escapeHtml).join(" • ")}</p>
                         </div>
 
                         <p class="font-serif-editorial italic text-base sm:text-lg text-[#5C6573] leading-snug">
                             Declined &mdash; we will miss you and have noted your reply.
                         </p>
                         <p class="text-[11px] text-[#5C6573] leading-relaxed max-w-md mx-auto">
-                            If you decline, you cannot edit this response anymore. If you want to attend before April 19, 2027, please tell Adrian &amp; Cristine directly.
+                            If you decline, you cannot edit this anymore. If you want to attend before April 19, 2027, please tell Adrian &amp; Cristine.
                         </p>
                         ${party.message ? `<p class="text-xs italic text-[#466185]">"${escapeHtml(party.message)}"</p>` : ""}
                     </div>
@@ -2077,33 +2244,34 @@
             const showRsvpForm = !deadlinePassed && (!isConfirmed || isEditingConfirmedRsvp);
 
             const seatPassHtml = isConfirmed ? `
-                <div class="rounded-2xl overflow-hidden border border-[#1E3250]/20 bg-gradient-to-b from-[#1E3250] to-[#132136] text-white p-4 sm:p-6 shadow-lg text-center space-y-3">
+                <div class="rounded-2xl overflow-hidden border border-[#1E3250]/20 bg-gradient-to-b from-[#1E3250] to-[#132136] text-white p-3.5 sm:p-6 shadow-lg text-center space-y-2.5 sm:space-y-3">
                     <div class="space-y-0.5">
-                        <p class="text-[9.5px] font-bold tracking-[0.22em] uppercase text-sky-200 whitespace-nowrap">Seat Pass</p>
+                        <p class="text-[9px] sm:text-[9.5px] font-bold tracking-[0.22em] uppercase text-sky-200 whitespace-nowrap">Seat Pass</p>
                         <h4 class="font-serif-editorial text-2xl sm:text-4xl font-semibold tracking-wide whitespace-nowrap">Adrian &amp; Cristine</h4>
-                        <p class="text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-sky-100/80 whitespace-nowrap">June 19, 2027 &bull; Manila</p>
+                        <p class="text-[9.5px] sm:text-[11px] tracking-[0.14em] uppercase text-sky-100/80 whitespace-nowrap">June 19, 2027 &bull; Manila</p>
                     </div>
 
-                    <div class="bg-[#FBF9F5] text-[#1E3250] rounded-xl p-3.5 sm:p-4 space-y-2 text-center">
+                    <div class="bg-[#FBF9F5] text-[#1E3250] rounded-xl p-3 sm:p-4 space-y-1.5 sm:space-y-2 text-center">
                         <div>
-                            <p class="text-[9px] font-bold tracking-[0.18em] uppercase text-[#466185]">Attending (${party.attendingGuests.length})</p>
-                            <p class="font-serif-editorial text-xl sm:text-2xl font-semibold leading-snug mt-0.5">${party.attendingGuests.map(escapeHtml).join(" &bull; ")}</p>
+                            <p class="text-[8.5px] sm:text-[9px] font-bold tracking-[0.18em] uppercase text-[#466185]">Attending (${party.attendingGuests.length})</p>
+                            <p class="font-serif-editorial text-lg sm:text-2xl font-semibold leading-snug mt-0.5">${party.attendingGuests.map(escapeHtml).join(" &bull; ")}</p>
                         </div>
-                        <div class="pt-2 border-t border-[#1E3250]/12">
-                            <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.12em] uppercase text-[#466185]">
+                        <div class="pt-1.5 sm:pt-2 border-t border-[#1E3250]/12">
+                            <p class="text-[9.5px] sm:text-[11px] font-semibold tracking-[0.12em] uppercase text-[#466185]">
                                 Seating &mdash; <span class="text-[#1E3250] font-bold">${escapeHtml(tableDisplay)}</span>
                             </p>
                         </div>
-                        ${party.message ? `<p class="text-[11px] italic text-[#5C6573] pt-1">"${escapeHtml(party.message)}"</p>` : ""}
+                        ${unclaimedCount > 0 ? `<p class="text-[10px] font-semibold text-[#466185]">${unclaimedCount} ${unclaimedCount === 1 ? "seat" : "seats"} still open</p>` : ""}
+                        ${party.message ? `<p class="text-[11px] italic text-[#5C6573] pt-0.5">"${escapeHtml(party.message)}"</p>` : ""}
                     </div>
 
                     <div class="flex flex-col items-center gap-1.5 pt-0.5">
-                        <button type="button" onclick="downloadSeatPassPng('${party.id}')" class="min-h-[44px] w-full py-3 px-4 rounded-xl bg-[#FBF9F5] text-[#1E3250] hover:bg-white text-[10.5px] sm:text-[11px] font-bold tracking-[0.15em] uppercase inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md whitespace-nowrap">
+                        <button type="button" onclick="downloadSeatPassPng('${party.id}')" class="min-h-[42px] sm:min-h-[44px] w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#FBF9F5] text-[#1E3250] hover:bg-white text-[10px] sm:text-[11px] font-bold tracking-[0.15em] uppercase inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md whitespace-nowrap">
                             <i data-lucide="image-down" class="w-4 h-4 shrink-0"></i>
                             <span>Save to Gallery</span>
                         </button>
                         ${!deadlinePassed ? `
-                            <button type="button" onclick="toggleEditConfirmedRsvp()" class="min-h-[30px] py-1 px-3 rounded-lg bg-white/10 hover:bg-white/18 text-sky-100 text-[9.5px] font-bold tracking-[0.14em] uppercase inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap">
+                            <button type="button" onclick="toggleEditConfirmedRsvp()" class="min-h-[28px] py-1 px-3 rounded-lg bg-white/10 hover:bg-white/18 text-sky-100 text-[9px] sm:text-[9.5px] font-bold tracking-[0.14em] uppercase inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap">
                                 <i data-lucide="${isEditingConfirmedRsvp ? "x" : "pencil"}" class="w-3 h-3 shrink-0"></i>
                                 <span>${isEditingConfirmedRsvp ? "Cancel Edit" : "Edit Details"}</span>
                             </button>
@@ -2125,11 +2293,11 @@
                 : "Write a short note...";
 
             const guestRowsHtml = `
-                <div class="space-y-2 pt-1 text-center">
-                    <p class="text-[10px] font-bold tracking-[0.16em] uppercase text-[#466185]">
+                <div class="space-y-1.5 pt-0.5 text-center">
+                    <p class="text-[9.5px] font-bold tracking-[0.16em] uppercase text-[#466185]">
                         ${party.guests.length > 1 ? "Each Person" : "Your Seat"}
                     </p>
-                    <div class="space-y-2">
+                    <div class="space-y-1.5">
                         ${party.guests.map((g, idx) => {
                             const isLockedDeclined = lockedDeclinedSet.has(g);
                             const choice = isLockedDeclined ? "decline" : (memberAttendanceDraft[idx] || "attend");
@@ -2138,11 +2306,11 @@
 
                             if (isLockedDeclined) {
                                 return `
-                                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#F4EFE6]/65 border border-[#1E3250]/10 select-none">
-                                        <span class="text-xs sm:text-sm font-medium text-[#5C6573] line-through truncate text-left">${escapeHtml(g)}</span>
+                                    <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#F4EFE6]/65 border border-[#1E3250]/10 select-none">
+                                        <span class="text-xs font-medium text-[#5C6573] line-through truncate text-left">${escapeHtml(g)}</span>
                                         <div class="flex items-center gap-1.5 shrink-0">
-                                            <span class="px-2.5 py-1.5 rounded-lg bg-white/60 text-[#5C6573]/40 text-[9.5px] font-bold tracking-[0.1em] uppercase cursor-not-allowed whitespace-nowrap">Attend</span>
-                                            <span class="px-2.5 py-1.5 rounded-lg bg-[#1E3250]/10 text-[#1E3250] text-[9.5px] font-bold tracking-[0.1em] uppercase inline-flex items-center gap-1 whitespace-nowrap">
+                                            <span class="px-2 py-1 rounded-lg bg-white/60 text-[#5C6573]/40 text-[9px] font-bold tracking-[0.1em] uppercase cursor-not-allowed whitespace-nowrap">Attend</span>
+                                            <span class="px-2 py-1 rounded-lg bg-[#1E3250]/10 text-[#1E3250] text-[9px] font-bold tracking-[0.1em] uppercase inline-flex items-center gap-1 whitespace-nowrap">
                                                 <i data-lucide="lock" class="w-2.5 h-2.5"></i> Declined
                                             </span>
                                         </div>
@@ -2151,19 +2319,19 @@
                             }
 
                             const nameFieldHtml = needsNameInput
-                                ? `<input type="text" id="memberNameInput_${idx}" value="${escapeHtml(memberNameDraft[idx] || "")}" oninput="memberNameDraft[${idx}] = this.value" placeholder="Type guest name..." class="w-full min-h-[38px] px-3 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs sm:text-sm text-[#1E3250] placeholder:text-[#5C6573] focus:outline-none focus:border-[#1E3250]">`
+                                ? `<input type="text" id="memberNameInput_${idx}" value="${escapeHtml(memberNameDraft[idx] || "")}" oninput="memberNameDraft[${idx}] = this.value; formValidationNotice = '';" placeholder="Type guest name..." class="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-[#1E3250]/25 bg-white text-xs sm:text-sm text-[#1E3250] placeholder:text-[#5C6573] focus:outline-none focus:border-[#1E3250]">`
                                 : `<span class="text-xs sm:text-sm font-semibold text-[#1E3250] truncate text-left">${escapeHtml(g)}</span>`;
 
                             return `
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#FBF9F5] border border-[#1E3250]/12">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 px-2.5 py-2 rounded-xl bg-[#FBF9F5] border border-[#1E3250]/12">
                                     <div class="flex-1 min-w-0">
                                         ${nameFieldHtml}
                                     </div>
                                     <div class="grid grid-cols-2 gap-1.5 shrink-0">
-                                        <button type="button" onclick="setMemberDraftChoice(${idx}, 'attend')" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[9.5px] sm:text-[10px] font-bold tracking-[0.12em] uppercase transition-all whitespace-nowrap cursor-pointer ${isAttend ? "bg-[#1E3250] text-white shadow-2xs" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-[#1E3250]"}">
+                                        <button type="button" onclick="setMemberDraftChoice(${idx}, 'attend')" class="min-h-[34px] px-2.5 py-1 rounded-lg text-[9px] sm:text-[10px] font-bold tracking-[0.12em] uppercase transition-all whitespace-nowrap cursor-pointer ${isAttend ? "bg-[#1E3250] text-white shadow-2xs" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-[#1E3250]"}">
                                             Attend
                                         </button>
-                                        <button type="button" onclick="setMemberDraftChoice(${idx}, 'decline')" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[9.5px] sm:text-[10px] font-bold tracking-[0.12em] uppercase transition-all whitespace-nowrap cursor-pointer ${!isAttend ? "bg-[#EFEAE1] text-[#1E3250] border border-[#1E3250]/25" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-rose-700"}">
+                                        <button type="button" onclick="setMemberDraftChoice(${idx}, 'decline')" class="min-h-[34px] px-2.5 py-1 rounded-lg text-[9px] sm:text-[10px] font-bold tracking-[0.12em] uppercase transition-all whitespace-nowrap cursor-pointer ${!isAttend ? "bg-[#EFEAE1] text-[#1E3250] border border-[#1E3250]/25" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-rose-700"}">
                                             Decline
                                         </button>
                                     </div>
@@ -2174,55 +2342,89 @@
                 </div>
             `;
 
+            const adultsCheckHtml = !allDeclining ? `
+                <label for="adultsOnlyCheckbox" class="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-[#FBF9F5] border border-[#1E3250]/12 text-[10.5px] sm:text-[11px] text-[#2D3643] cursor-pointer select-none">
+                    <input type="checkbox" id="adultsOnlyCheckbox" ${adultsOnlyCheckedDraft ? "checked" : ""} onchange="adultsOnlyCheckedDraft = this.checked; formValidationNotice = '';" class="w-4 h-4 accent-[#1E3250] rounded shrink-0">
+                    <span>I confirm all attending guests are adults (18+).</span>
+                </label>
+            ` : "";
+
+            const validationBoxHtml = formValidationNotice
+                ? `<p class="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">${escapeHtml(formValidationNotice)}</p>`
+                : "";
+
             const rsvpFormHtml = showRsvpForm ? `
-                <div class="space-y-4 pt-1">
+                <div class="space-y-2.5 sm:space-y-3.5 pt-0.5">
                     ${guestRowsHtml}
 
                     <div>
-                        <label for="partyWishInput" class="block text-[10px] font-bold tracking-[0.16em] uppercase text-[#5C6573] mb-1.5">Note for the Couple (Optional)</label>
-                        <textarea id="partyWishInput" rows="2" placeholder="${escapeHtml(notePlaceholderText)}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-center text-[#1F242D] focus:outline-none focus:border-[#1E3250] focus:bg-white">${escapeHtml(wishValue)}</textarea>
+                        <label for="partyWishInput" class="block text-[9.5px] sm:text-[10px] font-bold tracking-[0.16em] uppercase text-[#5C6573] mb-1">Note for the Couple (Optional)</label>
+                        <textarea id="partyWishInput" rows="2" placeholder="${escapeHtml(notePlaceholderText)}" class="w-full px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-center text-[#1F242D] focus:outline-none focus:border-[#1E3250] focus:bg-white">${escapeHtml(wishValue)}</textarea>
                     </div>
 
-                    <p class="text-[11px] font-semibold text-[#466185]">
-                        ${escapeHtml(headcountSummaryText)}
+                    ${adultsCheckHtml}
+
+                    <p class="text-[10.5px] sm:text-[11px] font-semibold text-[#466185]">
+                        ${escapeHtml(headcountSummaryText)} &bull; Reply by April 19, 2027
                     </p>
 
-                    <p class="text-[11px] text-[#5C6573] leading-relaxed max-w-md mx-auto">
+                    <p class="text-[10.5px] text-[#5C6573] leading-snug max-w-md mx-auto">
                         If you decline, you cannot edit this anymore. If you want to attend before April 19, 2027, please tell Adrian &amp; Cristine.
                     </p>
 
+                    ${validationBoxHtml}
+
                     ${showDeclineWarning ? `
-                        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 space-y-3 text-center">
+                        <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2.5 text-center">
                             <p class="text-xs font-medium text-rose-900">If you decline, you cannot edit this anymore. If you want to attend before April 19, 2027, please tell Adrian &amp; Cristine. Confirm decline?</p>
                             <div class="flex items-center justify-center gap-2">
-                                <button type="button" onclick="pendingDeclineConfirmPartyId=null;renderSelectedPartyPanel(syncDraftInputsFromDom(rosterState.find(item=>item.id==='${party.id}')))" class="min-h-[38px] px-4 py-2 rounded-xl bg-white border border-rose-200 text-rose-800 text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Cancel</button>
-                                <button type="button" onclick="submitPartyRsvp(true)" class="min-h-[38px] px-4 py-2 rounded-xl bg-rose-800 text-white text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-rose-900 cursor-pointer whitespace-nowrap">Yes, Decline</button>
+                                <button type="button" onclick="pendingDeclineConfirmPartyId=null;renderSelectedPartyPanel(syncDraftInputsFromDom(rosterState.find(item=>item.id==='${party.id}')))" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-800 text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Cancel</button>
+                                <button type="button" onclick="submitPartyRsvp(true)" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-rose-800 text-white text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-rose-900 cursor-pointer whitespace-nowrap">Yes, Decline</button>
                             </div>
                         </div>
                     ` : `
-                        <button type="button" onclick="submitPartyRsvp(false)" class="min-h-[46px] w-full py-3.5 px-5 rounded-xl ${allDeclining ? "bg-rose-800 hover:bg-rose-900" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[11px] font-bold tracking-[0.16em] uppercase transition-colors cursor-pointer shadow-sm whitespace-nowrap">
+                        <button type="button" onclick="submitPartyRsvp(false)" class="min-h-[42px] sm:min-h-[46px] w-full py-3 sm:py-3.5 px-5 rounded-xl ${allDeclining ? "bg-rose-800 hover:bg-rose-900" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] uppercase transition-colors cursor-pointer shadow-sm whitespace-nowrap">
                             ${allDeclining ? "Send Decline" : (isConfirmed ? "Save Details" : "Send RSVP")}
                         </button>
                     `}
                 </div>
             ` : "";
 
+            if (isConfirmed && !showRsvpForm) {
+                panel.innerHTML = `
+                    <div class="formal-place-card rounded-2xl p-2.5 sm:p-5 space-y-2.5 text-center">
+                        <div class="flex items-center justify-between gap-2 px-1">
+                            <button type="button" onclick="backToGuestSearch()" class="min-h-[32px] inline-flex items-center gap-1 text-[9.5px] font-bold tracking-[0.15em] uppercase text-[#466185] hover:text-[#1E3250] whitespace-nowrap cursor-pointer">
+                                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                                <span>Search</span>
+                            </button>
+                            <span class="text-[9.5px] font-semibold tracking-[0.12em] uppercase text-[#5C6573] whitespace-nowrap">${escapeHtml(tableDisplay)}</span>
+                        </div>
+                        ${seatPassHtml}
+                    </div>
+                `;
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            const statusInfo = getPartyStatusReminder(party);
+
             panel.innerHTML = `
-                <div class="formal-place-card rounded-2xl p-4 sm:p-6 space-y-4 text-center">
-                    <div class="flex items-center justify-between gap-2 border-b border-[#1E3250]/10 pb-2.5">
-                        <button type="button" onclick="backToGuestSearch()" class="min-h-[36px] inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.15em] uppercase text-[#466185] hover:text-[#1E3250] whitespace-nowrap cursor-pointer">
+                <div class="formal-place-card rounded-2xl p-3 sm:p-6 space-y-2.5 sm:space-y-4 text-center">
+                    <div class="flex items-center justify-between gap-2 border-b border-[#1E3250]/10 pb-2">
+                        <button type="button" onclick="backToGuestSearch()" class="min-h-[32px] sm:min-h-[36px] inline-flex items-center gap-1.5 text-[9.5px] sm:text-[10px] font-bold tracking-[0.15em] uppercase text-[#466185] hover:text-[#1E3250] whitespace-nowrap cursor-pointer">
                             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                             <span>Search</span>
                         </button>
-                        <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-[0.12em] uppercase whitespace-nowrap ${statusInfo.cls}">
+                        <span class="px-2 py-0.5 rounded-full text-[8.5px] sm:text-[9px] font-bold tracking-[0.12em] uppercase whitespace-nowrap ${statusInfo.cls}">
                             ${escapeHtml(statusInfo.label)}
                         </span>
                     </div>
 
-                    <div class="space-y-1">
-                        <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185]">Seat Card</p>
-                        <h3 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#1E3250] leading-tight">${escapeHtml(party.partyLabel)}</h3>
-                        <p class="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5C6573]">
+                    <div class="space-y-0.5">
+                        <p class="text-[9px] sm:text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185]">Seat Card</p>
+                        <h3 class="font-serif-editorial text-xl sm:text-3xl font-semibold text-[#1E3250] leading-tight">${escapeHtml(party.partyLabel)}</h3>
+                        <p class="text-[10px] sm:text-[11px] font-medium tracking-[0.12em] uppercase text-[#5C6573]">
                             ${escapeHtml(tableDisplay)}
                         </p>
                     </div>
@@ -2230,7 +2432,7 @@
                     ${seatPassHtml}
 
                     ${deadlinePassed && !isConfirmed ? `
-                        <div class="p-4 rounded-xl bg-[#F4EFE6] border border-[#1E3250]/12 text-center text-xs text-[#1E3250]">
+                        <div class="p-3.5 rounded-xl bg-[#F4EFE6] border border-[#1E3250]/12 text-center text-xs text-[#1E3250]">
                             RSVP closed on April 19, 2027. Please message Adrian &amp; Cristine directly.
                         </div>
                     ` : rsvpFormHtml}
@@ -2261,7 +2463,25 @@
                 }
             });
 
+            if (attending.length > 0) {
+                for (let idx = 0; idx < party.guests.length; idx++) {
+                    const isAtt = memberAttendanceDraft[idx] !== "decline";
+                    if (isAtt && isUnnamedGuestLabel(updatedGuests[idx])) {
+                        formValidationNotice = "Please type the attending guest's name before saving.";
+                        renderSelectedPartyPanel(message);
+                        return;
+                    }
+                }
+
+                if (!adultsOnlyCheckedDraft) {
+                    formValidationNotice = "Please check the adults-only (18+) confirmation box to attend.";
+                    renderSelectedPartyPanel(message);
+                    return;
+                }
+            }
+
             if (attending.length === 0 && !confirmedDeclineLock) {
+                formValidationNotice = "";
                 pendingDeclineConfirmPartyId = party.id;
                 renderSelectedPartyPanel(message);
                 return;
@@ -2274,6 +2494,7 @@
             party.status = attending.length > 0 ? "confirmed" : "declined";
             party.updatedAt = new Date().toISOString();
 
+            formValidationNotice = "";
             pendingDeclineConfirmPartyId = null;
             isEditingConfirmedRsvp = false;
             saveRosterState();
@@ -2453,14 +2674,34 @@
         }
 
         /* ---------------------------------------------------------
-           10. HOST CONSOLE, TABLE SUMMARY, FOLLOW-UP & SHEETS SYNC
+           10. HOST CONSOLE, UNCLAIMED SEATS, SYNC CHECK & SHEETS
         --------------------------------------------------------- */
+        function renderSyncStatusBadge() {
+            const badge = document.getElementById("hostSyncStatusBadge");
+            if (!badge) return;
+
+            if (pendingSheetSyncCount > 0) {
+                badge.textContent = `Sync Check: Syncing (${pendingSheetSyncCount})`;
+                badge.className = "px-2.5 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase bg-amber-100 text-amber-900";
+            } else if (!lastSheetSyncOk) {
+                badge.textContent = "Sync Check: Retry Needed";
+                badge.className = "px-2.5 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase bg-rose-100 text-rose-800";
+            } else if (lastSyncedAt) {
+                badge.textContent = "Sync Check: In Sync";
+                badge.className = "px-2.5 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase bg-emerald-100 text-emerald-800";
+            } else {
+                badge.textContent = "Sync Check: Ready";
+                badge.className = "px-2.5 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase bg-[#EFEAE1] text-[#1E3250]";
+            }
+        }
+
         function updateLastSyncedLabel(dateObj = new Date()) {
             lastSyncedAt = dateObj;
             const el = document.getElementById("hostLastSyncedText");
             if (el) {
                 el.textContent = `Last synced: ${dateObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
             }
+            renderSyncStatusBadge();
         }
 
         function updateResetFiltersButtonVisibility() {
@@ -2542,6 +2783,8 @@
 
             if (lastSyncedAt) {
                 updateLastSyncedLabel(lastSyncedAt);
+            } else {
+                renderSyncStatusBadge();
             }
 
             populateHostPartySelect();
@@ -2573,9 +2816,7 @@
 
         function needsFollowUp(p) {
             if (p.status === "pending") return true;
-            if (p.status === "confirmed" && p.guests.length > 1 && p.attendingGuests.length < p.guests.length) {
-                return true;
-            }
+            if (p.status === "confirmed" && getPartyUnclaimedSeatCount(p) > 0) return true;
             return false;
         }
 
@@ -2608,14 +2849,14 @@
             let confirmedSeats = 0;
             let pendingSeats = 0;
             let declinedSeats = 0;
-            let followUpParties = 0;
+            let unclaimedParties = 0;
 
             rosterState.forEach(p => {
                 const count = p.guests.length;
                 const decCount = getPartyDeclinedSeatCount(p);
                 totalSeats += count;
 
-                if (needsFollowUp(p)) followUpParties += 1;
+                if (needsFollowUp(p)) unclaimedParties += 1;
 
                 if (p.status === "confirmed") {
                     confirmedSeats += p.attendingGuests.length;
@@ -2635,7 +2876,7 @@
             setTxt("statTotalReserved", totalSeats);
             setTxt("statConfirmed", confirmedSeats);
             setTxt("statPending", pendingSeats);
-            setTxt("statFollowup", followUpParties);
+            setTxt("statFollowup", unclaimedParties);
             setTxt("statDeclined", declinedSeats);
         }
 
@@ -2703,7 +2944,7 @@
             const filterEl = document.getElementById("hostRosterFilter");
             if (!tbody) return;
 
-            const q = (filterEl ? filterEl.value : "").trim().toLowerCase();
+            const q = normalizeSearchText(filterEl ? filterEl.value : "");
             const filtered = rosterState.filter(p => {
                 const decCount = getPartyDeclinedSeatCount(p);
 
@@ -2718,12 +2959,13 @@
                 }
 
                 if (!q) return true;
-                return (
-                    p.partyLabel.toLowerCase().includes(q) ||
-                    p.guests.some(g => g.toLowerCase().includes(q)) ||
-                    (p.tableTag || "").toLowerCase().includes(q) ||
-                    (p.message || "").toLowerCase().includes(q)
-                );
+                const searchable = normalizeSearchText([
+                    p.partyLabel,
+                    p.guests.join(" "),
+                    p.tableTag || "",
+                    p.message || ""
+                ].join(" "));
+                return searchable.includes(q);
             });
 
             if (filtered.length === 0) {
@@ -2764,12 +3006,15 @@
                 }
 
                 const decCount = getPartyDeclinedSeatCount(p);
+                const unclaimedCount = getPartyUnclaimedSeatCount(p);
+                const hasUnclaimedHighlight = p.status === "confirmed" && unclaimedCount > 0;
+
                 let badge = "";
                 if (p.status === "confirmed") {
-                    const isPartial = p.guests.length > 1 && p.attendingGuests.length < p.guests.length;
-                    badge = isPartial
-                        ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-[#1E3250] font-bold text-[10px] uppercase">Partial (${p.attendingGuests.length}/${p.guests.length})</span>`
-                        : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] uppercase">Confirmed (${p.attendingGuests.length}/${p.guests.length})</span>`;
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] uppercase">Confirmed (${p.attendingGuests.length}/${p.guests.length})</span>`;
+                    if (unclaimedCount > 0) {
+                        badge += ` <span class="ml-1 px-2 py-0.5 rounded-full bg-sky-100 text-[#1E3250] font-bold text-[10px] uppercase">${unclaimedCount} Unclaimed</span>`;
+                    }
                     if (decCount > 0) {
                         badge += ` <span class="ml-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] uppercase">${decCount} Declined</span>`;
                     }
@@ -2783,11 +3028,16 @@
                     ? `<p class="text-[10.5px] text-rose-700 mt-0.5">Declined: ${p.declinedGuests.map(escapeHtml).join(", ")}</p>`
                     : "";
 
+                const unclaimedNoteHtml = hasUnclaimedHighlight
+                    ? `<p class="text-[10.5px] font-semibold text-[#466185] mt-0.5">Unclaimed seat highlight: ${unclaimedCount} ${unclaimedCount === 1 ? "seat" : "seats"} open</p>`
+                    : "";
+
                 return `
-                    <tr class="hover:bg-[#FBF9F5]">
+                    <tr class="${hasUnclaimedHighlight ? "bg-sky-50/50 hover:bg-sky-50/80" : "hover:bg-[#FBF9F5]"}">
                         <td class="py-2.5 px-3">
                             <p class="font-semibold text-[#1E3250]">${escapeHtml(p.partyLabel)}</p>
                             <p class="text-[11px] text-[#5C6573]">${p.guests.map(escapeHtml).join(", ")}</p>
+                            ${unclaimedNoteHtml}
                             ${declinedNoteHtml}
                             ${p.message ? `<p class="text-[11px] italic text-[#466185] mt-0.5">"${escapeHtml(p.message)}"</p>` : ""}
                         </td>
@@ -2896,7 +3146,7 @@
         }
 
         function exportRsvpCsv() {
-            const headers = ["Party ID", "Party Name", "Group", "Table", "Status", "Reserved Seats", "Confirmed Seats", "Declined Seats", "Attending Guests", "Declined Guests", "Message"];
+            const headers = ["Party ID", "Party Name", "Group", "Table", "Status", "Reserved Seats", "Confirmed Seats", "Unclaimed Seats", "Declined Seats", "Attending Guests", "Declined Guests", "Message"];
             const csvCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
             const rows = rosterState.map(p => [
                 p.id,
@@ -2906,6 +3156,7 @@
                 p.status,
                 p.guests.length,
                 p.status === "confirmed" ? p.attendingGuests.length : 0,
+                getPartyUnclaimedSeatCount(p),
                 getPartyDeclinedSeatCount(p),
                 p.attendingGuests.join("; "),
                 p.declinedGuests.join("; "),
@@ -2994,14 +3245,23 @@
         function syncSinglePartyToSheet(party) {
             const url = getWebhookUrl();
             if (!url) return;
+            pendingSheetSyncCount += 1;
+            renderSyncStatusBadge();
+
             fetch(url, {
                 method: "POST",
                 mode: "no-cors",
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
                 body: JSON.stringify({ action: "upsertParty", party })
             }).then(() => {
+                pendingSheetSyncCount = Math.max(0, pendingSheetSyncCount - 1);
+                lastSheetSyncOk = true;
                 updateLastSyncedLabel(new Date());
-            }).catch(() => {});
+            }).catch(() => {
+                pendingSheetSyncCount = Math.max(0, pendingSheetSyncCount - 1);
+                lastSheetSyncOk = false;
+                renderSyncStatusBadge();
+            });
         }
 
         function pushFullRosterToSheet() {
@@ -3010,15 +3270,23 @@
                 showToast("Add a Sheet URL first");
                 return;
             }
+            pendingSheetSyncCount += 1;
+            renderSyncStatusBadge();
+
             fetch(url, {
                 method: "POST",
                 mode: "no-cors",
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
                 body: JSON.stringify({ action: "syncAll", roster: rosterState })
             }).then(() => {
+                pendingSheetSyncCount = Math.max(0, pendingSheetSyncCount - 1);
+                lastSheetSyncOk = true;
                 updateLastSyncedLabel(new Date());
                 showToast("Pushed to Google Sheets");
             }).catch(() => {
+                pendingSheetSyncCount = Math.max(0, pendingSheetSyncCount - 1);
+                lastSheetSyncOk = false;
+                renderSyncStatusBadge();
                 showToast("Sync failed");
             });
         }
@@ -3042,10 +3310,16 @@
         function pullLiveGoogleSheetRsvps(manual = false) {
             const url = getWebhookUrl();
             if (!url) return;
+            pendingSheetSyncCount += 1;
+            renderSyncStatusBadge();
+
             fetch(`${url}?action=getRoster&t=${Date.now()}`)
                 .then(res => res.json())
                 .then(data => {
                     const rows = Array.isArray(data) ? data : (Array.isArray(data?.roster) ? data.roster : null);
+                    pendingSheetSyncCount = Math.max(0, pendingSheetSyncCount - 1);
+                    lastSheetSyncOk = true;
+
                     if (!rows || rows.length === 0) {
                         updateLastSyncedLabel(new Date());
                         if (manual) showToast("Connected (no rows yet)");
@@ -3081,6 +3355,9 @@
                     if (manual) showToast("Synced from Google Sheets");
                 })
                 .catch(() => {
+                    pendingSheetSyncCount = Math.max(0, pendingSheetSyncCount - 1);
+                    lastSheetSyncOk = false;
+                    renderSyncStatusBadge();
                     if (manual) showToast("Could not pull from Sheet");
                 });
         }

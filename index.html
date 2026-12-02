@@ -1,16 +1,3 @@
-Here is your updated `index.html` with the **AC Reserve** pass header, flowing **Great Vibes** script & heart flourish, larger **Guest** name over a smaller **Table** label, **upon arrival in reception** arrival note, and **1-by-1 saving** for multi-guest parties—with no full-width yellow highlight strip and no redundant RSVP/pass text.
-
-### What Was Applied
-
-* **Pass Design & Copy:** Uses `AC Reserve` at the top, a `Great Vibes` script **Adrian & Cristine** title with a hand-drawn heart and sweeping line stroke (awaited via `document.fonts.ready`), a larger `Guest` name above a smaller `Table` label, `upon arrival in reception`, and `Replies before April 19, 2027`—without any full-width yellow highlight strip.
-
-
-* **1-by-1 Multi-Guest Saving:** When a party has multiple confirmed guests, tapping save steps through each pass one by one (`Saving pass 1 of N...` / `Save next pass for [Name]`) so each ticket is saved clearly on its own.
-* **Lean RSVP Copy:** Kept the April 19, 2027 notice to one clean italic sentence in the RSVP view and a single concise decline lock note only when a decline is selected.
-
-### Final `index.html`
-
-```html
 <!-- Adrian & Cristine — June 19, 2027 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -541,7 +528,7 @@ Here is your updated `index.html` with the **AC Reserve** pass header, flowing *
 </head>
 <body>
 
-    <!-- Entrance Preloader (Minimum 5 Seconds) -->
+    <!-- Entrance Preloader (3000ms Heart Loading) -->
     <div id="weddingPreloader" aria-hidden="true">
         <div class="kiss-stage">
             <svg class="kiss-svg" viewBox="0 0 156 112" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -577,7 +564,7 @@ Here is your updated `index.html` with the **AC Reserve** pass header, flowing *
 
     <script>
         (function () {
-            const MIN_LOAD_MS = 5000;
+            const MIN_LOAD_MS = 3000;
             const startTime = Date.now();
             let revealed = false;
 
@@ -591,7 +578,7 @@ Here is your updated `index.html` with the **AC Reserve** pass header, flowing *
                 setTimeout(revealInvitation, Math.max(0, MIN_LOAD_MS - (Date.now() - startTime)));
             }, { once: true });
 
-            setTimeout(revealInvitation, 8500);
+            setTimeout(revealInvitation, 6500);
         })();
     </script>
 
@@ -720,7 +707,6 @@ Here is your updated `index.html` with the **AC Reserve** pass header, flowing *
                     <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.22em] uppercase text-[#466185] whitespace-nowrap">Guest Seats</p>
                     <h3 class="font-serif-editorial text-[clamp(1.2rem,5.2vw,1.875rem)] font-semibold tracking-[0.03em] uppercase text-[#1E3250] mt-0.5 whitespace-nowrap">RSVP</h3>
                     <p class="text-[11px] sm:text-sm text-[#5C6573] mt-0.5">Type your first or last name to open your seat card.</p>
-                    <p id="rsvpDeadlineUrgencyBanner" class="mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-amber-50 text-amber-900 border border-amber-200/80"></p>
                     <p class="text-[11px] italic text-[#5C6573] mt-2 max-w-md mx-auto">Replies after April 19, 2027 may not be accommodated, so we'll assume you can't make it if we haven't heard from you.</p>
 
                     <div class="relative mt-3.5">
@@ -1199,17 +1185,6 @@ Here is your updated `index.html` with the **AC Reserve** pass header, flowing *
                 subEl.className = `text-[9.5px] sm:text-[10px] font-bold tracking-[0.16em] uppercase whitespace-nowrap ${isConfirmed ? "text-emerald-700" : "text-[#5C6573]"}`;
             }
             if (heroBtnLabel) heroBtnLabel.textContent = isConfirmed ? "View Seat Pass" : "Confirm RSVP";
-
-            const banner = document.getElementById("rsvpDeadlineUrgencyBanner");
-            if (banner) {
-                if (isRsvpDeadlinePassed()) {
-                    banner.textContent = "April 19, 2027 Passed";
-                    banner.className = "mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-rose-50 text-rose-800 border border-rose-200";
-                } else {
-                    banner.textContent = "Reply by April 19, 2027";
-                    banner.className = "mt-2 px-3 py-1 rounded-full inline-block text-[10px] font-bold tracking-[0.12em] uppercase bg-amber-50 text-amber-900 border border-amber-200/80";
-                }
-            }
         }
 
         function handleSmartRsvpDockClick() {
@@ -1750,10 +1725,6 @@ Here is your updated `index.html` with the **AC Reserve** pass header, flowing *
                     `).join("")}
                 </div>` : "";
 
-            const savePassBtnLabel = party.attendingGuests.length > 1
-                ? `Save All Passes 1 by 1 (${party.attendingGuests.length})`
-                : `Save Pass for ${currentTicketGuest}`;
-
             const seatPassHtml = isConfirmed ? `
                 <div class="rounded-2xl overflow-hidden border border-[#1E3250]/20 bg-gradient-to-b from-[#1E3250] to-[#132136] text-white p-4 sm:p-6 shadow-lg text-center space-y-3">
                     <div class="space-y-0.5">
@@ -1776,7 +1747,7 @@ Here is your updated `index.html` with the **AC Reserve** pass header, flowing *
                     <div class="flex flex-col items-center gap-3 pt-2">
                         <button type="button" onclick="startSaveSeatPasses('${party.id}', ${activeTicketIndex})" class="min-h-[42px] sm:min-h-[44px] w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#FBF9F5] text-[#1E3250] hover:bg-white text-[10px] sm:text-[11px] font-bold tracking-[0.15em] uppercase inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md whitespace-nowrap">
                             <i data-lucide="image-down" class="w-4 h-4 shrink-0"></i>
-                            <span>${escapeHtml(savePassBtnLabel)}</span>
+                            <span>Save Image</span>
                         </button>
                         ${!deadlinePassed ? `
                             <button type="button" onclick="toggleEditConfirmedRsvp()" class="min-h-[32px] py-1.5 px-3.5 rounded-lg bg-white/10 hover:bg-white/18 text-sky-100 text-[9.5px] sm:text-[10px] font-bold tracking-[0.14em] uppercase inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap">
@@ -1846,17 +1817,11 @@ Here is your updated `index.html` with the **AC Reserve** pass header, flowing *
 
                     <p class="text-[10.5px] sm:text-[11px] font-semibold text-[#466185]">${draftAttendingCount} attending &bull; ${draftOpenCount} open &bull; ${draftDeclinedCount} declined</p>
 
-                    ${draftDeclinedCount > 0 && !showDeclineWarning ? `
-                        <p class="text-[10.5px] italic text-[#5C6573] leading-snug max-w-md mx-auto">Declined seats cannot be edited online once saved.</p>
-                    ` : ""}
-
-                    <p class="text-[10.5px] italic text-[#5C6573] leading-snug max-w-md mx-auto">Replies after April 19, 2027 may not be accommodated, so we'll assume you can't make it if we haven't heard from you.</p>
-
                     ${formValidationNotice ? `<p class="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">${escapeHtml(formValidationNotice)}</p>` : ""}
 
                     ${showDeclineWarning ? `
                         <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2.5 text-center">
-                            <p class="text-xs font-medium text-rose-900">Declined seats cannot be edited online after saving. ${allDeclining ? "Confirm decline?" : "Confirm RSVP and lock declined seat(s)?"}</p>
+                            <p class="text-xs font-medium text-rose-900">Declined seats cannot be edited online once saved. ${allDeclining ? "Confirm decline?" : "Confirm RSVP and lock declined seat(s)?"}</p>
                             <div class="flex items-center justify-center gap-2">
                                 <button type="button" onclick="pendingDeclineConfirmPartyId=null;renderSelectedPartyPanel(syncDraftInputsFromDom(rosterState.find(item=>item.id==='${party.id}')))" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-800 text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Cancel</button>
                                 <button type="button" onclick="submitPartyRsvp(true)" class="min-h-[36px] px-4 py-1.5 rounded-xl ${allDeclining ? "bg-rose-800 hover:bg-rose-900" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">${allDeclining ? "Yes, Decline" : "Yes, Confirm"}</button>
@@ -2046,11 +2011,7 @@ Here is your updated `index.html` with the **AC Reserve** pass header, flowing *
 
             ctx.fillStyle = "#5C6573";
             ctx.font = "italic 28px 'Cormorant Garamond', Georgia, serif";
-            ctx.fillText("upon arrival in reception", 540, 905);
-
-            ctx.fillStyle = "#1E3250";
-            ctx.font = "italic 30px 'Cormorant Garamond', Georgia, serif";
-            ctx.fillText("Replies before April 19, 2027", 540, 1145);
+            ctx.fillText("show this ticket upon arrival in reception venue", 540, 960);
 
             const slug = normalizeSearchText(ticketHolder).replace(/\s+/g, "-") || `guest-${safeIdx + 1}`;
             return {
@@ -2826,5 +2787,3 @@ Here is your updated `index.html` with the **AC Reserve** pass header, flowing *
     </script>
 </body>
 </html>
-
-```

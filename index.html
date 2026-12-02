@@ -726,10 +726,10 @@
             <!-- Modal Navigation Tabs -->
             <div class="px-4 sm:px-6 pt-4 sm:pt-6">
                 <div class="grid grid-cols-2 bg-[#EFEAE1] p-1 rounded-2xl">
-                    <button type="button" id="tabFindBtn" onclick="attemptSwitchModalTab('search')" class="min-h-[38px] sm:min-h-[40px] py-1.5 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer">
+                    <button type="button" id="tabFindBtn" onclick="attemptSwitchModalTab('search')" class="min-h-[42px] py-2 px-3 sm:px-4 rounded-xl text-[11px] font-bold tracking-[0.14em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer">
                         Find Invite
                     </button>
-                    <button type="button" id="tabVenuesBtn" onclick="attemptSwitchModalTab('venues')" class="min-h-[38px] sm:min-h-[40px] py-1.5 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer">
+                    <button type="button" id="tabVenuesBtn" onclick="attemptSwitchModalTab('venues')" class="min-h-[42px] py-2 px-3 sm:px-4 rounded-xl text-[11px] font-bold tracking-[0.14em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer">
                         Venues &amp; Date
                     </button>
                 </div>
@@ -757,40 +757,59 @@
                 <div id="selectedPartyPanel" class="hidden"></div>
             </div>
 
-            <!-- TAB 2: VENUES & DATE -->
+            <!-- TAB 2: MINIMALIST, EASY-TO-READ VENUES & DATE FOR ALL AGES -->
             <div id="venuesDateView" class="hidden p-4 sm:p-6">
-                <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-5 text-center sm:text-left">
-                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pb-3.5 border-b border-[#1E3250]/10">
-                        <div>
-                            <p class="text-[10px] font-bold tracking-[0.24em] uppercase text-[#466185] whitespace-nowrap">Wedding Date</p>
-                            <h3 class="font-serif-editorial text-2xl sm:text-3xl font-semibold tracking-[0.03em] text-[#1E3250] mt-0.5 whitespace-nowrap">Saturday, June 19, 2027</h3>
+                <div class="bg-white rounded-3xl border border-[#1E3250]/12 p-5 sm:p-7 shadow-sm space-y-6">
+                    <!-- Date Header -->
+                    <div class="text-center space-y-2 pb-5 border-b border-[#1E3250]/10">
+                        <p class="text-[11px] font-bold tracking-[0.22em] uppercase text-[#466185]">Wedding Date</p>
+                        <h3 class="font-serif-editorial text-3xl sm:text-4xl font-semibold text-[#1E3250] leading-tight">Saturday, June 19, 2027</h3>
+                        <p class="text-sm text-[#5C6573]">Manila, Philippines</p>
+                        <div class="pt-2">
+                            <button type="button" onclick="downloadCalendarIcs()" class="min-h-[46px] inline-flex items-center justify-center gap-2.5 bg-[#F4EFE6] hover:bg-[#EAE2D3] text-[#1E3250] border border-[#1E3250]/15 text-xs font-bold tracking-[0.14em] uppercase px-5 py-2.5 rounded-2xl transition-colors cursor-pointer">
+                                <i data-lucide="calendar-plus" class="w-4 h-4 text-[#466185]"></i>
+                                <span>Add to Calendar</span>
+                            </button>
                         </div>
-                        <button type="button" onclick="downloadCalendarIcs()" class="min-h-[40px] inline-flex items-center justify-center gap-2 bg-[#1E3250] text-white text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] uppercase px-4 py-2 rounded-xl hover:bg-[#132136] transition-colors whitespace-nowrap cursor-pointer">
-                            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
-                            <span>Add to Calendar</span>
-                        </button>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                        <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-4 sm:p-5 flex flex-col justify-between gap-3.5">
-                            <div>
-                                <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">2:00 PM &bull; Ceremony</p>
-                                <h4 id="ceremonyVenueDisplay" class="font-serif-editorial text-xl sm:text-2xl font-semibold tracking-[0.02em] text-[#1E3250] mt-1 leading-snug">Our Lady of Remedios Parish, Malate Church</h4>
+                    <!-- Clean Stacked Stops -->
+                    <div class="space-y-4">
+                        <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-5 sm:p-6 space-y-3.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-full bg-[#1E3250]/10 text-[#1E3250] flex items-center justify-center shrink-0">
+                                    <i data-lucide="church" class="w-4 h-4"></i>
+                                </span>
+                                <span class="text-xs font-bold tracking-[0.16em] uppercase text-[#466185]">2:00 PM &bull; Ceremony</span>
                             </div>
-                            <a id="ceremonyMapLink" href="https://maps.google.com/?q=Our+Lady+of+Remedios+Parish+Malate+Church+Manila" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-2 w-full py-2 px-4 rounded-xl bg-white border border-[#1E3250]/20 text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] uppercase text-[#1E3250] hover:bg-[#1E3250] hover:text-white transition-colors whitespace-nowrap">
-                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
-                                <span>One-Tap Directions</span>
+                            <h4 id="ceremonyVenueDisplay" class="font-serif-editorial text-2xl sm:text-[28px] font-semibold text-[#1E3250] leading-snug">
+                                Our Lady of Remedios Parish, Malate Church
+                            </h4>
+                            <p class="text-sm text-[#5C6573] leading-relaxed">
+                                Tap below to open map directions to the church.
+                            </p>
+                            <a id="ceremonyMapLink" href="https://maps.google.com/?q=Our+Lady+of+Remedios+Parish+Malate+Church+Manila" target="_blank" rel="noopener noreferrer" class="min-h-[48px] inline-flex items-center justify-center gap-2.5 w-full py-3 px-5 rounded-2xl bg-[#1E3250] hover:bg-[#132136] text-white text-xs font-bold tracking-[0.15em] uppercase transition-colors">
+                                <i data-lucide="map-pin" class="w-4 h-4"></i>
+                                <span>Open Ceremony Map</span>
                             </a>
                         </div>
 
-                        <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-4 sm:p-5 flex flex-col justify-between gap-3.5">
-                            <div>
-                                <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">5:00 PM &bull; Reception</p>
-                                <h4 id="receptionVenueDisplay" class="font-serif-editorial text-xl sm:text-2xl font-semibold tracking-[0.02em] text-[#1E3250] mt-1 leading-snug">PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila</h4>
+                        <div class="rounded-2xl bg-[#FBF9F5] border border-[#1E3250]/12 p-5 sm:p-6 space-y-3.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-full bg-[#1E3250]/10 text-[#1E3250] flex items-center justify-center shrink-0">
+                                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                </span>
+                                <span class="text-xs font-bold tracking-[0.16em] uppercase text-[#466185]">5:00 PM &bull; Reception</span>
                             </div>
-                            <a id="receptionMapLink" href="https://maps.google.com/?q=PCA+Complex+Plaza+Dilao+Canonigo+St+Paco+Manila" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-2 w-full py-2 px-4 rounded-xl bg-white border border-[#1E3250]/20 text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] uppercase text-[#1E3250] hover:bg-[#1E3250] hover:text-white transition-colors whitespace-nowrap">
-                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
-                                <span>One-Tap Directions</span>
+                            <h4 id="receptionVenueDisplay" class="font-serif-editorial text-2xl sm:text-[28px] font-semibold text-[#1E3250] leading-snug">
+                                PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila
+                            </h4>
+                            <p class="text-sm text-[#5C6573] leading-relaxed">
+                                Tap below to open map directions to the reception venue.
+                            </p>
+                            <a id="receptionMapLink" href="https://maps.google.com/?q=PCA+Complex+Plaza+Dilao+Canonigo+St+Paco+Manila" target="_blank" rel="noopener noreferrer" class="min-h-[48px] inline-flex items-center justify-center gap-2.5 w-full py-3 px-5 rounded-2xl bg-[#1E3250] hover:bg-[#132136] text-white text-xs font-bold tracking-[0.15em] uppercase transition-colors">
+                                <i data-lucide="map-pin" class="w-4 h-4"></i>
+                                <span>Open Reception Map</span>
                             </a>
                         </div>
                     </div>
@@ -1581,8 +1600,8 @@
             const isVenues = tab === "venues";
             document.getElementById("findInvitationView")?.classList.toggle("hidden", isVenues);
             document.getElementById("venuesDateView")?.classList.toggle("hidden", !isVenues);
-            const activeCls = "min-h-[38px] sm:min-h-[40px] py-1.5 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer";
-            const idleCls = "min-h-[38px] sm:min-h-[40px] py-1.5 px-2 sm:px-4 rounded-xl text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer";
+            const activeCls = "min-h-[42px] py-2 px-3 sm:px-4 rounded-xl text-[11px] font-bold tracking-[0.14em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer";
+            const idleCls = "min-h-[42px] py-2 px-3 sm:px-4 rounded-xl text-[11px] font-bold tracking-[0.14em] sm:tracking-[0.2em] uppercase whitespace-nowrap text-center transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer";
             document.getElementById("tabFindBtn").className = isVenues ? idleCls : activeCls;
             document.getElementById("tabVenuesBtn").className = isVenues ? activeCls : idleCls;
             if (window.lucide) lucide.createIcons();

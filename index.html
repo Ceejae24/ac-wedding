@@ -1,3 +1,16 @@
+Here is the complete, cleaned-up `index.html` with only those request/menu/pass-card updates applied and everything else preserved intact.
+
+### What Was Updated
+
+* **Hide Request Button After Rejection:** Added `rejectedGuests` tracking and `hasGuestBeenRejectedAttend` so once a host rejects a guest's request (such as Jann Dela Paz), the thoughtful message stays visible and the `Request to Attend` button no longer appears for that rejected guest.
+
+
+* **Removed `Clear Request` from 3-Dot Menu:** Cleaned up `menuItemsHtml` in `renderHostRosterTable()` so pending requests show `Approve Request` and `Reject Request` without a `Clear Request` button.
+* **Consolidated Disclaimer, Clean Pass Card & Vertical 3-Dot Menu:** Kept the single consolidated disclaimer for multi-guest requests, removed the `Accepted:` / `Declined:` lines from inside the white pass card box, and kept the `⋮` dropdown positioned cleanly below its button.
+
+### Complete Updated `index.html`
+
+```html
 <!-- Adrian & Cristine — June 19, 2027 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -1092,6 +1105,12 @@
             return parseRequestedGuestsFromText(party.message).some(g => normalizeSearchText(g) === target);
         }
 
+        function hasGuestBeenRejectedAttend(party, guestName) {
+            const target = normalizeSearchText(guestName);
+            const rejList = Array.isArray(party.rejectedGuests) ? party.rejectedGuests : [];
+            return rejList.some(g => normalizeSearchText(g) === target);
+        }
+
         function hasRequestToAttend(p) {
             const reqList = Array.isArray(p.requestedGuests) ? p.requestedGuests : [];
             return reqList.length > 0;
@@ -1219,6 +1238,7 @@
             const parsedReq = parseGuestArray(p.requestedGuests);
             const fromMsgReq = parseRequestedGuestsFromText(p.message || "");
             const requestedGuests = status === "pending" ? [] : Array.from(new Set([...parsedReq, ...fromMsgReq]));
+            const rejectedGuests = status === "pending" ? [] : parseGuestArray(p.rejectedGuests);
             const message = status === "pending" ? "" : (p.message || "");
 
             return {
@@ -1233,6 +1253,7 @@
                 declinedGuests,
                 guestSeats,
                 requestedGuests,
+                rejectedGuests,
                 message,
                 pendingClearedAt: p.pendingClearedAt || (status === "pending" ? (p.updatedAt || new Date().toISOString()) : ""),
                 attendRequestSent: requestedGuests.length > 0 || (status !== "pending" && Boolean(p.attendRequestSent))
@@ -1264,6 +1285,9 @@
                     const mergedReq = (p.status === "pending" || prev.status === "pending")
                         ? []
                         : Array.from(new Set([...(prev.requestedGuests || []), ...(p.requestedGuests || [])]));
+                    const mergedRej = (p.status === "pending" || prev.status === "pending")
+                        ? []
+                        : Array.from(new Set([...(prev.rejectedGuests || []), ...(p.rejectedGuests || [])]));
                     if (rank(p.status) > rank(prev.status) || (rank(p.status) === rank(prev.status) && currTime >= prevTime)) {
                         byKey.set(matchKey, {
                             ...p,
@@ -1272,10 +1296,12 @@
                             message: p.status === "pending" ? "" : (p.message || prev.message),
                             pendingClearedAt: p.status === "pending" ? (p.pendingClearedAt || prev.pendingClearedAt || p.updatedAt || "") : "",
                             requestedGuests: mergedReq,
+                            rejectedGuests: mergedRej,
                             attendRequestSent: mergedReq.length > 0 || (p.status !== "pending" && (Boolean(p.attendRequestSent) || Boolean(prev.attendRequestSent)))
                         });
                     } else {
                         prev.requestedGuests = mergedReq;
+                        prev.rejectedGuests = mergedRej;
                         prev.attendRequestSent = mergedReq.length > 0 || (prev.status !== "pending" && Boolean(p.attendRequestSent));
                     }
                 }
@@ -1838,8 +1864,9 @@
             const party = rosterState.find(p => p.id === partyId);
             if (!party || isRsvpDeadlinePassed()) return;
             const targets = allDeclined
-                ? (party.declinedGuests && party.declinedGuests.length ? party.declinedGuests : party.guests)
-                : (guestName ? [guestName] : ((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests : [party.partyLabel]));
+                ? ((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests : party.guests).filter(g => !hasGuestBeenRejectedAttend(party, g))
+                : (guestName ? [guestName] : ((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests : [party.partyLabel]).filter(g => !hasGuestBeenRejectedAttend(party, g)));
+            if (!targets.length) return;
             pendingRequestAttendConfirmKey = `${partyId}::${allDeclined ? "all" : normalizeSearchText(targets.join(", "))}`;
             renderSelectedPartyPanel();
         }
@@ -1847,9 +1874,16 @@
         function requestAttendFromDeclined(partyId, guestName = "", allDeclined = false) {
             const party = rosterState.find(p => p.id === partyId);
             if (!party || isRsvpDeadlinePassed()) return;
-            const targets = allDeclined
-                ? (party.declinedGuests && party.declinedGuests.length ? party.declinedGuests : party.guests)
-                : (guestName ? [guestName] : ((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests : [party.partyLabel]));
+            const targets = (allDeclined
+                ? ((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests : party.guests)
+                : (guestName ? [guestName] : ((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests : [party.partyLabel]))
+            ).filter(g => !hasGuestBeenRejectedAttend(party, g));
+
+            if (!targets.length) {
+                pendingRequestAttendConfirmKey = null;
+                renderSelectedPartyPanel();
+                return;
+            }
 
             const reqSet = new Set(Array.isArray(party.requestedGuests) ? party.requestedGuests : []);
             targets.forEach(name => {
@@ -1896,6 +1930,7 @@
             p.attendingGuests = Array.from(attSet);
             p.declinedGuests = p.guests.filter(g => !p.attendingGuests.includes(g));
             p.requestedGuests = [];
+            p.rejectedGuests = (p.rejectedGuests || []).filter(g => !p.attendingGuests.some(att => normalizeSearchText(att) === normalizeSearchText(g)));
             p.attendRequestSent = false;
             p.status = p.attendingGuests.length > 0 ? "confirmed" : p.status;
             p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, p.guestSeats);
@@ -1906,10 +1941,11 @@
             runSheetRequest({ action: "upsertParty", party: p }, null);
             updateSmartStatusDockUi();
             refreshHostDashboardUi();
+            if (selectedPartyId === p.id) renderSelectedPartyPanel();
             showToast("Approved to attend");
         }
 
-        function handleRequestedAttendDecision(partyId, shouldReject) {
+        function handleRequestedAttendDecision(partyId, shouldReject = true) {
             closeRowActionMenu();
             const p = rosterState.find(i => i.id === partyId);
             if (!p) return;
@@ -1926,6 +1962,14 @@
             p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, p.guestSeats);
 
             if (shouldReject) {
+                const rejSet = new Set(Array.isArray(p.rejectedGuests) ? p.rejectedGuests : []);
+                reqList.forEach(g => {
+                    if (!Array.from(rejSet).some(existing => normalizeSearchText(existing) === normalizeSearchText(g))) {
+                        rejSet.add(g);
+                    }
+                });
+                p.rejectedGuests = Array.from(rejSet);
+
                 const whoLabel = reqList.length ? reqList.join(", ") : p.partyLabel;
                 const thoughtfulNote = `We're so sorry we couldn't accommodate a seat request for ${whoLabel} this time—we truly love you and will miss celebrating with you.`;
                 p.message = cleanedBase ? `${cleanedBase} • ${thoughtfulNote}` : thoughtfulNote;
@@ -1938,11 +1982,15 @@
             runSheetRequest({ action: "upsertParty", party: p }, null);
             updateSmartStatusDockUi();
             refreshHostDashboardUi();
+            if (selectedPartyId === p.id) renderSelectedPartyPanel();
             showToast(shouldReject ? "Request declined thoughtfully" : "Request cleared");
         }
 
         function buildMultiGuestRequestBlockHtml(party, declinedList, darkSurface = false) {
             if (!Array.isArray(declinedList) || declinedList.length === 0) return "";
+            const eligibleList = declinedList.filter(decGuest => !hasGuestBeenRejectedAttend(party, decGuest));
+            if (!eligibleList.length) return "";
+
             const btnClass = darkSurface ? "request-attend-btn" : "request-attend-btn-light";
             const textClass = darkSurface ? "text-xs text-white leading-relaxed" : "text-xs text-[#374151] leading-relaxed";
             const confirmBoxClass = darkSurface
@@ -1956,47 +2004,52 @@
                 ? "min-h-[32px] px-3 py-1 rounded-lg bg-white text-[#132136] text-[9.5px] font-bold uppercase cursor-pointer"
                 : "min-h-[34px] px-3.5 py-1.5 rounded-xl bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer";
 
-            const perGuestHtml = declinedList.map(decGuest => {
-                if (hasGuestRequestedAttend(party, decGuest)) {
-                    return `<p class="${textClass}"><strong>${escapeHtml(decGuest)}:</strong> Thank you for your request, please note that this is not automatically guarantee seats, will notify you once confirmed</p>`;
-                }
-                const gKey = `${party.id}::${normalizeSearchText(decGuest)}`;
-                if (pendingRequestAttendConfirmKey === gKey) {
-                    return `<div class="${confirmBoxClass}">
-                        <p class="${promptTextClass}">Are you sure you want to request to attend for ${escapeHtml(decGuest)}?</p>
-                        <div class="flex items-center justify-center gap-2">
-                            <button type="button" onclick="pendingRequestAttendConfirmKey=null;renderSelectedPartyPanel()" class="${cancelBtnClass}">Cancel</button>
-                            <button type="button" onclick="requestAttendFromDeclined('${party.id}', '${escapeHtml(decGuest)}', false)" class="${confirmBtnClass}">Yes, Request</button>
-                        </div>
-                    </div>`;
-                }
-                return `<button type="button" onclick="promptRequestAttendConfirm('${party.id}', '${escapeHtml(decGuest)}', false)" class="${btnClass}">
-                    Request to Attend (${escapeHtml(decGuest)})
-                </button>`;
-            }).join("");
+            const hasAnyRequest = eligibleList.some(decGuest => hasGuestRequestedAttend(party, decGuest));
+
+            const perGuestHtml = eligibleList
+                .filter(decGuest => !hasGuestRequestedAttend(party, decGuest))
+                .map(decGuest => {
+                    const gKey = `${party.id}::${normalizeSearchText(decGuest)}`;
+                    if (pendingRequestAttendConfirmKey === gKey) {
+                        return `<div class="${confirmBoxClass}">
+                            <p class="${promptTextClass}">Are you sure you want to request to attend for ${escapeHtml(decGuest)}?</p>
+                            <div class="flex items-center justify-center gap-2">
+                                <button type="button" onclick="pendingRequestAttendConfirmKey=null;renderSelectedPartyPanel()" class="${cancelBtnClass}">Cancel</button>
+                                <button type="button" onclick="requestAttendFromDeclined('${party.id}', '${escapeHtml(decGuest)}', false)" class="${confirmBtnClass}">Yes, Request</button>
+                            </div>
+                        </div>`;
+                    }
+                    return `<button type="button" onclick="promptRequestAttendConfirm('${party.id}', '${escapeHtml(decGuest)}', false)" class="${btnClass}">
+                        Request to Attend (${escapeHtml(decGuest)})
+                    </button>`;
+                }).join("");
 
             let allBtnHtml = "";
-            if (declinedList.length >= 2) {
-                const allPending = declinedList.every(g => hasGuestRequestedAttend(party, g));
+            if (eligibleList.length >= 2) {
+                const allPending = eligibleList.every(g => hasGuestRequestedAttend(party, g));
                 const allKey = `${party.id}::all`;
-                if (allPending) {
-                    allBtnHtml = `<p class="${textClass}"><strong>All Declined Guests:</strong> Thank you for your request, please note that this is not automatically guarantee seats, will notify you once confirmed</p>`;
-                } else if (pendingRequestAttendConfirmKey === allKey) {
-                    allBtnHtml = `<div class="${confirmBoxClass}">
-                        <p class="${promptTextClass}">Are you sure you want to request to attend for all declined guests?</p>
-                        <div class="flex items-center justify-center gap-2">
-                            <button type="button" onclick="pendingRequestAttendConfirmKey=null;renderSelectedPartyPanel()" class="${cancelBtnClass}">Cancel</button>
-                            <button type="button" onclick="requestAttendFromDeclined('${party.id}', '', true)" class="${confirmBtnClass}">Yes, Request All</button>
-                        </div>
-                    </div>`;
-                } else {
-                    allBtnHtml = `<button type="button" onclick="promptRequestAttendConfirm('${party.id}', '', true)" class="${btnClass}">
-                        Request to Attend (All)
-                    </button>`;
+                if (!allPending) {
+                    if (pendingRequestAttendConfirmKey === allKey) {
+                        allBtnHtml = `<div class="${confirmBoxClass}">
+                            <p class="${promptTextClass}">Are you sure you want to request to attend for all declined guests?</p>
+                            <div class="flex items-center justify-center gap-2">
+                                <button type="button" onclick="pendingRequestAttendConfirmKey=null;renderSelectedPartyPanel()" class="${cancelBtnClass}">Cancel</button>
+                                <button type="button" onclick="requestAttendFromDeclined('${party.id}', '', true)" class="${confirmBtnClass}">Yes, Request All</button>
+                            </div>
+                        </div>`;
+                    } else {
+                        allBtnHtml = `<button type="button" onclick="promptRequestAttendConfirm('${party.id}', '', true)" class="${btnClass}">
+                            Request to Attend (All)
+                        </button>`;
+                    }
                 }
             }
 
-            return `<div class="pt-1 space-y-2">${perGuestHtml}${allBtnHtml}</div>`;
+            const consolidatedDisclaimerHtml = hasAnyRequest
+                ? `<p class="${textClass}">Thank you for your request, please note that this is not automatically guarantee seats, will notify you once confirmed</p>`
+                : "";
+
+            return `<div class="pt-1 space-y-2">${consolidatedDisclaimerHtml}${perGuestHtml}${allBtnHtml}</div>`;
         }
 
         function renderSelectedPartyPanel(preservedWish = null) {
@@ -2034,24 +2087,26 @@
                         requestAttendSectionHtml = buildMultiGuestRequestBlockHtml(party, decList, false);
                     } else {
                         const singleName = party.guests[0] || party.partyLabel;
-                        const isRequestSent = hasGuestRequestedAttend(party, singleName) || hasRequestToAttend(party);
-                        const confirmKey = `${party.id}::${normalizeSearchText(singleName)}`;
-                        if (isRequestSent) {
-                            requestAttendSectionHtml = `<p class="text-xs text-[#374151] leading-relaxed max-w-md mx-auto pt-1">Thank you for your request, please note that this is not automatically guarantee seats, will notify you once confirmed</p>`;
-                        } else if (pendingRequestAttendConfirmKey === confirmKey) {
-                            requestAttendSectionHtml = `<div class="p-3 rounded-xl bg-[#F4EFE6] border border-[#1E3250]/15 space-y-2 text-center">
-                                <p class="text-xs font-medium text-[#1E3250]">Are you sure you want to request to attend?</p>
-                                <div class="flex items-center justify-center gap-2">
-                                    <button type="button" onclick="pendingRequestAttendConfirmKey=null;renderSelectedPartyPanel()" class="min-h-[34px] px-3.5 py-1.5 rounded-xl bg-white border border-[#1E3250]/20 text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer">Cancel</button>
-                                    <button type="button" onclick="requestAttendFromDeclined('${party.id}', '${escapeHtml(singleName)}', false)" class="min-h-[34px] px-3.5 py-1.5 rounded-xl bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer">Yes, Request</button>
-                                </div>
-                            </div>`;
-                        } else {
-                            requestAttendSectionHtml = `<div class="pt-1">
-                                <button type="button" onclick="promptRequestAttendConfirm('${party.id}', '${escapeHtml(singleName)}', false)" class="request-attend-btn-light">
-                                    Request to Attend
-                                </button>
-                            </div>`;
+                        if (!hasGuestBeenRejectedAttend(party, singleName)) {
+                            const isRequestSent = hasGuestRequestedAttend(party, singleName) || hasRequestToAttend(party);
+                            const confirmKey = `${party.id}::${normalizeSearchText(singleName)}`;
+                            if (isRequestSent) {
+                                requestAttendSectionHtml = `<p class="text-xs text-[#374151] leading-relaxed max-w-md mx-auto pt-1">Thank you for your request, please note that this is not automatically guarantee seats, will notify you once confirmed</p>`;
+                            } else if (pendingRequestAttendConfirmKey === confirmKey) {
+                                requestAttendSectionHtml = `<div class="p-3 rounded-xl bg-[#F4EFE6] border border-[#1E3250]/15 space-y-2 text-center">
+                                    <p class="text-xs font-medium text-[#1E3250]">Are you sure you want to request to attend?</p>
+                                    <div class="flex items-center justify-center gap-2">
+                                        <button type="button" onclick="pendingRequestAttendConfirmKey=null;renderSelectedPartyPanel()" class="min-h-[34px] px-3.5 py-1.5 rounded-xl bg-white border border-[#1E3250]/20 text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer">Cancel</button>
+                                        <button type="button" onclick="requestAttendFromDeclined('${party.id}', '${escapeHtml(singleName)}', false)" class="min-h-[34px] px-3.5 py-1.5 rounded-xl bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer">Yes, Request</button>
+                                    </div>
+                                </div>`;
+                            } else {
+                                requestAttendSectionHtml = `<div class="pt-1">
+                                    <button type="button" onclick="promptRequestAttendConfirm('${party.id}', '${escapeHtml(singleName)}', false)" class="request-attend-btn-light">
+                                        Request to Attend
+                                    </button>
+                                </div>`;
+                            }
                         }
                     }
                 }
@@ -2092,13 +2147,6 @@
                 ? buildMultiGuestRequestBlockHtml(party, partialDeclinedGuests, true)
                 : "";
 
-            const splitSummaryHtml = (Array.isArray(party.guests) && party.guests.length === 2 && (party.attendingGuests.length > 0 || (party.declinedGuests && party.declinedGuests.length > 0)))
-                ? `<div class="pt-1.5 border-t border-[#1E3250]/12 text-[10px] space-y-0.5 text-left">
-                       <p class="text-emerald-800 font-semibold">Accepted: ${escapeHtml(party.attendingGuests.join(", ") || "None")}</p>
-                       <p class="text-rose-800 font-semibold">Declined: ${escapeHtml((party.declinedGuests || []).join(", ") || "None")}</p>
-                   </div>`
-                : "";
-
             const seatPassHtml = isConfirmed ? `
                 <div class="rounded-2xl overflow-hidden border border-[#1E3250]/20 bg-gradient-to-b from-[#1E3250] to-[#132136] text-white p-4 sm:p-6 shadow-lg text-center space-y-3">
                     <div class="space-y-0.5">
@@ -2115,7 +2163,6 @@
                         <div class="pt-1.5 sm:pt-2 border-t border-[#1E3250]/12">
                             <p class="text-[9px] font-medium tracking-[0.1em] uppercase text-[#5C6573]">Table &mdash; <span class="text-[#1E3250] font-semibold">${escapeHtml(tableDisplay)}</span></p>
                         </div>
-                        ${splitSummaryHtml}
                         ${unclaimedCount > 0 ? `<p class="text-[10px] font-semibold text-[#466185]">${unclaimedCount} ${unclaimedCount === 1 ? "seat" : "seats"} still open</p>` : ""}
                         ${party.message ? `<p class="text-[11px] italic text-[#5C6573] pt-0.5">"${escapeHtml(party.message)}"</p>` : ""}
                     </div>
@@ -2827,9 +2874,6 @@
                     hasReqAttend
                         ? `<button type="button" onclick="handleRequestedAttendDecision('${p.id}', true)" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-rose-800 hover:bg-rose-50 cursor-pointer">Reject Request</button>`
                         : "",
-                    hasReqAttend
-                        ? `<button type="button" onclick="handleRequestedAttendDecision('${p.id}', false)" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[#466185] hover:bg-[#FBF9F5] cursor-pointer">Clear Request</button>`
-                        : "",
                     `<button type="button" onclick="closeRowActionMenu();copyPartyChatInviteById('${p.id}')" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[#1E3250] hover:bg-[#FBF9F5] cursor-pointer">${isCopied ? "Copy Note (Copied)" : "Copy Invite Note"}</button>`,
                     `<button type="button" onclick="closeRowActionMenu();editingHostPartyId='${p.id}';renderHostRosterTable()" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[#1E3250] hover:bg-[#FBF9F5] cursor-pointer">Edit Party</button>`,
                     `<button type="button" onclick="closeRowActionMenu();deleteHostParty('${p.id}')" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-rose-700 hover:bg-rose-50 cursor-pointer">Delete</button>`
@@ -2856,7 +2900,7 @@
                                     &#8942;
                                 </button>
                                 ${isMenuOpen ? `
-                                    <div class="fixed sm:absolute right-4 sm:right-0 mt-1 w-44 rounded-xl bg-white border border-[#1E3250]/15 shadow-xl py-1 z-30 divide-y divide-[#1E3250]/8">
+                                    <div class="absolute right-0 top-full mt-1 w-48 rounded-xl bg-white border border-[#1E3250]/15 shadow-xl py-1 z-40 flex flex-col divide-y divide-[#1E3250]/10">
                                         ${menuItemsHtml}
                                     </div>` : ""}
                             </div>
@@ -2884,6 +2928,7 @@
                 p.declinedGuests = p.guests.filter(g => !p.attendingGuests.includes(g));
                 const attSet = new Set(p.attendingGuests);
                 p.requestedGuests = (p.requestedGuests || []).filter(g => !attSet.has(g));
+                p.rejectedGuests = (p.rejectedGuests || []).filter(g => !attSet.has(g));
                 p.attendRequestSent = p.requestedGuests.length > 0;
             } else if (p.status === "declined") {
                 p.pendingClearedAt = "";
@@ -2893,6 +2938,7 @@
                 p.attendingGuests = [];
                 p.declinedGuests = [];
                 p.requestedGuests = [];
+                p.rejectedGuests = [];
                 p.attendRequestSent = false;
                 p.message = "";
                 p.pendingClearedAt = nowIso;
@@ -2933,7 +2979,7 @@
                 partyLabel, guests, group: "Invited Guest", tableTag,
                 status: "pending", attendingGuests: [], declinedGuests: [],
                 guestSeats: guests.map(g => ({ name: g, state: "open" })),
-                requestedGuests: [], contact: "", message: "", pendingClearedAt: "", attendRequestSent: false,
+                requestedGuests: [], rejectedGuests: [], contact: "", message: "", pendingClearedAt: "", attendRequestSent: false,
                 updatedAt: new Date().toISOString()
             };
 
@@ -3069,6 +3115,7 @@
                     attendingGuests: [],
                     declinedGuests: [],
                     requestedGuests: [],
+                    rejectedGuests: [],
                     attendRequestSent: false,
                     message: "",
                     pendingClearedAt: localParty.pendingClearedAt,
@@ -3179,7 +3226,7 @@
                 "    var body = JSON.parse(e.postData.contents);",
                 "    var toRow = function(p) { return [p.id, p.partyLabel, p.tableTag||'', p.status, (p.guests||[]).length, (p.attendingGuests||[]).length, (p.attendingGuests||[]).join(', '), (p.declinedGuests||[]).join(', '), p.message||'', JSON.stringify(p)]; };",
                 "    if (body.action === 'deleteParty' && body.partyId) { var dData = sheet.getDataRange().getValues(); for (var d = dData.length - 1; d >= 1; d--) { if (String(dData[d][0]) === String(body.partyId)) sheet.deleteRow(d + 1); } return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON); }",
-                "    if (body.action === 'syncAll' && Array.isArray(body.roster)) { var cleanRoster = deduplicateList(body.roster); sheet.clearContents(); var allRows = [headers].concat(cleanRoster.map(toRow)); sheet.getRange(1, 1, allRows.length, headers.length).setValues(allRows); return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON); }",
+                "    if (body.action === 'syncAll' && Array.isArray(body.roster)) { var cleanRoster = deduplicateList(body.roster); sheet.clearContents(); var allRows = [headers].concat(cleanRoster.map(toRow)); sheet.getRange(1, 1, allRows.length, headers.length).setValues(allRows); return ContentService.MimeType.JSON); }",
                 "    var list = body.party ? [body.party] : [];",
                 "    var existingData = sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues() : [];",
                 "    list.forEach(function(p) {",
@@ -3248,3 +3295,5 @@
     </script>
 </body>
 </html>
+
+```

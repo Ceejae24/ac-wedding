@@ -21,7 +21,7 @@
     <link rel="icon" type="image/png" href="logo1.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest" defer onload="window.lucide && window.lucide.createIcons()"></script>
@@ -53,6 +53,13 @@
             overflow-x: hidden;
             scroll-behavior: smooth;
             -webkit-text-size-adjust: 100%;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="url"],
+        textarea {
+            font-family: 'Courier Prime', 'Courier New', Courier, monospace !important;
         }
 
         @media (max-width: 768px) {
@@ -482,6 +489,54 @@
             background: linear-gradient(180deg, #FFFFFF 0%, #FBF9F5 100%);
             border: 1px solid rgba(30, 50, 80, 0.16);
             box-shadow: 0 8px 24px rgba(30, 50, 80, 0.06), inset 0 0 0 3px #FFFFFF, inset 0 0 0 4px rgba(30, 50, 80, 0.09);
+        }
+
+        .request-attend-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 38px;
+            width: 100%;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: #FFFFFF;
+            border: 1px solid #FFFFFF;
+            color: #132136;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+            transition: background-color 0.2s ease, transform 0.15s ease;
+            white-space: nowrap;
+        }
+        .request-attend-btn:hover {
+            background: #EFF6FF;
+            transform: translateY(-1px);
+        }
+
+        .request-attend-btn-light {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            width: 100%;
+            padding: 10px 20px;
+            border-radius: 12px;
+            background: #1E3250;
+            border: 1px solid #1E3250;
+            color: #FFFFFF;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            white-space: nowrap;
+        }
+        .request-attend-btn-light:hover {
+            background: #132136;
         }
 
         /* TOAST */
@@ -992,7 +1047,29 @@
         const getPartySignature = p => `${normalizeSearchText(p.partyLabel)}|${(p.guests || []).map(normalizeSearchText).join(",")}`;
         const needsFollowUp = p => p.status === "pending" || (p.status === "confirmed" && getPartyUnclaimedSeatCount(p) > 0);
         const hasPartyNote = p => Boolean(String(p.message || "").trim());
-        const hasRequestToAttend = p => Boolean(p.attendRequestSent) || /request\s*to\s*attend|requested\s*to\s*attend/i.test(String(p.message || ""));
+
+        function parseRequestedGuestsFromText(msg) {
+            const matches = [];
+            const re = /request\s*to\s*attend\s*\(([^)]+)\)/gi;
+            let m;
+            while ((m = re.exec(String(msg || ""))) !== null) {
+                m[1].split(",").map(s => s.trim()).filter(Boolean).forEach(name => matches.push(name));
+            }
+            return matches;
+        }
+
+        function hasGuestRequestedAttend(party, guestName) {
+            const target = normalizeSearchText(guestName);
+            const reqList = Array.isArray(party.requestedGuests) ? party.requestedGuests : [];
+            if (reqList.some(g => normalizeSearchText(g) === target)) return true;
+            return parseRequestedGuestsFromText(party.message).some(g => normalizeSearchText(g) === target);
+        }
+
+        function hasRequestToAttend(p) {
+            const reqList = Array.isArray(p.requestedGuests) ? p.requestedGuests : [];
+            return reqList.length > 0;
+        }
+
         const hasPartialAttendance = p => {
             if (!Array.isArray(p.guests) || p.guests.length <= 1) return false;
             const decCount = getPartyDeclinedSeatCount(p);
@@ -1052,6 +1129,24 @@
             return [];
         }
 
+        function buildGuestSeatsMap(guests, status, attendingGuests, declinedGuests, existingGuestSeats) {
+            const attSet = new Set(attendingGuests || []);
+            const decSet = new Set(declinedGuests || []);
+            const prevMap = new Map();
+            if (Array.isArray(existingGuestSeats)) {
+                existingGuestSeats.forEach(item => {
+                    if (item && item.name) prevMap.set(normalizeSearchText(item.name), item.state);
+                });
+            }
+            return guests.map(g => {
+                let state = "open";
+                if (status === "declined" || decSet.has(g)) state = "decline";
+                else if (status === "confirmed" && attSet.has(g)) state = "attend";
+                else if (status === "pending" && prevMap.has(normalizeSearchText(g))) state = "open";
+                return { name: g, state };
+            });
+        }
+
         function normalizePartyRecord(p) {
             let guests = parseGuestArray(p.guests);
             if (!guests.length && p.partyLabel) guests = [String(p.partyLabel).trim()];
@@ -1093,6 +1188,11 @@
                 declinedGuests = declinedGuests.filter(g => guests.includes(g));
             }
 
+            const guestSeats = buildGuestSeatsMap(guests, status, attendingGuests, declinedGuests, p.guestSeats);
+            const parsedReq = parseGuestArray(p.requestedGuests);
+            const fromMsgReq = parseRequestedGuestsFromText(p.message || "");
+            const requestedGuests = Array.from(new Set([...parsedReq, ...fromMsgReq]));
+
             return {
                 ...p,
                 partyLabel: p.partyLabel || "Invited Guest",
@@ -1103,8 +1203,10 @@
                 guests,
                 attendingGuests,
                 declinedGuests,
+                guestSeats,
+                requestedGuests,
                 message: p.message || "",
-                attendRequestSent: Boolean(p.attendRequestSent) || /request\s*to\s*attend|requested\s*to\s*attend/i.test(String(p.message || ""))
+                attendRequestSent: requestedGuests.length > 0 || Boolean(p.attendRequestSent)
             };
         }
 
@@ -1130,8 +1232,19 @@
                     const prev = byKey.get(matchKey);
                     const prevTime = prev.updatedAt ? new Date(prev.updatedAt).getTime() : 0;
                     const currTime = p.updatedAt ? new Date(p.updatedAt).getTime() : 0;
+                    const mergedReq = Array.from(new Set([...(prev.requestedGuests || []), ...(p.requestedGuests || [])]));
                     if (rank(p.status) > rank(prev.status) || (rank(p.status) === rank(prev.status) && currTime >= prevTime)) {
-                        byKey.set(matchKey, { ...p, id: prev.id, tableTag: p.tableTag || prev.tableTag, message: p.message || prev.message, attendRequestSent: Boolean(p.attendRequestSent) || Boolean(prev.attendRequestSent) });
+                        byKey.set(matchKey, {
+                            ...p,
+                            id: prev.id,
+                            tableTag: p.tableTag || prev.tableTag,
+                            message: p.message || prev.message,
+                            requestedGuests: mergedReq,
+                            attendRequestSent: mergedReq.length > 0 || Boolean(p.attendRequestSent) || Boolean(prev.attendRequestSent)
+                        });
+                    } else {
+                        prev.requestedGuests = mergedReq;
+                        prev.attendRequestSent = mergedReq.length > 0 || Boolean(prev.attendRequestSent);
                     }
                 }
             });
@@ -1616,13 +1729,14 @@
 
         function initMemberDraftForParty(party) {
             const draft = {}, nameDraft = {};
-            const decSet = new Set(party.declinedGuests || []);
-            const attSet = new Set(party.attendingGuests || []);
-            party.guests.forEach((g, idx) => {
+            const seats = Array.isArray(party.guestSeats) && party.guestSeats.length === party.guests.length
+                ? party.guestSeats
+                : buildGuestSeatsMap(party.guests, party.status, party.attendingGuests, party.declinedGuests, []);
+
+            seats.forEach((entry, idx) => {
+                const g = party.guests[idx];
                 nameDraft[idx] = isUnnamedGuestLabel(g) ? "" : g;
-                if (party.status === "declined" || decSet.has(g)) draft[idx] = "decline";
-                else if (party.status === "confirmed") draft[idx] = attSet.has(g) ? "attend" : "open";
-                else draft[idx] = "open";
+                draft[idx] = entry.state || "open";
             });
             return { draft, nameDraft };
         }
@@ -1685,18 +1799,61 @@
         function requestAttendFromDeclined(partyId, guestName = "") {
             const party = rosterState.find(p => p.id === partyId);
             if (!party || isRsvpDeadlinePassed()) return;
-            const targetLabel = guestName || ((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests.join(", ") : party.partyLabel);
-            const reqTag = `Request to attend (${targetLabel})`;
-            if (!hasRequestToAttend(party)) {
+            const targets = guestName
+                ? [guestName]
+                : ((party.declinedGuests && party.declinedGuests.length) ? party.declinedGuests : [party.partyLabel]);
+
+            const reqSet = new Set(Array.isArray(party.requestedGuests) ? party.requestedGuests : []);
+            targets.forEach(name => {
+                if (!Array.from(reqSet).some(existing => normalizeSearchText(existing) === normalizeSearchText(name))) {
+                    reqSet.add(name);
+                }
+            });
+            party.requestedGuests = Array.from(reqSet);
+            party.attendRequestSent = party.requestedGuests.length > 0;
+
+            const reqTag = `Request to attend (${targets.join(", ")})`;
+            if (!String(party.message || "").toLowerCase().includes(reqTag.toLowerCase())) {
                 party.message = party.message ? `${party.message} • ${reqTag}` : reqTag;
             }
-            party.attendRequestSent = true;
+
             party.updatedAt = new Date().toISOString();
             saveRosterState();
             runSheetRequest({ action: "upsertParty", party }, null);
             if (hostUnlocked) refreshHostDashboardUi();
             renderSelectedPartyPanel();
             showToast("Request to attend sent");
+        }
+
+        function approveRequestedAttend(partyId) {
+            const p = rosterState.find(i => i.id === partyId);
+            if (!p) return;
+            const reqList = Array.isArray(p.requestedGuests) && p.requestedGuests.length ? p.requestedGuests : [...p.declinedGuests];
+            const reqNorms = new Set(reqList.map(normalizeSearchText));
+
+            const promoted = p.guests.filter(g => reqNorms.has(normalizeSearchText(g)));
+            const attSet = new Set(p.attendingGuests || []);
+            promoted.forEach(g => attSet.add(g));
+            if (!attSet.size && reqList.length) reqList.forEach(g => attSet.add(g));
+
+            p.attendingGuests = Array.from(attSet);
+            p.declinedGuests = p.guests.filter(g => !p.attendingGuests.includes(g));
+            p.requestedGuests = [];
+            p.attendRequestSent = false;
+            p.status = p.attendingGuests.length > 0 ? "confirmed" : p.status;
+            p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, p.guestSeats);
+            p.updatedAt = new Date().toISOString();
+
+            p.message = String(p.message || "")
+                .replace(/\s*•?\s*Request to attend\s*\([^)]*\)/gi, "")
+                .replace(/^\s*•\s*|\s*•\s*$/g, "")
+                .trim();
+
+            saveRosterState();
+            runSheetRequest({ action: "upsertParty", party: p }, null);
+            updateSmartStatusDockUi();
+            refreshHostDashboardUi();
+            showToast("Approved to attend");
         }
 
         function renderSelectedPartyPanel(preservedWish = null) {
@@ -1726,12 +1883,12 @@
                 const noteText = party.status === "declined"
                     ? "Declined &mdash; we will miss you and have noted your reply."
                     : "Concluded not coming &mdash; no RSVP was received by April 19, 2027.";
-                const isRequestSent = hasRequestToAttend(party);
+                const isRequestSent = hasGuestRequestedAttend(party, party.partyLabel) || hasRequestToAttend(party);
                 const requestAttendSectionHtml = (party.status === "declined" && !deadlinePassed)
                     ? (isRequestSent
                         ? `<p class="text-xs text-[#374151] leading-relaxed max-w-md mx-auto pt-1">Thank you for your request, please note that this is not automatically guarantee seats, will notify you once confirmed</p>`
                         : `<div class="pt-1">
-                               <button type="button" onclick="requestAttendFromDeclined('${party.id}')" class="min-h-[42px] w-full py-2.5 px-5 rounded-xl bg-[#1E3250] hover:bg-[#132136] text-white text-[10.5px] font-bold tracking-[0.16em] uppercase transition-colors cursor-pointer shadow-sm whitespace-nowrap">
+                               <button type="button" onclick="requestAttendFromDeclined('${party.id}')" class="request-attend-btn-light">
                                    Request to Attend
                                </button>
                            </div>`)
@@ -1769,15 +1926,16 @@
 
             const partialDeclinedGuests = (party.declinedGuests || []).filter(g => !party.attendingGuests.includes(g));
             const partialRequestAttendHtml = (!deadlinePassed && partialDeclinedGuests.length > 0)
-                ? (hasRequestToAttend(party)
-                    ? `<p class="text-xs text-sky-100 leading-relaxed pt-1">Thank you for your request, please note that this is not automatically guarantee seats, will notify you once confirmed</p>`
-                    : `<div class="pt-1 space-y-1.5">
-                           ${partialDeclinedGuests.map(decGuest => `
-                               <button type="button" onclick="requestAttendFromDeclined('${party.id}', '${escapeHtml(decGuest)}')" class="min-h-[36px] w-full py-2 px-3.5 rounded-xl bg-white/12 hover:bg-white/20 text-white text-[9.5px] sm:text-[10px] font-bold tracking-[0.14em] uppercase transition-colors cursor-pointer whitespace-nowrap">
-                                   Request to Attend (${escapeHtml(decGuest)})
-                               </button>
-                           `).join("")}
-                       </div>`)
+                ? `<div class="pt-1 space-y-2">
+                       ${partialDeclinedGuests.map(decGuest => {
+                           if (hasGuestRequestedAttend(party, decGuest)) {
+                               return `<p class="text-xs text-white leading-relaxed"><strong>${escapeHtml(decGuest)}:</strong> Thank you for your request, please note that this is not automatically guarantee seats, will notify you once confirmed</p>`;
+                           }
+                           return `<button type="button" onclick="requestAttendFromDeclined('${party.id}', '${escapeHtml(decGuest)}')" class="request-attend-btn">
+                               Request to Attend (${escapeHtml(decGuest)})
+                           </button>`;
+                       }).join("")}
+                   </div>`
                 : "";
 
             const seatPassHtml = isConfirmed ? `
@@ -1914,11 +2072,13 @@
             const lockedDeclinedSet = new Set(party.declinedGuests || []);
             const updatedGuests = party.guests.map((g, idx) => getResolvedGuestName(party, idx));
             const attending = [], declined = [];
+            const nextGuestSeats = [];
             let hasNewDecline = false;
 
             updatedGuests.forEach((resolvedName, idx) => {
                 const wasAlreadyLocked = lockedDeclinedSet.has(party.guests[idx]) || lockedDeclinedSet.has(resolvedName);
                 const choice = wasAlreadyLocked ? "decline" : (memberAttendanceDraft[idx] || "open");
+                nextGuestSeats.push({ name: resolvedName, state: choice });
                 if (choice === "decline") {
                     if (!wasAlreadyLocked) hasNewDecline = true;
                     declined.push(resolvedName);
@@ -1949,6 +2109,7 @@
             party.guests = updatedGuests;
             party.attendingGuests = attending;
             party.declinedGuests = declined;
+            party.guestSeats = nextGuestSeats;
             party.message = message;
             party.status = attending.length > 0 ? "confirmed" : "declined";
             party.updatedAt = new Date().toISOString();
@@ -1965,7 +2126,7 @@
             showToast(party.status === "confirmed" ? "RSVP saved! Your pass is ready below." : "Decline saved.");
         }
 
-        /* SEAT PASS GENERATOR (MINIMALIST MAFIA INVITATION) */
+        /* SEAT PASS GENERATOR (MINIMALIST MAFIA INVITATION - ALL WHITE TEXT) */
         function closeGallerySaveModal() {
             batchPassQueue = [];
             batchPassTotal = 0;
@@ -1974,7 +2135,7 @@
 
         function drawCornerMarks(ctx, x1, y1, x2, y2, len = 24) {
             ctx.save();
-            ctx.strokeStyle = "rgba(218, 198, 160, 0.72)";
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
             ctx.lineWidth = 2.5;
             ctx.beginPath();
             ctx.moveTo(x1, y1 + len); ctx.lineTo(x1, y1); ctx.lineTo(x1 + len, y1);
@@ -2010,33 +2171,33 @@
             ctx.roundRect ? ctx.roundRect(72, 78, 936, 1194, 24) : ctx.rect(72, 78, 936, 1194);
             ctx.fill();
 
-            ctx.strokeStyle = "rgba(218, 198, 160, 0.24)";
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
             ctx.lineWidth = 1.5;
             ctx.strokeRect(104, 110, 872, 1130);
             drawCornerMarks(ctx, 104, 110, 976, 1240, 26);
 
             ctx.textAlign = "center";
 
-            ctx.fillStyle = "#CBB58D";
+            ctx.fillStyle = "#FFFFFF";
             ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText("AC RESERVE", 540, 200);
 
-            ctx.fillStyle = "#F7F3EA";
+            ctx.fillStyle = "#FFFFFF";
             ctx.font = "600 84px 'Cormorant Garamond', Georgia, serif";
             ctx.fillText("Adrian & Cristine", 540, 304);
 
-            ctx.fillStyle = "#9BA3B0";
+            ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
             ctx.font = "600 21px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText("JUNE 19, 2027", 540, 368);
 
-            ctx.strokeStyle = "rgba(218, 198, 160, 0.22)";
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(250, 422);
             ctx.lineTo(830, 422);
             ctx.stroke();
 
-            ctx.fillStyle = "#CBB58D";
+            ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
             ctx.font = "700 20px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText("GUEST", 540, 496);
 
@@ -2044,27 +2205,27 @@
             ctx.font = "600 68px 'Cormorant Garamond', Georgia, serif";
             ctx.fillText(ticketHolder, 540, 578);
 
-            ctx.fillStyle = "#B7BEC9";
+            ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
             ctx.font = "600 21px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText(`Table: ${formatTableDisplay(party.tableTag)}`, 540, 642);
 
-            ctx.strokeStyle = "rgba(218, 198, 160, 0.22)";
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(250, 696);
             ctx.lineTo(830, 696);
             ctx.stroke();
 
-            ctx.fillStyle = "#EFE9DC";
+            ctx.fillStyle = "#FFFFFF";
             ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText("2:00 PM CEREMONY — MALATE CHURCH", 540, 768);
             ctx.fillText("5:00 PM RECEPTION — PCA COMPLEX, PACO, MANILA", 540, 814);
 
-            ctx.fillStyle = "#CBB58D";
+            ctx.fillStyle = "#FFFFFF";
             ctx.font = "italic 29px 'Cormorant Garamond', Georgia, serif";
             ctx.fillText("show this ticket upon arrival in reception venue", 540, 965);
 
-            ctx.fillStyle = "#7D8592";
+            ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
             ctx.font = "600 18px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText("ADRIAN & CRISTINE  •  OFFICIAL ENTRY", 540, 1175);
 
@@ -2464,6 +2625,7 @@
                 const isCopied = copiedInviteIds.has(String(p.id));
                 const isPartial = hasPartialAttendance(p);
                 const hasNote = hasPartyNote(p);
+                const hasReqAttend = hasRequestToAttend(p);
 
                 let badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px] uppercase">Pending (${p.guests.length})</span>`;
                 if (p.status === "confirmed") {
@@ -2474,11 +2636,17 @@
                     badge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] uppercase">Declined (${p.guests.length})</span>`;
                 }
 
+                const reqNamesText = (p.requestedGuests && p.requestedGuests.length) ? ` (${p.requestedGuests.join(", ")})` : "";
                 const extraBadges = [
+                    hasReqAttend ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold text-[9.5px] uppercase">Request to Attend${escapeHtml(reqNamesText)}</span>` : "",
                     isPartial ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold text-[9.5px] uppercase">Partial</span>` : "",
                     hasNote ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[9.5px] uppercase">Has Note</span>` : "",
                     isCopied ? `<span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold text-[9.5px] uppercase">Note Copied</span>` : ""
                 ].filter(Boolean).join(" ");
+
+                const approveBtnHtml = hasReqAttend
+                    ? `<button type="button" onclick="approveRequestedAttend('${p.id}')" title="Move requested guest(s) to Attend" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold uppercase cursor-pointer">Approve</button>`
+                    : "";
 
                 return `
                     <tr class="${hasUnclaimed ? "bg-sky-50/50 hover:bg-sky-50/80" : "hover:bg-[#FBF9F5]"}">
@@ -2495,6 +2663,7 @@
                             ${extraBadges ? `<div class="flex flex-wrap items-center gap-1 mt-1">${extraBadges}</div>` : ""}
                         </td>
                         <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                            ${approveBtnHtml}
                             <button type="button" onclick="copyPartyChatInviteById('${p.id}')" title="Copy Messenger / Viber Invite Note" class="px-2.5 py-1 rounded-lg ${isCopied ? "bg-teal-700 hover:bg-teal-800" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10px] font-bold uppercase cursor-pointer">${isCopied ? "Copied" : "Copy"}</button>
                             <button type="button" onclick="editingHostPartyId='${p.id}';renderHostRosterTable()" class="px-2.5 py-1 rounded-lg bg-[#F4EFE6] text-[#1E3250] hover:bg-[#1E3250] hover:text-white text-[10px] font-bold uppercase cursor-pointer">Edit</button>
                             <button type="button" onclick="deleteHostParty('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white text-[10px] font-bold uppercase cursor-pointer">Del</button>
@@ -2517,13 +2686,17 @@
                 p.attendingGuests = p.attendingGuests.filter(g => p.guests.includes(g));
                 if (!p.attendingGuests.length) p.attendingGuests = [...p.guests];
                 p.declinedGuests = p.guests.filter(g => !p.attendingGuests.includes(g));
-                p.attendRequestSent = false;
+                const attSet = new Set(p.attendingGuests);
+                p.requestedGuests = (p.requestedGuests || []).filter(g => !attSet.has(g));
+                p.attendRequestSent = p.requestedGuests.length > 0;
             } else if (p.status === "declined") {
                 p.attendingGuests = []; p.declinedGuests = [...p.guests];
             } else {
                 p.attendingGuests = []; p.declinedGuests = [];
-                p.attendRequestSent = false;
+                p.requestedGuests = []; p.attendRequestSent = false;
             }
+
+            p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, []);
 
             editingHostPartyId = null;
             rosterState = deduplicateRosterArray(rosterState);
@@ -2551,7 +2724,9 @@
                 id: "p-" + String(Date.now()).slice(-6),
                 partyLabel, guests, group: "Invited Guest", tableTag,
                 status: "pending", attendingGuests: [], declinedGuests: [],
-                contact: "", message: "", attendRequestSent: false, updatedAt: new Date().toISOString()
+                guestSeats: guests.map(g => ({ name: g, state: "open" })),
+                requestedGuests: [], contact: "", message: "", attendRequestSent: false,
+                updatedAt: new Date().toISOString()
             };
 
             rosterState.unshift(newParty);
@@ -2578,14 +2753,14 @@
         }
 
         function exportRsvpCsv() {
-            const headers = ["Party ID", "Party Name", "Group", "Table", "Status", "Reserved Seats", "Confirmed Seats", "Unclaimed Seats", "Declined Seats", "Attending Guests", "Declined Guests", "Message", "Note Copied"];
+            const headers = ["Party ID", "Party Name", "Group", "Table", "Status", "Reserved Seats", "Confirmed Seats", "Unclaimed Seats", "Declined Seats", "Attending Guests", "Declined Guests", "Requested Guests", "Message", "Note Copied"];
             const csvCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
             const rows = rosterState.map(p => [
                 p.id, p.partyLabel, p.group || "", p.tableTag || "", p.status, p.guests.length,
                 p.status === "confirmed" ? p.attendingGuests.length : 0,
                 getPartyUnclaimedSeatCount(p), getPartyDeclinedSeatCount(p),
-                p.attendingGuests.join("; "), p.declinedGuests.join("; "), p.message || "",
-                copiedInviteIds.has(String(p.id)) ? "Yes" : "No"
+                p.attendingGuests.join("; "), p.declinedGuests.join("; "), (p.requestedGuests || []).join("; "),
+                p.message || "", copiedInviteIds.has(String(p.id)) ? "Yes" : "No"
             ].map(csvCell).join(","));
 
             const url = URL.createObjectURL(new Blob(["\uFEFF" + [headers.map(csvCell).join(","), ...rows].join("\r\n")], { type: "text/csv;charset=utf-8;" }));

@@ -723,7 +723,7 @@
                 <div id="selectedPartyPanel" class="hidden"></div>
             </div>
 
-            <!-- TAB 2: VENUES & DATE (1/2 & 1/2 SPLIT + FULL-WIDTH BUTTONS) -->
+            <!-- TAB 2: VENUES & DATE -->
             <div id="venuesDateView" class="hidden p-4 sm:p-6">
                 <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 sm:p-6 shadow-sm text-center space-y-4">
                     <div class="text-center space-y-0.5">
@@ -807,12 +807,15 @@
                     <div id="hostStatsCardsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5"></div>
 
                     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 space-y-3">
-                        <div>
-                            <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Personal 1-Tap Guest Link Generator</h4>
-                            <p class="text-[11px] text-[#5C6573] mt-0.5">Select a guest party to copy their cache-busted direct link or Messenger / Viber invite note.</p>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Personal 1-Tap Guest Link Generator</h4>
+                                <p class="text-[11px] text-[#5C6573] mt-0.5">Select a guest party to copy their cache-busted direct link or Messenger / Viber invite note.</p>
+                            </div>
+                            <span id="selectedPartyCopyStatus" class="px-2.5 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase bg-[#EFEAE1] text-[#5C6573]">Note Not Copied</span>
                         </div>
                         <div class="flex flex-col sm:flex-row gap-2">
-                            <select id="hostInvitePartySelect" class="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250] font-medium"></select>
+                            <select id="hostInvitePartySelect" onchange="updateSelectedPartyCopyStatus()" class="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250] font-medium"></select>
                             <button type="button" onclick="copySelectedPartyLink()" class="min-h-[42px] py-2 px-4 rounded-xl bg-[#F4EFE6] text-[#1E3250] border border-[#1E3250]/20 text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#1E3250] hover:text-white transition-colors cursor-pointer whitespace-nowrap">
                                 Copy Link
                             </button>
@@ -838,6 +841,20 @@
                                 <button type="button" onclick="exportRsvpCsv()" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#1E3250] hover:text-white transition-colors cursor-pointer">Export CSV</button>
                                 <button type="button" onclick="printMasterSeatingList()" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#132136] transition-colors cursor-pointer">Print Seating List</button>
                             </div>
+                        </div>
+
+                        <!-- Quick Host Filters -->
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <span class="text-[9.5px] font-bold tracking-[0.16em] uppercase text-[#5C6573] mr-1">Quick Filters:</span>
+                            <button type="button" id="quickFilterHasNoteBtn" onclick="toggleQuickHostFilter('hasNote')" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
+                                Has Note (<span id="quickCountHasNote">0</span>)
+                            </button>
+                            <button type="button" id="quickFilterPartialBtn" onclick="toggleQuickHostFilter('partial')" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
+                                Partial Seats (<span id="quickCountPartial">0</span>)
+                            </button>
+                            <button type="button" id="quickFilterCopiedBtn" onclick="toggleQuickHostFilter('copied')" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
+                                Note Copied (<span id="quickCountCopied">0</span>)
+                            </button>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-[#1E3250]/10">
@@ -929,7 +946,8 @@
             WEBHOOK: "ac_wedding_webhook_v3",
             VIDEO: "ac_wedding_video_v4",
             VENUES: "ac_wedding_venues_v3",
-            MY_PARTY: "ac_wedding_my_party_v1"
+            MY_PARTY: "ac_wedding_my_party_v1",
+            COPIED_INVITES: "ac_wedding_copied_invites_v1"
         };
 
         const HOST_PASSCODE = "06202016";
@@ -947,6 +965,7 @@
         const DEFAULT_VIDEO_CONFIG = { type: "youtube", youtubeId: "sdcPIzZUryA", mp4Url: "" };
 
         let rosterState = [];
+        let copiedInviteIds = new Set();
         let isInitialSyncLoading = true;
         let selectedPartyId = null;
         let rememberedPartyId = "";
@@ -958,6 +977,7 @@
         let editingHostPartyId = null;
         let hostStatusFilter = "all";
         let hostTableFilter = "";
+        let hostQuickFilter = "";
         let hostActiveTab = "rsvp";
         let hostUnlocked = false;
         let lastSyncedAt = null;
@@ -980,6 +1000,36 @@
         const escapeHtml = str => String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
         const getPartySignature = p => `${normalizeSearchText(p.partyLabel)}|${(p.guests || []).map(normalizeSearchText).join(",")}`;
         const needsFollowUp = p => p.status === "pending" || (p.status === "confirmed" && getPartyUnclaimedSeatCount(p) > 0);
+        const hasPartyNote = p => Boolean(String(p.message || "").trim());
+        const hasPartialAttendance = p => {
+            if (!Array.isArray(p.guests) || p.guests.length <= 1) return false;
+            const decCount = getPartyDeclinedSeatCount(p);
+            const unclaimed = getPartyUnclaimedSeatCount(p);
+            const attCount = p.status === "confirmed" ? p.attendingGuests.length : 0;
+            return (attCount > 0 && (decCount > 0 || unclaimed > 0)) || (decCount > 0 && decCount < p.guests.length);
+        };
+
+        function loadCopiedInvites() {
+            try {
+                const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.COPIED_INVITES) || "[]");
+                copiedInviteIds = new Set(Array.isArray(arr) ? arr.map(String) : []);
+            } catch (e) {
+                copiedInviteIds = new Set();
+            }
+        }
+
+        function markInviteNoteCopied(partyId) {
+            if (!partyId) return;
+            copiedInviteIds.add(String(partyId));
+            try {
+                localStorage.setItem(STORAGE_KEYS.COPIED_INVITES, JSON.stringify(Array.from(copiedInviteIds)));
+            } catch (e) {}
+            if (hostUnlocked) {
+                updateQuickFilterCountsAndStyles();
+                updateSelectedPartyCopyStatus();
+                renderHostRosterTable();
+            }
+        }
 
         function refreshIcons() {
             if (window.lucide) window.lucide.createIcons();
@@ -992,8 +1042,11 @@
             }`;
         }
 
-        function copyTextSafe(text, successMsg) {
-            const done = () => successMsg && showToast(successMsg);
+        function copyTextSafe(text, successMsg, copiedPartyId = null) {
+            const done = () => {
+                if (copiedPartyId) markInviteNoteCopied(copiedPartyId);
+                if (successMsg) showToast(successMsg);
+            };
             if (navigator.clipboard?.writeText) {
                 navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
             } else {
@@ -1207,6 +1260,7 @@
         }
 
         function loadState() {
+            loadCopiedInvites();
             try { rememberedPartyId = (localStorage.getItem(STORAGE_KEYS.MY_PARTY) || "").trim(); } catch (e) {}
             try {
                 const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROSTER) || "[]");
@@ -1228,7 +1282,7 @@
             if (urlInvite) rememberedPartyId = urlInvite;
 
             applyVenueConfigToUi();
-            updateCountdown();
+            updateSmartStatusDockUi();
         }
 
         function saveRosterState() {
@@ -2022,9 +2076,55 @@
             renderSyncStatusBadge();
         }
 
+        function updateQuickFilterCountsAndStyles() {
+            const hasNoteCount = rosterState.filter(hasPartyNote).length;
+            const partialCount = rosterState.filter(hasPartialAttendance).length;
+            const copiedCount = rosterState.filter(p => copiedInviteIds.has(String(p.id))).length;
+
+            const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+            setText("quickCountHasNote", hasNoteCount);
+            setText("quickCountPartial", partialCount);
+            setText("quickCountCopied", copiedCount);
+
+            const items = [
+                { key: "hasNote", id: "quickFilterHasNoteBtn" },
+                { key: "partial", id: "quickFilterPartialBtn" },
+                { key: "copied", id: "quickFilterCopiedBtn" }
+            ];
+            items.forEach(({ key, id }) => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                const active = hostQuickFilter === key;
+                btn.className = `min-h-[32px] px-3 py-1 rounded-full border text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer ${
+                    active
+                        ? "bg-[#1E3250] text-white border-[#1E3250]"
+                        : "border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] hover:bg-[#F4EFE6]"
+                }`;
+            });
+        }
+
+        function toggleQuickHostFilter(key) {
+            hostQuickFilter = hostQuickFilter === key ? "" : key;
+            updateQuickFilterCountsAndStyles();
+            renderHostRosterTable();
+        }
+
+        function updateSelectedPartyCopyStatus() {
+            const selId = String(document.getElementById("hostInvitePartySelect")?.value || "");
+            const badge = document.getElementById("selectedPartyCopyStatus");
+            if (!badge) return;
+            const isCopied = Boolean(selId && copiedInviteIds.has(selId));
+            badge.textContent = isCopied ? "Note Copied" : "Note Not Copied";
+            badge.className = `px-2.5 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase ${
+                isCopied ? "bg-emerald-100 text-emerald-800" : "bg-[#EFEAE1] text-[#5C6573]"
+            }`;
+        }
+
         function refreshHostDashboardUi() {
             populateHostPartySelect();
             populateHostTableFilterSelect();
+            updateQuickFilterCountsAndStyles();
+            updateSelectedPartyCopyStatus();
             renderHostStats();
             renderTableHeadcountSummary();
             renderHostRosterTable();
@@ -2032,10 +2132,12 @@
 
         function resetAllHostFilters() {
             hostTableFilter = "";
+            hostQuickFilter = "";
             const searchEl = document.getElementById("hostRosterFilter");
             const tableSel = document.getElementById("hostTableSelectFilter");
             if (searchEl) searchEl.value = "";
             if (tableSel) tableSel.value = "";
+            updateQuickFilterCountsAndStyles();
             setHostStatusFilter("all");
             renderTableHeadcountSummary();
         }
@@ -2201,7 +2303,7 @@
 
         function renderHostRosterTable() {
             const searchVal = (document.getElementById("hostRosterFilter")?.value || "").trim();
-            document.getElementById("resetHostFiltersBtn")?.classList.toggle("hidden", hostStatusFilter === "all" && !hostTableFilter && !searchVal);
+            document.getElementById("resetHostFiltersBtn")?.classList.toggle("hidden", hostStatusFilter === "all" && !hostTableFilter && !hostQuickFilter && !searchVal);
 
             const tbody = document.getElementById("hostRosterTbody");
             if (!tbody) return;
@@ -2214,6 +2316,9 @@
                 if (hostStatusFilter === "followup" && !needsFollowUp(p)) return false;
                 if (hostStatusFilter === "declined" && p.status !== "declined" && decCount === 0) return false;
                 if (hostTableFilter && (String(p.tableTag || "").trim() || "Unassigned") !== hostTableFilter) return false;
+                if (hostQuickFilter === "hasNote" && !hasPartyNote(p)) return false;
+                if (hostQuickFilter === "partial" && !hasPartialAttendance(p)) return false;
+                if (hostQuickFilter === "copied" && !copiedInviteIds.has(String(p.id))) return false;
                 return !q || normalizeSearchText([p.partyLabel, p.guests.join(" "), p.tableTag || "", p.message || ""].join(" ")).includes(q);
             });
 
@@ -2250,6 +2355,9 @@
                 const decCount = getPartyDeclinedSeatCount(p);
                 const unclaimedCount = getPartyUnclaimedSeatCount(p);
                 const hasUnclaimed = p.status === "confirmed" && unclaimedCount > 0;
+                const isCopied = copiedInviteIds.has(String(p.id));
+                const isPartial = hasPartialAttendance(p);
+                const hasNote = hasPartyNote(p);
 
                 let badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px] uppercase">Pending (${p.guests.length})</span>`;
                 if (p.status === "confirmed") {
@@ -2260,6 +2368,12 @@
                     badge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] uppercase">Declined (${p.guests.length})</span>`;
                 }
 
+                const extraBadges = [
+                    isPartial ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold text-[9.5px] uppercase">Partial</span>` : "",
+                    hasNote ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[9.5px] uppercase">Has Note</span>` : "",
+                    isCopied ? `<span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold text-[9.5px] uppercase">Note Copied</span>` : ""
+                ].filter(Boolean).join(" ");
+
                 return `
                     <tr class="${hasUnclaimed ? "bg-sky-50/50 hover:bg-sky-50/80" : "hover:bg-[#FBF9F5]"}">
                         <td class="py-2.5 px-3">
@@ -2267,12 +2381,15 @@
                             <p class="text-[11px] text-[#5C6573]">${p.guests.map(escapeHtml).join(", ")}</p>
                             ${hasUnclaimed ? `<p class="text-[10.5px] font-semibold text-[#466185] mt-0.5">Unclaimed: ${unclaimedCount} ${unclaimedCount === 1 ? "seat" : "seats"} open</p>` : ""}
                             ${decCount > 0 && p.declinedGuests.length > 0 && p.status !== "declined" ? `<p class="text-[10.5px] text-rose-700 mt-0.5">Declined: ${p.declinedGuests.map(escapeHtml).join(", ")}</p>` : ""}
-                            ${p.message ? `<p class="text-[11px] italic text-[#466185] mt-0.5">"${escapeHtml(p.message)}"</p>` : ""}
+                            ${hasNote ? `<p class="text-[11px] italic text-[#466185] mt-0.5">"${escapeHtml(p.message)}"</p>` : ""}
                         </td>
                         <td class="py-2.5 px-3 font-medium text-[#1E3250] whitespace-nowrap">${escapeHtml(p.tableTag || "—")}</td>
-                        <td class="py-2.5 px-3 whitespace-nowrap">${badge}</td>
+                        <td class="py-2.5 px-3">
+                            <div class="flex flex-wrap items-center gap-1">${badge}</div>
+                            ${extraBadges ? `<div class="flex flex-wrap items-center gap-1 mt-1">${extraBadges}</div>` : ""}
+                        </td>
                         <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
-                            <button type="button" onclick="copyPartyChatInviteById('${p.id}')" title="Copy Messenger / Viber Invite Note" class="px-2.5 py-1 rounded-lg bg-[#1E3250] text-white hover:bg-[#132136] text-[10px] font-bold uppercase cursor-pointer">Copy</button>
+                            <button type="button" onclick="copyPartyChatInviteById('${p.id}')" title="Copy Messenger / Viber Invite Note" class="px-2.5 py-1 rounded-lg ${isCopied ? "bg-teal-700 hover:bg-teal-800" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10px] font-bold uppercase cursor-pointer">${isCopied ? "Copied" : "Copy"}</button>
                             <button type="button" onclick="editingHostPartyId='${p.id}';renderHostRosterTable()" class="px-2.5 py-1 rounded-lg bg-[#F4EFE6] text-[#1E3250] hover:bg-[#1E3250] hover:text-white text-[10px] font-bold uppercase cursor-pointer">Edit</button>
                             <button type="button" onclick="deleteHostParty('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white text-[10px] font-bold uppercase cursor-pointer">Del</button>
                         </td>
@@ -2344,6 +2461,8 @@
             const idx = rosterState.findIndex(p => p.id === partyId);
             if (idx === -1 || !confirm(`Remove "${rosterState[idx].partyLabel}" permanently?`)) return;
             rosterState.splice(idx, 1);
+            copiedInviteIds.delete(String(partyId));
+            try { localStorage.setItem(STORAGE_KEYS.COPIED_INVITES, JSON.stringify(Array.from(copiedInviteIds))); } catch (e) {}
             saveRosterState();
             runSheetRequest({ action: "deleteParty", partyId }, null);
             refreshHostDashboardUi();
@@ -2351,13 +2470,14 @@
         }
 
         function exportRsvpCsv() {
-            const headers = ["Party ID", "Party Name", "Group", "Table", "Status", "Reserved Seats", "Confirmed Seats", "Unclaimed Seats", "Declined Seats", "Attending Guests", "Declined Guests", "Message"];
+            const headers = ["Party ID", "Party Name", "Group", "Table", "Status", "Reserved Seats", "Confirmed Seats", "Unclaimed Seats", "Declined Seats", "Attending Guests", "Declined Guests", "Message", "Note Copied"];
             const csvCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
             const rows = rosterState.map(p => [
                 p.id, p.partyLabel, p.group || "", p.tableTag || "", p.status, p.guests.length,
                 p.status === "confirmed" ? p.attendingGuests.length : 0,
                 getPartyUnclaimedSeatCount(p), getPartyDeclinedSeatCount(p),
-                p.attendingGuests.join("; "), p.declinedGuests.join("; "), p.message || ""
+                p.attendingGuests.join("; "), p.declinedGuests.join("; "), p.message || "",
+                copiedInviteIds.has(String(p.id)) ? "Yes" : "No"
             ].map(csvCell).join(","));
 
             const url = URL.createObjectURL(new Blob(["\uFEFF" + [headers.map(csvCell).join(","), ...rows].join("\r\n")], { type: "text/csv;charset=utf-8;" }));
@@ -2400,7 +2520,13 @@
         function populateHostPartySelect() {
             const sel = document.getElementById("hostInvitePartySelect");
             if (!sel) return;
-            sel.innerHTML = rosterState.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.partyLabel)} (${p.guests.length} ${p.guests.length === 1 ? "seat" : "seats"})</option>`).join("");
+            const prevVal = sel.value;
+            sel.innerHTML = rosterState.map(p => {
+                const copiedTag = copiedInviteIds.has(String(p.id)) ? " ✓ Copied" : "";
+                return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.partyLabel)} (${p.guests.length} ${p.guests.length === 1 ? "seat" : "seats"})${escapeHtml(copiedTag)}</option>`;
+            }).join("");
+            if (prevVal && rosterState.some(p => p.id === prevVal)) sel.value = prevVal;
+            updateSelectedPartyCopyStatus();
         }
 
         function getDirectPartyUrl(partyId) {
@@ -2414,7 +2540,7 @@
 
         function copySelectedPartyLink() {
             const val = document.getElementById("hostInvitePartySelect")?.value;
-            if (val) copyTextSafe(getDirectPartyUrl(val), "Direct link copied");
+            if (val) copyTextSafe(getDirectPartyUrl(val), "Direct link copied", val);
         }
 
         function copySelectedPartyChatInvite() {
@@ -2424,7 +2550,7 @@
 
         function copyPartyChatInviteById(partyId) {
             const party = rosterState.find(p => p.id === partyId);
-            if (party) copyTextSafe(buildPartyChatInviteNote(party), `Copied invite note for ${party.partyLabel}`);
+            if (party) copyTextSafe(buildPartyChatInviteNote(party), `Copied invite note for ${party.partyLabel}`, party.id);
         }
 
         function saveWebhookUrl() {

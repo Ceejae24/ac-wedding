@@ -1,16 +1,3 @@
-Here is the complete, cleaned-up `index.html` with only those request/menu/pass-card updates applied and everything else preserved intact.
-
-### What Was Updated
-
-* **Hide Request Button After Rejection:** Added `rejectedGuests` tracking and `hasGuestBeenRejectedAttend` so once a host rejects a guest's request (such as Jann Dela Paz), the thoughtful message stays visible and the `Request to Attend` button no longer appears for that rejected guest.
-
-
-* **Removed `Clear Request` from 3-Dot Menu:** Cleaned up `menuItemsHtml` in `renderHostRosterTable()` so pending requests show `Approve Request` and `Reject Request` without a `Clear Request` button.
-* **Consolidated Disclaimer, Clean Pass Card & Vertical 3-Dot Menu:** Kept the single consolidated disclaimer for multi-guest requests, removed the `Accepted:` / `Declined:` lines from inside the white pass card box, and kept the `⋮` dropdown positioned cleanly below its button.
-
-### Complete Updated `index.html`
-
-```html
 <!-- Adrian & Cristine — June 19, 2027 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -3295,5 +3282,3 @@ Here is the complete, cleaned-up `index.html` with only those request/menu/pass-
     </script>
 </body>
 </html>
-
-```

@@ -826,13 +826,13 @@
 
                         <div class="flex flex-wrap items-center gap-2 pt-1">
                             <span class="text-[9.5px] font-bold tracking-[0.16em] uppercase text-[#5C6573] mr-1">Quick Filters:</span>
-                            <button type="button" id="quickFilterHasNoteBtn" onclick="toggleQuickHostFilter('hasNote')" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
+                            <button type="button" id="quickFilterHasNoteBtn" onclick="applyHostFilters({ quick: 'hasNote' })" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
                                 Has Note (<span id="quickCountHasNote">0</span>)
                             </button>
-                            <button type="button" id="quickFilterPartialBtn" onclick="toggleQuickHostFilter('partial')" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
+                            <button type="button" id="quickFilterPartialBtn" onclick="applyHostFilters({ quick: 'partial' })" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
                                 Partial Seats (<span id="quickCountPartial">0</span>)
                             </button>
-                            <button type="button" id="quickFilterCopiedBtn" onclick="toggleQuickHostFilter('copied')" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
+                            <button type="button" id="quickFilterCopiedBtn" onclick="applyHostFilters({ quick: 'copied' })" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
                                 Note Copied (<span id="quickCountCopied">0</span>)
                             </button>
                         </div>
@@ -1781,6 +1781,7 @@
             const anyNewDeclining = party.guests.some((g, idx) => !lockedDeclinedSet.has(g) && memberAttendanceDraft[idx] === "decline");
             const draftAttendingCount = party.guests.filter((_, idx) => memberAttendanceDraft[idx] === "attend").length;
             const draftOpenCount = party.guests.filter((g, idx) => !lockedDeclinedSet.has(g) && (memberAttendanceDraft[idx] || "open") === "open").length;
+            const draftDeclinedCount = party.guests.filter((g, idx) => lockedDeclinedSet.has(g) || memberAttendanceDraft[idx] === "decline").length;
             const showDeclineWarning = pendingDeclineConfirmPartyId === party.id && anyNewDeclining;
 
             const rsvpFormHtml = showRsvpForm ? `
@@ -1824,8 +1825,11 @@
                         <textarea id="partyWishInput" rows="2" placeholder="${allDeclining ? "Sending our warmest wishes..." : "Write a short note..."}" class="w-full px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-sm text-center text-[#1F242D] focus:outline-none focus:border-[#1E3250] focus:bg-white">${escapeHtml(wishValue)}</textarea>
                     </div>
 
-                    <p class="text-[10.5px] sm:text-[11px] font-semibold text-[#466185]">${draftAttendingCount} attending &bull; ${draftOpenCount} open &bull; Reply by April 19, 2027</p>
-                    <p class="text-[10.5px] text-[#5C6573] leading-snug max-w-md mx-auto">No RSVP after April 19, 2027 means we will conclude you are not coming.</p>
+                    <p class="text-[10.5px] sm:text-[11px] font-semibold text-[#466185]">${draftAttendingCount} attending &bull; ${draftOpenCount} open &bull; ${draftDeclinedCount} declined</p>
+
+                    ${draftDeclinedCount > 0 && !showDeclineWarning ? `
+                        <p class="text-[10.5px] text-rose-700 leading-snug max-w-md mx-auto">Declined seats lock once saved and cannot be edited online.</p>
+                    ` : ""}
 
                     ${formValidationNotice ? `<p class="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">${escapeHtml(formValidationNotice)}</p>` : ""}
 

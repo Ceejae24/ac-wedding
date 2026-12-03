@@ -809,13 +809,13 @@
                 <div id="selectedPartyPanel" class="hidden"></div>
             </div>
 
-            <!-- TAB 2: VENUES & DATE (MATCHING MAFIA/OBSIDIAN THEME) -->
+            <!-- TAB 2: VENUES & DATE (MATCHING MAFIA/OBSIDIAN THEME & PNG PASS TYPOGRAPHY) -->
             <div id="venuesDateView" class="hidden p-4 sm:p-6">
                 <div class="venue-mafia-shell rounded-2xl p-4 sm:p-6 text-center space-y-5">
                     <div class="space-y-1 border-b border-white/15 pb-4">
-                        <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.24em] uppercase text-white/75 whitespace-nowrap">The Wedding Day</p>
-                        <h3 class="font-serif-editorial text-2xl sm:text-4xl font-semibold tracking-[0.04em] uppercase text-white">JUNE 19, 2027</h3>
-                        <p class="text-[11px] sm:text-xs font-medium tracking-[0.16em] uppercase text-white/75">Saturday &bull; Manila</p>
+                        <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.22em] uppercase text-white/80 whitespace-nowrap">The Wedding Day</p>
+                        <h3 class="font-serif-editorial text-3xl sm:text-5xl font-semibold tracking-[0.02em] text-white">June 19, 2027</h3>
+                        <p class="text-[10.5px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-white/75">Saturday &bull; Manila</p>
                         <div class="pt-2.5">
                             <button type="button" onclick="downloadCalendarIcs()" class="min-h-[40px] inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-[#F4EFE6] text-[#0A0C10] text-[10px] font-bold tracking-[0.16em] uppercase px-5 py-2.5 rounded-xl transition-colors cursor-pointer shadow-md">
                                 <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-[#0A0C10]"></i>
@@ -1269,10 +1269,9 @@
                     attendingGuests = [...guests];
                 }
                 const attSet = new Set(attendingGuests);
-                declinedGuests = guests.filter(g => !attSet.has(g));
-                if (!attendingGuests.length && guests.length) {
+                declinedGuests = declinedGuests.filter(g => guests.includes(g) && !attSet.has(g));
+                if (!attendingGuests.length && guests.length && declinedGuests.length === guests.length) {
                     status = "declined";
-                    declinedGuests = [...guests];
                 }
             } else if (declinedGuests.length === guests.length && guests.length > 0) {
                 status = "declined";
@@ -1280,7 +1279,7 @@
             } else if (attendingGuests.length > 0) {
                 status = "confirmed";
                 const attSet = new Set(attendingGuests);
-                declinedGuests = guests.filter(g => !attSet.has(g));
+                declinedGuests = declinedGuests.filter(g => guests.includes(g) && !attSet.has(g));
             } else {
                 attendingGuests = [];
                 declinedGuests = declinedGuests.filter(g => guests.includes(g));
@@ -1371,12 +1370,8 @@
 
         function getPartyDeclinedSeatCount(p) {
             if (p.status === "declined") return p.guests.length;
-            if (p.status === "confirmed") {
-                const attSet = new Set(p.attendingGuests || []);
-                const decFromList = (p.declinedGuests || []).filter(g => !attSet.has(g)).length;
-                return Math.max(decFromList, Math.max(0, p.guests.length - (p.attendingGuests || []).length));
-            }
-            return Array.isArray(p.declinedGuests) ? p.declinedGuests.length : 0;
+            const attSet = new Set(p.attendingGuests || []);
+            return (p.declinedGuests || []).filter(g => !attSet.has(g)).length;
         }
 
         function getPartyUnclaimedSeatCount(p) {
@@ -1712,8 +1707,8 @@
         function hasUnsavedRsvpChanges() {
             const party = rosterState.find(p => p.id === selectedPartyId);
             if (!party || party.status === "declined" || isRsvpDeadlinePassed()) return false;
-            const isConfirmed = party.status === "confirmed" && party.attendingGuests.length > 0;
-            if (isConfirmed && !isEditingConfirmedRsvp) return false;
+            const hasOpenSeats = party.status === "confirmed" && getPartyUnclaimedSeatCount(party) > 0;
+            if (party.status === "confirmed" && party.attendingGuests.length > 0 && !isEditingConfirmedRsvp && !hasOpenSeats) return false;
 
             const initial = initMemberDraftForParty(party);
             const wishFromDom = syncDraftInputsFromDom(party);
@@ -1776,7 +1771,7 @@
                 <div class="venue-mafia-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-between gap-3.5 text-center">
                     <div class="space-y-1.5">
                         <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.2em] uppercase text-white/75">${escapeHtml(s.timeLabel)}</p>
-                        <h4 class="font-serif-editorial italic text-xl sm:text-2xl text-white leading-snug">${escapeHtml(s.name)}</h4>
+                        <h4 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-white leading-snug">${escapeHtml(s.name)}</h4>
                     </div>
                     <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="min-h-[40px] w-full inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-[#FFFFFF] hover:bg-[#F4EFE6] text-[#0A0C10] text-[10px] font-bold tracking-[0.14em] uppercase transition-colors shadow-sm">
                         <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
@@ -2306,7 +2301,8 @@
             }
 
             const isConfirmed = party.status === "confirmed" && party.attendingGuests.length > 0;
-            const showRsvpForm = !deadlinePassed && (!isConfirmed || isEditingConfirmedRsvp);
+            const hasOpenSeats = isConfirmed && unclaimedCount > 0;
+            const showRsvpForm = !deadlinePassed && (!isConfirmed || isEditingConfirmedRsvp || hasOpenSeats);
 
             if (activeTicketIndex >= party.attendingGuests.length) activeTicketIndex = 0;
             const currentTicketGuest = isConfirmed ? (party.attendingGuests[activeTicketIndex] || party.attendingGuests[0]) : "";
@@ -2387,7 +2383,7 @@
             const rsvpFormHtml = showRsvpForm ? `
                 <div class="space-y-3 sm:space-y-3.5 pt-0.5">
                     <div class="space-y-1.5 pt-0.5 text-center">
-                        <p class="text-[9.5px] font-bold tracking-[0.16em] uppercase text-[#466185]">${party.guests.length > 1 ? "Each Person" : "Your Seat"}</p>
+                        <p class="text-[9.5px] font-bold tracking-[0.16em] uppercase text-[#466185]">${hasOpenSeats && !isEditingConfirmedRsvp ? "Open Seat(s) — RSVP On Your Own" : (party.guests.length > 1 ? "Each Person" : "Your Seat")}</p>
                         <div class="space-y-1.5">
                             ${party.guests.map((g, idx) => {
                                 if (lockedDeclinedSet.has(g)) {
@@ -2397,6 +2393,14 @@
                                             <span class="px-2 py-1 rounded-lg bg-[#1E3250]/10 text-[#1E3250] text-[9px] font-bold tracking-[0.1em] uppercase inline-flex items-center gap-1 whitespace-nowrap">
                                                 <i data-lucide="lock" class="w-2.5 h-2.5"></i> Declined
                                             </span>
+                                        </div>`;
+                                }
+                                const alreadyConfirmedSeat = !isEditingConfirmedRsvp && hasOpenSeats && (party.attendingGuests || []).some(att => normalizeSearchText(att) === normalizeSearchText(g));
+                                if (alreadyConfirmedSeat) {
+                                    return `
+                                        <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-emerald-50/75 border border-emerald-200">
+                                            <span class="text-xs font-semibold text-emerald-900 truncate text-center sm:text-left">${escapeHtml(g)}</span>
+                                            <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[9px] font-bold tracking-[0.1em] uppercase whitespace-nowrap">Confirmed</span>
                                         </div>`;
                                 }
                                 const choice = memberAttendanceDraft[idx] || "open";
@@ -2462,6 +2466,7 @@
             if (!party || isRsvpDeadlinePassed() || party.status === "declined") return;
 
             const isMultiGuestParty = Array.isArray(party.guests) && party.guests.length >= 2;
+            const prevAttSet = new Set((party.attendingGuests || []).map(normalizeSearchText));
             const wishFromDom = syncDraftInputsFromDom(party);
             const message = wishFromDom !== null ? wishFromDom.trim() : (party.message || "");
             const lockedDeclinedSet = new Set(party.declinedGuests || []);
@@ -2472,7 +2477,8 @@
 
             updatedGuests.forEach((resolvedName, idx) => {
                 const wasAlreadyLocked = lockedDeclinedSet.has(party.guests[idx]) || lockedDeclinedSet.has(resolvedName);
-                const choice = wasAlreadyLocked ? "decline" : (memberAttendanceDraft[idx] || "open");
+                const wasAlreadyConfirmed = !isEditingConfirmedRsvp && (prevAttSet.has(normalizeSearchText(party.guests[idx])) || prevAttSet.has(normalizeSearchText(resolvedName)));
+                const choice = wasAlreadyLocked ? "decline" : (wasAlreadyConfirmed ? "attend" : (memberAttendanceDraft[idx] || "open"));
                 nextGuestSeats.push({ name: resolvedName, state: choice });
                 if (choice === "decline") {
                     if (!wasAlreadyLocked) hasNewDecline = true;

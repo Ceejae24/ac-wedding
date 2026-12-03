@@ -833,7 +833,7 @@
                 <div id="selectedPartyPanel" class="hidden"></div>
             </div>
 
-            <!-- TAB 2: VENUES & DATE (CORMORANT GARAMOND DATE + THIN PLUS JAKARTA SANS VENUES) -->
+            <!-- TAB 2: VENUES & DATE -->
             <div id="venuesDateView" class="hidden p-4 sm:p-6">
                 <div class="venue-mafia-shell rounded-2xl p-4 sm:p-6 text-center space-y-5">
                     <div class="space-y-1 border-b border-white/15 pb-4">
@@ -1603,7 +1603,8 @@
         function setRememberedPartyId(partyId) {
             rememberedPartyId = partyId || "";
             try {
-                rememberedPartyId ? localStorage.setItem(STORAGE_KEYS.MY_PARTY, rememberedPartyId) : localStorage.removeItem(STORAGE_KEYS.MY_PARTY);
+                if (rememberedPartyId) localStorage.setItem(STORAGE_KEYS.MY_PARTY, rememberedPartyId);
+                else localStorage.removeItem(STORAGE_KEYS.MY_PARTY);
             } catch (e) {}
             updateSmartStatusDockUi();
         }
@@ -1857,7 +1858,8 @@
             if (videoConfig.type === "mp4" && videoConfig.mp4Url) {
                 const vid = document.getElementById("mp4DirectVideo");
                 if (!vid) return;
-                vid.paused ? (vid.play(), setVideoUiPlaying(true)) : (vid.pause(), setVideoUiPlaying(false));
+                if (vid.paused) { vid.play(); setVideoUiPlaying(true); }
+                else { vid.pause(); setVideoUiPlaying(false); }
                 return;
             }
             const vidId = videoConfig.youtubeId || "sdcPIzZUryA";
@@ -2875,7 +2877,8 @@
 
             ctx.fillStyle = "#141820";
             ctx.beginPath();
-            ctx.roundRect ? ctx.roundRect(72, 78, 936, 1194, 24) : ctx.rect(72, 78, 936, 1194);
+            if (ctx.roundRect) ctx.roundRect(72, 78, 936, 1194, 24);
+            else ctx.rect(72, 78, 936, 1194);
             ctx.fill();
 
             ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
@@ -3036,12 +3039,18 @@
             addModalMode = mode === "existing" ? "existing" : "new";
             const isExisting = addModalMode === "existing";
 
-            document.getElementById("addModeNewBtn")?.className = `min-h-[36px] py-1.5 px-3 rounded-lg text-[10px] font-bold tracking-[0.14em] uppercase transition-all cursor-pointer ${
-                !isExisting ? "bg-white text-[#1E3250] shadow-sm" : "text-[#5C6573] hover:text-[#1E3250]"
-            }`;
-            document.getElementById("addModeExistingBtn")?.className = `min-h-[36px] py-1.5 px-3 rounded-lg text-[10px] font-bold tracking-[0.14em] uppercase transition-all cursor-pointer ${
-                isExisting ? "bg-white text-[#1E3250] shadow-sm" : "text-[#5C6573] hover:text-[#1E3250]"
-            }`;
+            const newBtn = document.getElementById("addModeNewBtn");
+            const existingBtn = document.getElementById("addModeExistingBtn");
+            if (newBtn) {
+                newBtn.className = `min-h-[36px] py-1.5 px-3 rounded-lg text-[10px] font-bold tracking-[0.14em] uppercase transition-all cursor-pointer ${
+                    !isExisting ? "bg-white text-[#1E3250] shadow-sm" : "text-[#5C6573] hover:text-[#1E3250]"
+                }`;
+            }
+            if (existingBtn) {
+                existingBtn.className = `min-h-[36px] py-1.5 px-3 rounded-lg text-[10px] font-bold tracking-[0.14em] uppercase transition-all cursor-pointer ${
+                    isExisting ? "bg-white text-[#1E3250] shadow-sm" : "text-[#5C6573] hover:text-[#1E3250]"
+                }`;
+            }
 
             document.getElementById("addModalExistingTargetWrap")?.classList.toggle("hidden", !isExisting);
             document.getElementById("addModalNewPartyFields")?.classList.toggle("hidden", isExisting);
@@ -3108,14 +3117,14 @@
         function saveGuestToExistingParty() {
             const partyId = addingToPartyId;
             const p = rosterState.find(i => i.id === partyId);
-            if (!p) return closeAddToExistingPartyModal();
+            if (!p) { closeAddToExistingPartyModal(); return; }
 
             const newGuestName = (document.getElementById("addExistingGuestNameInput")?.value || "").trim();
-            if (!newGuestName) return showToast("Enter a guest name");
+            if (!newGuestName) { showToast("Enter a guest name"); return; }
 
             const result = appendGuestsToPartyRecord(p, [newGuestName]);
-            if (result.duplicate) return showToast(`${result.duplicate} is already in this invite`);
-            if (!result.added.length) return showToast("Enter a guest name");
+            if (result.duplicate) { showToast(`${result.duplicate} is already in this invite`); return; }
+            if (!result.added.length) { showToast("Enter a guest name"); return; }
 
             closeAddToExistingPartyModal();
             saveRosterState();
@@ -3184,16 +3193,16 @@
         function saveNewPartyFromModal() {
             syncAddModalSlotsFromDom();
             const guests = addGuestSlotsDraft.map(s => String(s || "").trim()).filter(Boolean);
-            if (!guests.length) return showToast("Enter at least one guest name");
+            if (!guests.length) { showToast("Enter at least one guest name"); return; }
 
             if (addModalMode === "existing") {
                 const targetId = document.getElementById("addModalExistingPartySelect")?.value || "";
                 const targetParty = rosterState.find(p => p.id === targetId);
-                if (!targetParty) return showToast("Select an existing invite");
+                if (!targetParty) { showToast("Select an existing invite"); return; }
 
                 const res = appendGuestsToPartyRecord(targetParty, guests);
-                if (res.duplicate) return showToast(`${res.duplicate} is already in this invite`);
-                if (!res.added.length) return showToast("Enter at least one guest name");
+                if (res.duplicate) { showToast(`${res.duplicate} is already in this invite`); return; }
+                if (!res.added.length) { showToast("Enter at least one guest name"); return; }
 
                 closeAddPartyModal();
                 saveRosterState();
@@ -3214,7 +3223,8 @@
             const partyLabel = rawLabel || formatCombinedPartyLabel(guests);
 
             if (rosterState.some(p => normalizeSearchText(p.partyLabel) === normalizeSearchText(partyLabel) && normalizeSearchText(p.guests.join(",")) === normalizeSearchText(guests.join(",")))) {
-                return showToast("This guest / party already exists");
+                showToast("This guest / party already exists");
+                return;
             }
 
             const newParty = {
@@ -3287,8 +3297,8 @@
 
             p.tableTag = newTable;
             const targetNorm = normalizeSearchText(p.guests[guestIdx]);
-            let attSet = new Set((p.attendingGuests || []).filter(g => normalizeSearchText(g) !== targetNorm));
-            let decSet = new Set((p.declinedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm));
+            const attSet = new Set((p.attendingGuests || []).filter(g => normalizeSearchText(g) !== targetNorm));
+            const decSet = new Set((p.declinedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm));
 
             if (newState === "confirmed") {
                 attSet.add(p.guests[guestIdx]);
@@ -3855,7 +3865,8 @@
 
         function saveWebhookUrl() {
             const url = document.getElementById("webhookUrlInput")?.value.trim() || "";
-            url ? localStorage.setItem(STORAGE_KEYS.WEBHOOK, url) : localStorage.removeItem(STORAGE_KEYS.WEBHOOK);
+            if (url) localStorage.setItem(STORAGE_KEYS.WEBHOOK, url);
+            else localStorage.removeItem(STORAGE_KEYS.WEBHOOK);
             showToast("Sheet URL saved");
         }
 
@@ -4099,9 +4110,11 @@
             });
         }
 
-        document.readyState === "loading"
-            ? document.addEventListener("DOMContentLoaded", initInvitationApp)
-            : initInvitationApp();
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initInvitationApp);
+        } else {
+            initInvitationApp();
+        }
     </script>
 </body>
 </html>

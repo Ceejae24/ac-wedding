@@ -194,7 +194,8 @@
             gap: clamp(3px, 0.8vw, 16px);
             text-align: center;
             padding: clamp(6px, 1.4vw, 24px);
-            z-index: 15;
+            z-index: 20;
+            pointer-events: auto;
             -webkit-text-size-adjust: 100%;
             text-size-adjust: 100%;
         }
@@ -269,6 +270,10 @@
             white-space: nowrap;
         }
         .rsvp-cta-btn {
+            position: relative;
+            z-index: 25;
+            pointer-events: auto;
+            touch-action: manipulation;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -713,7 +718,7 @@
                 <span>Save Pass</span>
             </div>
             <p class="rsvp-deadline">Kindly confirm on or before April 19, 2027</p>
-            <button type="button" onclick="handleSmartRsvpDockClick()" class="rsvp-cta-btn">
+            <button type="button" onclick="handleSmartRsvpDockClick(); return false;" class="rsvp-cta-btn">
                 <span id="heroRsvpBtnLabel">Confirm RSVP</span>
                 <i data-lucide="arrow-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
             </button>

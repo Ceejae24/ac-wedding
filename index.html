@@ -1228,7 +1228,7 @@
         let memberNameDraft = {};
         let formValidationNotice = "";
         let pendingDeclineConfirmPartyId = null;
-        let pendingAttendConfirmPartyId = null;
+        let pendingAttendAfterDeclineConfirmPartyId = null;
         let pendingRequestAttendConfirmKey = null;
         let editingHostRowKey = null;
         let addingToPartyId = null;
@@ -2221,7 +2221,7 @@
             isEditingConfirmedRsvp = false;
             formValidationNotice = "";
             pendingDeclineConfirmPartyId = null;
-            pendingAttendConfirmPartyId = null;
+            pendingAttendAfterDeclineConfirmPartyId = null;
             pendingRequestAttendConfirmKey = null;
             memberAttendanceDraft = {};
             memberNameDraft = {};
@@ -2256,8 +2256,12 @@
             document.getElementById("rsvpModalBackdrop")?.classList.add("open");
             switchModalTab(tab);
             if (tab === "search") {
-                if (preselectId) selectPartyForRsvp(preselectId, searchedNameQuery);
-                else { backToGuestSearch(true); renderGuestSearchResults(); }
+                if (preselectId && rosterState.some(p => p.id === preselectId)) {
+                    selectPartyForRsvp(preselectId, searchedNameQuery);
+                } else {
+                    backToGuestSearch(true);
+                    renderGuestSearchResults();
+                }
             }
             createIcons();
             if (Date.now() - lastAutoPullTimestamp > 5000) pullLiveGoogleSheetRsvps(false);
@@ -2504,7 +2508,7 @@
             isEditingConfirmedRsvp = !isEditingConfirmedRsvp;
             formValidationNotice = "";
             pendingDeclineConfirmPartyId = null;
-            pendingAttendConfirmPartyId = null;
+            pendingAttendAfterDeclineConfirmPartyId = null;
             pendingRequestAttendConfirmKey = null;
             if (isEditingConfirmedRsvp) {
                 const initialized = initMemberDraftForParty(party);
@@ -2532,7 +2536,7 @@
             memberAttendanceDraft[idx] = choice;
             formValidationNotice = "";
             pendingDeclineConfirmPartyId = null;
-            pendingAttendConfirmPartyId = null;
+            pendingAttendAfterDeclineConfirmPartyId = null;
             renderSelectedPartyPanel(currentWish);
         }
 
@@ -2918,11 +2922,12 @@
             const draftOpenCount = party.guests.filter((g, idx) => !lockedDeclinedSet.has(g) && (memberAttendanceDraft[idx] || "open") === "open").length;
             const draftDeclinedCount = party.guests.filter((g, idx) => lockedDeclinedSet.has(g) || memberAttendanceDraft[idx] === "decline").length;
             const showDeclineWarning = pendingDeclineConfirmPartyId === party.id && (anyNewDeclining || allDeclining);
-            const showAttendWarning = pendingAttendConfirmPartyId === party.id && draftAttendingCount > 0;
+            const hadPriorDeclineInParty = lockedDeclinedSet.size > 0 || (party.rejectedGuests || []).length > 0;
+            const showAttendAfterDeclineWarning = pendingAttendAfterDeclineConfirmPartyId === party.id && draftAttendingCount > 0 && hadPriorDeclineInParty;
             const declineConfirmText = isMultiGuestParty
                 ? "Are you sure you want to decline? Declined seats cannot be edited online once saved."
                 : "Are you sure you want to decline this seat?";
-            const attendConfirmText = "Will you attend? Please confirm your attendance for the selected seat(s).";
+            const attendAfterDeclineText = "Are you sure you want to attend after declining?";
 
             const rsvpFormHtml = showRsvpForm ? `
                 <div class="space-y-3 sm:space-y-3.5 pt-0.5">
@@ -2984,11 +2989,11 @@
                                 <button type="button" onclick="pendingDeclineConfirmPartyId=null;renderSelectedPartyPanel(syncDraftInputsFromDom(rosterState.find(item=>item.id==='${party.id}')))" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-800 text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Cancel</button>
                                 <button type="button" onclick="submitPartyRsvp(true, false)" class="min-h-[36px] px-4 py-1.5 rounded-xl ${allDeclining ? "bg-rose-800 hover:bg-rose-900" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">${allDeclining ? "Yes, Decline" : "Yes, Confirm"}</button>
                             </div>
-                        </div>` : (showAttendWarning ? `
+                        </div>` : (showAttendAfterDeclineWarning ? `
                         <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5 text-center">
-                            <p class="text-xs font-medium text-emerald-950">${escapeHtml(attendConfirmText)}</p>
+                            <p class="text-xs font-medium text-emerald-950">${escapeHtml(attendAfterDeclineText)}</p>
                             <div class="flex items-center justify-center gap-2">
-                                <button type="button" onclick="pendingAttendConfirmPartyId=null;renderSelectedPartyPanel(syncDraftInputsFromDom(rosterState.find(item=>item.id==='${party.id}')))" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Cancel</button>
+                                <button type="button" onclick="pendingAttendAfterDeclineConfirmPartyId=null;renderSelectedPartyPanel(syncDraftInputsFromDom(rosterState.find(item=>item.id==='${party.id}')))" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Cancel</button>
                                 <button type="button" onclick="submitPartyRsvp(false, true)" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Yes, Confirm</button>
                             </div>
                         </div>` : `
@@ -3012,7 +3017,7 @@
             createIcons();
         }
 
-        function submitPartyRsvp(confirmedDeclineLock = false, confirmedAttendLock = false) {
+        function submitPartyRsvp(confirmedDeclineLock = false, confirmedAttendAfterDeclineLock = false) {
             const party = rosterState.find(p => p.id === selectedPartyId);
             if (!party || isRsvpDeadlinePassed() || party.status === "declined") return;
 
@@ -3025,7 +3030,6 @@
             const attending = [], declined = [];
             const nextGuestSeats = [];
             let hasNewDecline = false;
-            let hasNewAttend = false;
 
             updatedGuests.forEach((resolvedName, idx) => {
                 const wasAlreadyLocked = lockedDeclinedSet.has(party.guests[idx]) || lockedDeclinedSet.has(resolvedName);
@@ -3036,7 +3040,6 @@
                     if (!wasAlreadyLocked) hasNewDecline = true;
                     declined.push(resolvedName);
                 } else if (choice === "attend") {
-                    if (!wasAlreadyConfirmed) hasNewAttend = true;
                     attending.push(resolvedName);
                 }
             });
@@ -3056,16 +3059,17 @@
             const allPartyDeclined = declined.length === updatedGuests.length && updatedGuests.length > 0;
             if ((allPartyDeclined || (!isMultiGuestParty && hasNewDecline)) && !confirmedDeclineLock) {
                 formValidationNotice = "";
-                pendingAttendConfirmPartyId = null;
+                pendingAttendAfterDeclineConfirmPartyId = null;
                 pendingDeclineConfirmPartyId = party.id;
                 renderSelectedPartyPanel(message);
                 return;
             }
 
-            if (attending.length > 0 && (hasNewAttend || party.status !== "confirmed") && !confirmedAttendLock) {
+            const hadPriorDeclineInParty = lockedDeclinedSet.size > 0 || (party.rejectedGuests || []).length > 0;
+            if (attending.length > 0 && hadPriorDeclineInParty && !confirmedAttendAfterDeclineLock) {
                 formValidationNotice = "";
                 pendingDeclineConfirmPartyId = null;
-                pendingAttendConfirmPartyId = party.id;
+                pendingAttendAfterDeclineConfirmPartyId = party.id;
                 renderSelectedPartyPanel(message);
                 return;
             }
@@ -3093,7 +3097,7 @@
             setRememberedPartyId(party.status === "confirmed" ? party.id : (rememberedPartyId === party.id ? "" : rememberedPartyId));
             formValidationNotice = "";
             pendingDeclineConfirmPartyId = null;
-            pendingAttendConfirmPartyId = null;
+            pendingAttendAfterDeclineConfirmPartyId = null;
             isEditingConfirmedRsvp = false;
             saveRosterState();
             runSheetRequest({ action: "upsertParty", party }, null);
@@ -3303,12 +3307,12 @@
             const isAndroid = /Android/i.test(ua);
             const isMobile = /iPhone|iPad|iPod|Android/i.test(ua);
 
-            if (isMessengerOrInAppBrowser()) {
-                if (navigator.canShare && currentPass.canvas) {
+            if (isAndroid || isMobile || isMessengerOrInAppBrowser()) {
+                if (navigator.share && currentPass.canvas) {
                     try {
                         const blob = await new Promise(r => currentPass.canvas.toBlob(r, "image/png"));
                         const file = blob ? new File([blob], currentPass.filename, { type: "image/png" }) : null;
-                        if (file && navigator.canShare({ files: [file] })) {
+                        if (file && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
                             await navigator.share({ files: [file], title: `AC Reserve — ${currentPass.ticketHolder}` });
                             showToast(`Saved pass for ${currentPass.ticketHolder}`);
                             return;
@@ -3317,28 +3321,13 @@
                         if (err?.name === "AbortError") return;
                     }
                 }
-                if (isAndroid) {
-                    openPassImageInBrowserTab(currentPass.dataUrl);
-                } else {
-                    triggerDirectPassFileDownload(currentPass.dataUrl, currentPass.filename);
-                }
-                showToast(`Saved pass for ${currentPass.ticketHolder}`);
-                return;
             }
 
-            if (isMobile && navigator.canShare) {
-                try {
-                    const blob = await new Promise(r => currentPass.canvas.toBlob(r, "image/png"));
-                    const file = blob ? new File([blob], currentPass.filename, { type: "image/png" }) : null;
-                    if (file && navigator.canShare({ files: [file] })) {
-                        await navigator.share({ files: [file], title: `AC Reserve — ${currentPass.ticketHolder}` });
-                        showToast(`Saved pass for ${currentPass.ticketHolder}`);
-                        return;
-                    }
-                } catch (err) { if (err?.name === "AbortError") return; }
+            if (isMessengerOrInAppBrowser() && isAndroid) {
+                openPassImageInBrowserTab(currentPass.dataUrl);
+            } else {
+                triggerDirectPassFileDownload(currentPass.dataUrl, currentPass.filename);
             }
-
-            triggerDirectPassFileDownload(currentPass.dataUrl, currentPass.filename);
             showToast(`Saved pass for ${currentPass.ticketHolder}`);
         }
 
@@ -4404,7 +4393,7 @@
             createIcons();
 
             const inviteId = getUrlInviteParam();
-            if (inviteId && rosterState.some(p => p.id === inviteId)) openRsvpModal("search", inviteId);
+            if (inviteId) openRsvpModal("search", inviteId);
 
             pullLiveGoogleSheetRsvps(false);
 

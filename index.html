@@ -2911,8 +2911,7 @@
             const isConfirmed = party.status === "confirmed" && party.attendingGuests.length > 0;
             const hasOpenSeats = isConfirmed && unclaimedCount > 0;
             const showRsvpForm = !deadlinePassed && (!isConfirmed || isEditingConfirmedRsvp || hasOpenSeats);
-            const isMultiConfirmed = isConfirmed && Array.isArray(party.guests) && party.guests.length > 1;
-            const placeFormAbovePass = !isMultiConfirmed && didSearchMatchOpenGuest(party, searchedNameQuery);
+            const placeFormAbovePass = !isEditingConfirmedRsvp && (hasOpenSeats || didSearchMatchOpenGuest(party, searchedNameQuery));
 
             if (activeTicketIndex >= party.attendingGuests.length) activeTicketIndex = 0;
             const currentTicketGuest = isConfirmed ? (party.attendingGuests[activeTicketIndex] || party.attendingGuests[0]) : "";
@@ -2936,7 +2935,7 @@
                 : "";
 
             const seatPassHtml = isConfirmed ? `
-                <div class="seat-pass-mafia-card rounded-2xl overflow-hidden p-4 sm:p-6 text-center space-y-3">
+                <div id="confirmedGuestPassBlock" class="seat-pass-mafia-card rounded-2xl overflow-hidden p-4 sm:p-6 text-center space-y-3">
                     <div class="space-y-0.5">
                         <p class="text-[9px] sm:text-[9.5px] font-bold tracking-[0.24em] uppercase text-white/80 whitespace-nowrap">AC Reserve</p>
                         <h4 class="font-serif-editorial text-2xl sm:text-4xl font-semibold tracking-wide text-white whitespace-nowrap">Adrian &amp; Cristine</h4>
@@ -3003,49 +3002,53 @@
                 });
             }
 
+            const activeSeatRowsHtml = [];
+            const confirmedBelowRowsHtml = [];
+
+            indexedGuests.forEach(({ g, idx }) => {
+                if (lockedDeclinedSet.has(g)) {
+                    activeSeatRowsHtml.push(`
+                        <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#F4EFE6]/65 border border-[#1E3250]/10 select-none">
+                            <span class="text-xs font-medium text-[#5C6573] line-through truncate text-center sm:text-left">${escapeHtml(g)}</span>
+                            <span class="px-2 py-1 rounded-lg bg-[#1E3250]/10 text-[#1E3250] text-[9px] font-bold tracking-[0.1em] uppercase inline-flex items-center gap-1 whitespace-nowrap">
+                                <i data-lucide="lock" class="w-2.5 h-2.5"></i> Declined
+                            </span>
+                        </div>`);
+                    return;
+                }
+                const alreadyConfirmedSeat = !isEditingConfirmedRsvp && hasOpenSeats && (party.attendingGuests || []).some(att => normalizeSearchText(att) === normalizeSearchText(g));
+                if (alreadyConfirmedSeat) {
+                    confirmedBelowRowsHtml.push(`
+                        <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-emerald-50/75 border border-emerald-200">
+                            <span class="text-xs font-semibold text-emerald-900 truncate text-center sm:text-left">${escapeHtml(g)}</span>
+                            <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[9px] font-bold tracking-[0.1em] uppercase whitespace-nowrap">Confirmed</span>
+                        </div>`);
+                    return;
+                }
+                const choice = memberAttendanceDraft[idx] || "open";
+                const isAttend = choice === "attend";
+                const isOpen = choice === "open";
+                const isDecline = choice === "decline";
+                const highlightOpenRow = isConfirmed && !isEditingConfirmedRsvp && isOpen;
+                const nameFieldHtml = isUnnamedGuestLabel(g)
+                    ? `<input type="text" id="memberNameInput_${idx}" value="${escapeHtml(memberNameDraft[idx] || "")}" oninput="memberNameDraft[${idx}] = this.value; formValidationNotice = '';" placeholder="Type guest name..." class="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-sm text-center text-[#1E3250] placeholder:text-[#5C6573] focus:outline-none focus:border-[#1E3250]">`
+                    : `<span class="block text-xs sm:text-sm font-semibold text-[#1E3250] truncate text-center sm:text-left">${escapeHtml(g)}</span>`;
+
+                activeSeatRowsHtml.push(`
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 px-2.5 py-2 rounded-xl ${highlightOpenRow ? "bg-amber-50/80 border border-amber-300" : "bg-[#FBF9F5] border border-[#1E3250]/12"}">
+                        <div class="flex-1 min-w-0">${nameFieldHtml}</div>
+                        <div class="grid grid-cols-3 gap-1 shrink-0">
+                            <button type="button" onclick="setMemberDraftChoice(${idx}, 'attend')" class="min-h-[34px] px-2 py-1 rounded-lg text-[9px] font-bold tracking-[0.1em] uppercase transition-all whitespace-nowrap cursor-pointer ${isAttend ? "bg-[#1E3250] text-white shadow-2xs" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-[#1E3250]"}">Attend</button>
+                            <button type="button" onclick="setMemberDraftChoice(${idx}, 'open')" class="min-h-[34px] px-2 py-1 rounded-lg text-[9px] font-bold tracking-[0.1em] uppercase transition-all whitespace-nowrap cursor-pointer ${isOpen ? "bg-amber-100 text-amber-900 border border-amber-300" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-[#1E3250]"}">Open</button>
+                            <button type="button" onclick="setMemberDraftChoice(${idx}, 'decline')" class="min-h-[34px] px-2 py-1 rounded-lg text-[9px] font-bold tracking-[0.1em] uppercase transition-all whitespace-nowrap cursor-pointer ${isDecline ? "bg-[#EFEAE1] text-[#1E3250] border border-[#1E3250]/25" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-rose-700"}">Decline</button>
+                        </div>
+                    </div>`);
+            });
+
             const rsvpFormHtml = showRsvpForm ? `
                 <div id="editableSeatsSection" class="space-y-3 sm:space-y-3.5 pt-0.5">
                     <div class="space-y-1.5 pt-0.5 text-center">
-                        <p class="text-[9.5px] font-bold tracking-[0.16em] uppercase text-[#466185]">${party.guests.length > 1 ? "Each Person" : "Your Seat"}</p>
-                        <div class="space-y-1.5">
-                            ${indexedGuests.map(({ g, idx }) => {
-                                if (lockedDeclinedSet.has(g)) {
-                                    return `
-                                        <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#F4EFE6]/65 border border-[#1E3250]/10 select-none">
-                                            <span class="text-xs font-medium text-[#5C6573] line-through truncate text-center sm:text-left">${escapeHtml(g)}</span>
-                                            <span class="px-2 py-1 rounded-lg bg-[#1E3250]/10 text-[#1E3250] text-[9px] font-bold tracking-[0.1em] uppercase inline-flex items-center gap-1 whitespace-nowrap">
-                                                <i data-lucide="lock" class="w-2.5 h-2.5"></i> Declined
-                                            </span>
-                                        </div>`;
-                                }
-                                const alreadyConfirmedSeat = !isEditingConfirmedRsvp && hasOpenSeats && (party.attendingGuests || []).some(att => normalizeSearchText(att) === normalizeSearchText(g));
-                                if (alreadyConfirmedSeat) {
-                                    return `
-                                        <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-emerald-50/75 border border-emerald-200">
-                                            <span class="text-xs font-semibold text-emerald-900 truncate text-center sm:text-left">${escapeHtml(g)}</span>
-                                            <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[9px] font-bold tracking-[0.1em] uppercase whitespace-nowrap">Confirmed</span>
-                                        </div>`;
-                                }
-                                const choice = memberAttendanceDraft[idx] || "open";
-                                const isAttend = choice === "attend";
-                                const isOpen = choice === "open";
-                                const isDecline = choice === "decline";
-                                const highlightOpenRow = isMultiConfirmed && !isEditingConfirmedRsvp && isOpen;
-                                const nameFieldHtml = isUnnamedGuestLabel(g)
-                                    ? `<input type="text" id="memberNameInput_${idx}" value="${escapeHtml(memberNameDraft[idx] || "")}" oninput="memberNameDraft[${idx}] = this.value; formValidationNotice = '';" placeholder="Type guest name..." class="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-sm text-center text-[#1E3250] placeholder:text-[#5C6573] focus:outline-none focus:border-[#1E3250]">`
-                                    : `<span class="block text-xs sm:text-sm font-semibold text-[#1E3250] truncate text-center sm:text-left">${escapeHtml(g)}</span>`;
-
-                                return `
-                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 px-2.5 py-2 rounded-xl ${highlightOpenRow ? "bg-amber-50/80 border border-amber-300" : "bg-[#FBF9F5] border border-[#1E3250]/12"}">
-                                        <div class="flex-1 min-w-0">${nameFieldHtml}</div>
-                                        <div class="grid grid-cols-3 gap-1 shrink-0">
-                                            <button type="button" onclick="setMemberDraftChoice(${idx}, 'attend')" class="min-h-[34px] px-2 py-1 rounded-lg text-[9px] font-bold tracking-[0.1em] uppercase transition-all whitespace-nowrap cursor-pointer ${isAttend ? "bg-[#1E3250] text-white shadow-2xs" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-[#1E3250]"}">Attend</button>
-                                            <button type="button" onclick="setMemberDraftChoice(${idx}, 'open')" class="min-h-[34px] px-2 py-1 rounded-lg text-[9px] font-bold tracking-[0.1em] uppercase transition-all whitespace-nowrap cursor-pointer ${isOpen ? "bg-amber-100 text-amber-900 border border-amber-300" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-[#1E3250]"}">Open</button>
-                                            <button type="button" onclick="setMemberDraftChoice(${idx}, 'decline')" class="min-h-[34px] px-2 py-1 rounded-lg text-[9px] font-bold tracking-[0.1em] uppercase transition-all whitespace-nowrap cursor-pointer ${isDecline ? "bg-[#EFEAE1] text-[#1E3250] border border-[#1E3250]/25" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-rose-700"}">Decline</button>
-                                        </div>
-                                    </div>`;
-                            }).join("")}
-                        </div>
+                        <div class="space-y-1.5">${activeSeatRowsHtml.join("")}</div>
                     </div>
 
                     <div>
@@ -3075,9 +3078,13 @@
                         <button type="button" onclick="submitPartyRsvp(false, false)" class="min-h-[42px] sm:min-h-[46px] w-full py-3 sm:py-3.5 px-5 rounded-xl ${allDeclining ? "bg-rose-800 hover:bg-rose-900" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] uppercase transition-colors cursor-pointer shadow-sm whitespace-nowrap">
                             ${allDeclining ? "Send Decline" : (isConfirmed ? "Save Seats & Details" : "Save RSVP")}
                         </button>`)}
+
+                    ${confirmedBelowRowsHtml.length ? `<div class="space-y-1.5 pt-1">${confirmedBelowRowsHtml.join("")}</div>` : ""}
                 </div>` : "";
 
-            const orderedSectionsHtml = placeFormAbovePass ? `${rsvpFormHtml}${seatPassHtml}` : `${seatPassHtml}${rsvpFormHtml}`;
+            const orderedSectionsHtml = isEditingConfirmedRsvp
+                ? `${rsvpFormHtml}${seatPassHtml}`
+                : (placeFormAbovePass ? `${rsvpFormHtml}${seatPassHtml}` : `${seatPassHtml}${rsvpFormHtml}`);
             const statusInfo = getPartyStatusReminder(party);
             panel.innerHTML = `
                 <div class="formal-place-card rounded-2xl p-4 sm:p-6 space-y-3 sm:space-y-4 text-center">

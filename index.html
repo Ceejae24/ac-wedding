@@ -491,6 +491,23 @@
             box-shadow: 0 8px 24px rgba(30, 50, 80, 0.06), inset 0 0 0 3px #FFFFFF, inset 0 0 0 4px rgba(30, 50, 80, 0.09);
         }
 
+        /* MAFIA / OBSIDIAN PASS CARD */
+        .seat-pass-mafia-card {
+            position: relative;
+            background: linear-gradient(160deg, #0A0C10 0%, #141820 55%, #080A0D 100%);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+            color: #FFFFFF;
+        }
+
+        /* EDITORIAL VENUE CARDS */
+        .venue-editorial-card {
+            position: relative;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FBF9F5 100%);
+            border: 1px solid rgba(30, 50, 80, 0.16);
+            box-shadow: 0 8px 22px rgba(30, 50, 80, 0.06), inset 0 0 0 3px #FFFFFF, inset 0 0 0 4px rgba(30, 50, 80, 0.08);
+        }
+
         .request-attend-btn {
             display: inline-flex;
             align-items: center;
@@ -501,18 +518,18 @@
             border-radius: 12px;
             background: #FFFFFF;
             border: 1px solid #FFFFFF;
-            color: #132136;
+            color: #0A0C10;
             font-size: 10px;
             font-weight: 700;
             letter-spacing: 0.14em;
             text-transform: uppercase;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
             transition: background-color 0.2s ease, transform 0.15s ease;
             white-space: nowrap;
         }
         .request-attend-btn:hover {
-            background: #EFF6FF;
+            background: #F4EFE6;
             transform: translateY(-1px);
         }
 
@@ -715,7 +732,7 @@
 
     <!-- FLOATING DOCK -->
     <div class="floating-dock" id="floatingDock">
-        <button type="button" id="ambientMusicBtn" onclick="toggleAmbientMusic()" class="dock-pill w-11 h-11 flex items-center justify-center cursor-pointer" title="Play Risk It All — Bruno Mars (Piano)" aria-label="Play Risk It All Bruno Mars Piano">
+        <button type="button" id="ambientMusicBtn" onclick="toggleAmbientMusic()" class="dock-pill w-11 h-11 flex items-center justify-center cursor-pointer" title="Toggle Wedding Music" aria-label="Toggle Wedding Music">
             <i data-lucide="music" class="w-4 h-4"></i>
         </button>
 
@@ -785,20 +802,20 @@
 
             <!-- TAB 2: VENUES & DATE -->
             <div id="venuesDateView" class="hidden p-4 sm:p-6">
-                <div class="bg-white rounded-2xl border border-[#1E3250]/10 p-4 sm:p-6 shadow-sm text-center space-y-4">
-                    <div class="text-center space-y-0.5">
-                        <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.22em] uppercase text-[#466185] whitespace-nowrap">Wedding Date</p>
-                        <h3 class="font-serif-editorial text-[clamp(1.2rem,5.2vw,1.875rem)] font-semibold tracking-[0.03em] uppercase text-[#1E3250] mt-0.5">JUNE 19, 2027</h3>
-                        <p class="text-[11px] sm:text-sm text-[#5C6573] mt-0.5">Saturday &bull; Manila</p>
-                        <div class="pt-2">
-                            <button type="button" onclick="downloadCalendarIcs()" class="min-h-[38px] inline-flex items-center justify-center gap-1.5 bg-[#FBF9F5] hover:bg-[#F4EFE6] text-[#1E3250] border border-[#1E3250]/20 text-[10px] font-bold tracking-[0.14em] uppercase px-4 py-2 rounded-xl transition-colors cursor-pointer">
-                                <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-[#466185]"></i>
+                <div class="formal-place-card rounded-2xl p-4 sm:p-6 text-center space-y-5">
+                    <div class="space-y-1 border-b border-[#1E3250]/10 pb-4">
+                        <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.24em] uppercase text-[#466185] whitespace-nowrap">The Wedding Day</p>
+                        <h3 class="font-serif-editorial text-2xl sm:text-4xl font-semibold tracking-[0.04em] uppercase text-[#1E3250]">JUNE 19, 2027</h3>
+                        <p class="text-[11px] sm:text-xs font-medium tracking-[0.14em] uppercase text-[#5C6573]">Saturday &bull; Manila</p>
+                        <div class="pt-2.5">
+                            <button type="button" onclick="downloadCalendarIcs()" class="min-h-[38px] inline-flex items-center justify-center gap-1.5 bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.16em] uppercase px-4 py-2 rounded-xl transition-colors cursor-pointer shadow-2xs">
+                                <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-sky-200"></i>
                                 <span>Add to Calendar</span>
                             </button>
                         </div>
                     </div>
 
-                    <div id="venuesCardsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center"></div>
+                    <div id="venuesCardsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-center"></div>
                 </div>
             </div>
         </div>
@@ -977,14 +994,28 @@
                         </div>
                     </div>
 
-                    <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#1E3250]/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-                        <div>
-                            <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Prenup Film Link</h4>
-                            <p class="text-[11px] text-[#5C6573]">Paste any YouTube URL or .mp4 file</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#1E3250]/12 space-y-2.5 shadow-2xs">
+                            <div>
+                                <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Prenup Film Link</h4>
+                                <p class="text-[11px] text-[#5C6573]">Paste any YouTube URL or .mp4 file</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="url" id="videoUrlInput" placeholder="https://www.youtube.com/watch?v=sdcPIzZUryA" class="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
+                                <button type="button" onclick="saveVideoSettings()" class="min-h-[42px] px-4 py-2 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Update Film</button>
+                            </div>
                         </div>
-                        <div class="flex flex-1 max-w-md gap-2">
-                            <input type="url" id="videoUrlInput" placeholder="https://www.youtube.com/watch?v=sdcPIzZUryA" class="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
-                            <button type="button" onclick="saveVideoSettings()" class="min-h-[42px] px-4 py-2 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer">Update Film</button>
+
+                        <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#1E3250]/12 space-y-2.5 shadow-2xs">
+                            <div>
+                                <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Music Pill MP3 Link</h4>
+                                <p class="text-[11px] text-[#5C6573]">Optional .mp3 URL; leave blank for Piano</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="url" id="musicMp3UrlInput" placeholder="https://example.com/song.mp3" class="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
+                                <button type="button" onclick="saveMusicMp3Settings()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Save MP3</button>
+                                <button type="button" onclick="resetMusicToPiano()" class="min-h-[42px] px-3 py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] border border-[#1E3250]/20 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap">Piano</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1001,7 +1032,8 @@
             VIDEO: "ac_wedding_video_v4",
             VENUES: "ac_wedding_venues_v3",
             MY_PARTY: "ac_wedding_my_party_v1",
-            COPIED_INVITES: "ac_wedding_copied_invites_v1"
+            COPIED_INVITES: "ac_wedding_copied_invites_v1",
+            MUSIC_MP3: "ac_wedding_music_mp3_v1"
         };
 
         const HOST_PASSCODE = "06202016";
@@ -1044,6 +1076,8 @@
         let lastAutoPullTimestamp = 0;
         let venueConfig = { ...DEFAULT_VENUES };
         let videoConfig = { ...DEFAULT_VIDEO_CONFIG };
+        let customMusicMp3Url = "";
+        let mp3AudioEl = null;
         let isVideoPlaying = false;
         let isVideoMuted = false;
         let lastGeneratedPassDataUrl = "";
@@ -1410,6 +1444,7 @@
                 copiedInviteIds = new Set(Array.isArray(copied) ? copied.map(String) : []);
             } catch (e) { copiedInviteIds = new Set(); }
             try { rememberedPartyId = (localStorage.getItem(STORAGE_KEYS.MY_PARTY) || "").trim(); } catch (e) {}
+            try { customMusicMp3Url = (localStorage.getItem(STORAGE_KEYS.MUSIC_MP3) || "").trim(); } catch (e) {}
             try {
                 const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROSTER) || "[]");
                 if (Array.isArray(parsed) && parsed.length) {
@@ -1448,7 +1483,7 @@
             toastTimer = setTimeout(() => banner.classList.remove("show"), 2800);
         }
 
-        /* RISK IT ALL — BRUNO MARS (PIANO ARRANGEMENT) */
+        /* MUSIC PILL (CUSTOM MP3 OR RISK IT ALL BRUNO MARS PIANO) */
         let audioCtx = null, pianoTimer = null, isMusicPlaying = false, pianoStepIndex = 0;
         const RISK_IT_ALL_BRUNO_PIANO = [
             { m: 587.33, h: [123.47, 185.00, 293.66], d: 1.5 },
@@ -1504,18 +1539,7 @@
             pianoTimer = setTimeout(scheduleNextPianoStep, stepSec * 1000);
         }
 
-        function stopRiskItAllPiano() {
-            clearTimeout(pianoTimer);
-            isMusicPlaying = false;
-            document.getElementById("ambientMusicBtn")?.classList.remove("music-playing");
-        }
-
-        function toggleAmbientMusic() {
-            if (isMusicPlaying) {
-                stopRiskItAllPiano();
-                showToast("Piano paused");
-                return;
-            }
+        function startPianoPlayback(notifyMsg = "Playing: Risk It All — Bruno Mars (Piano)") {
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
@@ -1524,8 +1548,78 @@
                 isMusicPlaying = true;
                 document.getElementById("ambientMusicBtn")?.classList.add("music-playing");
                 scheduleNextPianoStep();
-                showToast("Playing: Risk It All — Bruno Mars (Piano)");
+                if (notifyMsg) showToast(notifyMsg);
             } catch (e) {}
+        }
+
+        function stopRiskItAllPiano() {
+            clearTimeout(pianoTimer);
+            if (mp3AudioEl) {
+                mp3AudioEl.pause();
+            }
+            isMusicPlaying = false;
+            document.getElementById("ambientMusicBtn")?.classList.remove("music-playing");
+        }
+
+        function toggleAmbientMusic() {
+            if (isMusicPlaying) {
+                stopRiskItAllPiano();
+                showToast("Music paused");
+                return;
+            }
+            if (customMusicMp3Url) {
+                if (!mp3AudioEl) {
+                    mp3AudioEl = new Audio();
+                    mp3AudioEl.loop = true;
+                    mp3AudioEl.preload = "auto";
+                }
+                mp3AudioEl.src = customMusicMp3Url;
+                mp3AudioEl.play().then(() => {
+                    isMusicPlaying = true;
+                    document.getElementById("ambientMusicBtn")?.classList.add("music-playing");
+                    showToast("Playing custom MP3");
+                }).catch(() => {
+                    startPianoPlayback("MP3 unavailable — playing Piano");
+                });
+                return;
+            }
+            startPianoPlayback("Playing: Risk It All — Bruno Mars (Piano)");
+        }
+
+        function saveMusicMp3Settings() {
+            const rawUrl = document.getElementById("musicMp3UrlInput")?.value.trim() || "";
+            customMusicMp3Url = rawUrl;
+            if (rawUrl) {
+                localStorage.setItem(STORAGE_KEYS.MUSIC_MP3, rawUrl);
+            } else {
+                localStorage.removeItem(STORAGE_KEYS.MUSIC_MP3);
+            }
+            if (mp3AudioEl) {
+                mp3AudioEl.pause();
+                mp3AudioEl.src = rawUrl;
+            }
+            if (isMusicPlaying) {
+                stopRiskItAllPiano();
+                toggleAmbientMusic();
+            }
+            showToast(rawUrl ? "MP3 link saved" : "Switched to Piano");
+        }
+
+        function resetMusicToPiano() {
+            customMusicMp3Url = "";
+            localStorage.removeItem(STORAGE_KEYS.MUSIC_MP3);
+            const input = document.getElementById("musicMp3UrlInput");
+            if (input) input.value = "";
+            if (mp3AudioEl) {
+                mp3AudioEl.pause();
+                mp3AudioEl.src = "";
+            }
+            if (isMusicPlaying) {
+                stopRiskItAllPiano();
+                startPianoPlayback("Switched to Piano");
+                return;
+            }
+            showToast("Reset to Piano");
         }
 
         /* VIDEO PLAYER */
@@ -1671,18 +1765,18 @@
                     timeLabel: "2:00 PM • CEREMONY",
                     name: venueConfig.ceremonyName || DEFAULT_VENUES.ceremonyName,
                     url: venueConfig.ceremonyUrl || DEFAULT_VENUES.ceremonyUrl,
-                    linkLabel: "Ceremony Map"
+                    linkLabel: "Open Ceremony Map"
                 },
                 {
                     timeLabel: "5:00 PM • RECEPTION",
                     name: venueConfig.receptionName || DEFAULT_VENUES.receptionName,
                     url: venueConfig.receptionUrl || DEFAULT_VENUES.receptionUrl,
-                    linkLabel: "Reception Map"
+                    linkLabel: "Open Reception Map"
                 }
             ];
             listEl.innerHTML = stops.map(s => `
-                <div class="rounded-2xl bg-[#FBF9F5] border border-dashed border-[#1E3250]/20 p-4 flex flex-col items-center justify-between gap-3 text-center">
-                    <div class="space-y-1">
+                <div class="venue-editorial-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-between gap-3.5 text-center">
+                    <div class="space-y-1.5">
                         <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185]">${escapeHtml(s.timeLabel)}</p>
                         <h4 class="font-serif-editorial italic text-xl sm:text-2xl text-[#1E3250] leading-snug">${escapeHtml(s.name)}</h4>
                     </div>
@@ -1787,7 +1881,7 @@
                 ? `<p class="text-[10.5px] text-[#466185] font-medium pb-1">${matches.length} matching invites found — check your full name &amp; table before tapping.</p>`
                 : "";
 
-            resultsBox.innerHTML = dupBanner + matches.map((party, idx) => {
+            resultsBox.innerHTML = dupBanner + matches.map(party => {
                 const statusInfo = getPartyStatusReminder(party);
                 const dupHint = getDuplicateNameHint(party, matches);
                 return `
@@ -2077,7 +2171,7 @@
                 ? "min-h-[32px] px-3 py-1 rounded-lg bg-white/15 text-white text-[9.5px] font-bold uppercase cursor-pointer"
                 : "min-h-[34px] px-3.5 py-1.5 rounded-xl bg-white border border-[#1E3250]/20 text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer";
             const confirmBtnClass = darkSurface
-                ? "min-h-[32px] px-3 py-1 rounded-lg bg-white text-[#132136] text-[9.5px] font-bold uppercase cursor-pointer"
+                ? "min-h-[32px] px-3 py-1 rounded-lg bg-white text-[#0A0C10] text-[9.5px] font-bold uppercase cursor-pointer"
                 : "min-h-[34px] px-3.5 py-1.5 rounded-xl bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer";
 
             const activeReqList = Array.isArray(party.requestedGuests) ? party.requestedGuests : [];
@@ -2099,7 +2193,7 @@
                     const gKey = `${party.id}::${normalizeSearchText(decGuest)}`;
                     if (pendingRequestAttendConfirmKey === gKey) {
                         return `<div class="${confirmBoxClass}">
-                            <p class="${promptTextClass}">Request to attend for ${escapeHtml(decGuest)}?</p>
+                            <p class="${promptTextClass}">Are you sure you want to request to attend for ${escapeHtml(decGuest)}?</p>
                             <div class="flex items-center justify-center gap-2">
                                 <button type="button" onclick="pendingRequestAttendConfirmKey=null;renderSelectedPartyPanel()" class="${cancelBtnClass}">Cancel</button>
                                 <button type="button" data-req-party="${escapeHtml(party.id)}" data-req-guest="${escapeHtml(decGuest)}" data-req-all="0" onclick="confirmRequestAttendFromBtn(this)" class="${confirmBtnClass}">Yes, Request</button>
@@ -2118,7 +2212,7 @@
                 if (!allPending) {
                     if (pendingRequestAttendConfirmKey === allKey) {
                         allBtnHtml = `<div class="${confirmBoxClass}">
-                            <p class="${promptTextClass}">Request to attend for all eligible declined guests?</p>
+                            <p class="${promptTextClass}">Are you sure you want to request to attend for all eligible declined guests?</p>
                             <div class="flex items-center justify-center gap-2">
                                 <button type="button" onclick="pendingRequestAttendConfirmKey=null;renderSelectedPartyPanel()" class="${cancelBtnClass}">Cancel</button>
                                 <button type="button" data-req-party="${escapeHtml(party.id)}" data-req-guest="" data-req-all="1" onclick="confirmRequestAttendFromBtn(this)" class="${confirmBtnClass}">Yes, Request All</button>
@@ -2223,7 +2317,7 @@
                 <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
                     ${party.attendingGuests.map((guestName, tIdx) => `
                         <button type="button" onclick="activeTicketIndex=${tIdx};renderSelectedPartyPanel()" class="min-h-[32px] px-3 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer whitespace-nowrap ${
-                            tIdx === activeTicketIndex ? "bg-[#FBF9F5] text-[#1E3250] shadow-sm" : "bg-white/10 text-sky-100 hover:bg-white/20"
+                            tIdx === activeTicketIndex ? "bg-[#FFFFFF] text-[#0A0C10] shadow-sm" : "bg-white/10 text-white/80 hover:bg-white/20"
                         }">${escapeHtml(guestName)}</button>
                     `).join("")}
                 </div>` : "";
@@ -2234,37 +2328,37 @@
                 : "";
 
             const postDeadlineConfirmedNoteHtml = (isConfirmed && deadlinePassed)
-                ? `<p class="text-[11px] text-sky-100/90 leading-relaxed pt-1">Thank you for your RSVP &mdash; editing is closed as of April 19, 2027, and your pass remains available below.</p>`
+                ? `<p class="text-[11px] text-white/80 leading-relaxed pt-1">Thank you for your RSVP &mdash; editing is closed as of April 19, 2027, and your pass remains available below.</p>`
                 : "";
 
             const seatPassHtml = isConfirmed ? `
-                <div class="rounded-2xl overflow-hidden border border-[#1E3250]/20 bg-gradient-to-b from-[#1E3250] to-[#132136] text-white p-4 sm:p-6 shadow-lg text-center space-y-3">
+                <div class="seat-pass-mafia-card rounded-2xl overflow-hidden p-4 sm:p-6 text-center space-y-3">
                     <div class="space-y-0.5">
-                        <p class="text-[9px] sm:text-[9.5px] font-bold tracking-[0.22em] uppercase text-sky-200 whitespace-nowrap">AC Reserve</p>
-                        <h4 class="font-serif-editorial text-2xl sm:text-4xl font-semibold tracking-wide whitespace-nowrap">Adrian &amp; Cristine</h4>
-                        <p class="text-[9.5px] sm:text-[11px] tracking-[0.14em] uppercase text-sky-100/80 whitespace-nowrap">June 19, 2027 &bull; Manila</p>
+                        <p class="text-[9px] sm:text-[9.5px] font-bold tracking-[0.24em] uppercase text-white/80 whitespace-nowrap">AC Reserve</p>
+                        <h4 class="font-serif-editorial text-2xl sm:text-4xl font-semibold tracking-wide text-white whitespace-nowrap">Adrian &amp; Cristine</h4>
+                        <p class="text-[9.5px] sm:text-[11px] tracking-[0.16em] uppercase text-white/75 whitespace-nowrap">June 19, 2027 &bull; Manila</p>
                     </div>
                     ${ticketTabsHtml}
-                    <div class="bg-[#FBF9F5] text-[#1E3250] rounded-xl p-3.5 sm:p-4 space-y-1.5 sm:space-y-2 text-center">
+                    <div class="bg-[#141820] text-white rounded-xl border border-white/20 p-3.5 sm:p-4 space-y-1.5 sm:space-y-2 text-center">
                         <div>
-                            <p class="text-[8.5px] sm:text-[9px] font-bold tracking-[0.18em] uppercase text-[#466185]">Guest</p>
-                            <p class="font-serif-editorial text-xl sm:text-2xl font-semibold leading-snug mt-0.5">${escapeHtml(currentTicketGuest)}</p>
+                            <p class="text-[8.5px] sm:text-[9px] font-bold tracking-[0.2em] uppercase text-white/75">Guest</p>
+                            <p class="font-serif-editorial text-xl sm:text-2xl font-semibold text-white leading-snug mt-0.5">${escapeHtml(currentTicketGuest)}</p>
                         </div>
-                        <div class="pt-1.5 sm:pt-2 border-t border-[#1E3250]/12">
-                            <p class="text-[9px] font-medium tracking-[0.1em] uppercase text-[#5C6573]">Table &mdash; <span class="text-[#1E3250] font-semibold">${escapeHtml(tableDisplay)}</span></p>
+                        <div class="pt-1.5 sm:pt-2 border-t border-white/15">
+                            <p class="text-[9px] font-medium tracking-[0.12em] uppercase text-white/75">Table &mdash; <span class="text-white font-semibold">${escapeHtml(tableDisplay)}</span></p>
                         </div>
-                        ${unclaimedCount > 0 ? `<p class="text-[10px] font-semibold text-[#466185]">${unclaimedCount} ${unclaimedCount === 1 ? "seat" : "seats"} still open</p>` : ""}
-                        ${party.message ? `<p class="text-[11px] italic text-[#5C6573] pt-0.5">"${escapeHtml(party.message)}"</p>` : ""}
+                        ${unclaimedCount > 0 ? `<p class="text-[10px] font-semibold text-white/85">${unclaimedCount} ${unclaimedCount === 1 ? "seat" : "seats"} still open</p>` : ""}
+                        ${party.message ? `<p class="text-[11px] italic text-white/80 pt-0.5">"${escapeHtml(party.message)}"</p>` : ""}
                     </div>
                     ${partialRequestAttendHtml}
                     ${postDeadlineConfirmedNoteHtml}
                     <div class="flex flex-col items-center gap-3 pt-2">
-                        <button type="button" onclick="startSaveSeatPasses('${party.id}', ${activeTicketIndex})" class="min-h-[42px] sm:min-h-[44px] w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#FBF9F5] text-[#1E3250] hover:bg-white text-[10px] sm:text-[11px] font-bold tracking-[0.15em] uppercase inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md whitespace-nowrap">
+                        <button type="button" onclick="startSaveSeatPasses('${party.id}', ${activeTicketIndex})" class="min-h-[42px] sm:min-h-[44px] w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#FFFFFF] text-[#0A0C10] hover:bg-[#F4EFE6] text-[10px] sm:text-[11px] font-bold tracking-[0.15em] uppercase inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md whitespace-nowrap">
                             <i data-lucide="image-down" class="w-4 h-4 shrink-0"></i>
                             <span>Save Image</span>
                         </button>
                         ${!deadlinePassed ? `
-                            <button type="button" onclick="toggleEditConfirmedRsvp()" class="min-h-[32px] py-1.5 px-3.5 rounded-lg bg-white/10 hover:bg-white/18 text-sky-100 text-[9.5px] sm:text-[10px] font-bold tracking-[0.14em] uppercase inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap">
+                            <button type="button" onclick="toggleEditConfirmedRsvp()" class="min-h-[32px] py-1.5 px-3.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[9.5px] sm:text-[10px] font-bold tracking-[0.14em] uppercase inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap">
                                 <i data-lucide="${isEditingConfirmedRsvp ? "x" : "pencil"}" class="w-3 h-3 shrink-0"></i>
                                 <span>${isEditingConfirmedRsvp ? "Cancel Edit" : "Edit Seats / Details"}</span>
                             </button>` : ""}
@@ -2289,8 +2383,8 @@
             const draftDeclinedCount = party.guests.filter((g, idx) => lockedDeclinedSet.has(g) || memberAttendanceDraft[idx] === "decline").length;
             const showDeclineWarning = pendingDeclineConfirmPartyId === party.id && (anyNewDeclining || allDeclining);
             const declineConfirmText = isMultiGuestParty
-                ? `Are you sure you want to decline? Declined seats cannot be edited online once saved.`
-                : `Are you sure you want to decline this seat?`;
+                ? "Are you sure you want to decline? Declined seats cannot be edited online once saved."
+                : "Are you sure you want to decline this seat?";
 
             const rsvpFormHtml = showRsvpForm ? `
                 <div class="space-y-3 sm:space-y-3.5 pt-0.5">
@@ -2784,6 +2878,7 @@
             setVal("receptionNameInput", venueConfig.receptionName || "");
             setVal("receptionUrlInput", venueConfig.receptionUrl || "");
             setVal("videoUrlInput", videoConfig.type === "mp4" ? videoConfig.mp4Url : `https://www.youtube.com/watch?v=${videoConfig.youtubeId || "sdcPIzZUryA"}`);
+            setVal("musicMp3UrlInput", customMusicMp3Url || "");
 
             lastSyncedAt ? updateLastSyncedLabel(lastSyncedAt) : renderSyncStatusBadge();
             refreshHostDashboardUi();
@@ -3341,7 +3436,7 @@
                 "    var body = JSON.parse(e.postData.contents);",
                 "    var toRow = function(p) { return [p.id, p.partyLabel, p.tableTag||'', p.status, (p.guests||[]).length, (p.attendingGuests||[]).length, (p.attendingGuests||[]).join(', '), (p.declinedGuests||[]).join(', '), p.message||'', JSON.stringify(p)]; };",
                 "    if (body.action === 'deleteParty' && body.partyId) { var dData = sheet.getDataRange().getValues(); for (var d = dData.length - 1; d >= 1; d--) { if (String(dData[d][0]) === String(body.partyId)) sheet.deleteRow(d + 1); } return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON); }",
-                "    if (body.action === 'syncAll' && Array.isArray(body.roster)) { var cleanRoster = deduplicateList(body.roster); sheet.clearContents(); var allRows = [headers].concat(cleanRoster.map(toRow)); sheet.getRange(1, 1, allRows.length, headers.length).setValues(allRows); return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON); }",
+                "    if (body.action === 'syncAll' && Array.isArray(body.roster)) { var cleanRoster = deduplicateList(body.roster); sheet.clearContents(); var allRows = [headers].concat(cleanRoster.map(toRow)); sheet.getRange(1, 1, allRows.length, headers.length).setValues(allRows); return ContentService.MimeType.JSON); }",
                 "    var list = body.party ? [body.party] : [];",
                 "    var existingData = sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues() : [];",
                 "    list.forEach(function(p) {",

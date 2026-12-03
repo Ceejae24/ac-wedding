@@ -858,35 +858,35 @@
                 </button>
             </div>
 
-            <div id="hostDashboardBody" class="hidden p-4 sm:p-6 space-y-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div class="grid grid-cols-2 bg-[#EFEAE1] p-1 rounded-2xl flex-1">
-                        <button type="button" id="hostTabRsvpBtn" onclick="switchHostTab('rsvp')" class="min-h-[40px] py-2 px-3 sm:px-4 rounded-xl text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer">
+            <div id="hostDashboardBody" class="hidden p-4 sm:p-6 space-y-6 bg-[#FBF9F5]">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-[#1E3250]/10">
+                    <div class="grid grid-cols-2 bg-[#EFEAE1] p-1 rounded-xl flex-1">
+                        <button type="button" id="hostTabRsvpBtn" onclick="switchHostTab('rsvp')" class="min-h-[40px] py-2 px-3 sm:px-4 rounded-lg text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer">
                             RSVP &amp; Guests
                         </button>
-                        <button type="button" id="hostTabSettingsBtn" onclick="switchHostTab('settings')" class="min-h-[40px] py-2 px-3 sm:px-4 rounded-xl text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer">
+                        <button type="button" id="hostTabSettingsBtn" onclick="switchHostTab('settings')" class="min-h-[40px] py-2 px-3 sm:px-4 rounded-lg text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer">
                             Settings &amp; Sync
                         </button>
                     </div>
-                    <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2">
+                    <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2 px-1">
                         <span id="hostSyncStatusBadge" class="px-2.5 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase bg-[#EFEAE1] text-[#1E3250]">Sync Check: Ready</span>
                         <span id="hostLastSyncedText" class="text-[10.5px] text-[#5C6573] whitespace-nowrap">Not yet synced</span>
                     </div>
                 </div>
 
-                <div id="hostTabRsvpView" class="space-y-5">
-                    <div id="hostStatsCardsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5"></div>
+                <div id="hostTabRsvpView" class="space-y-6">
+                    <div id="hostStatsCardsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3"></div>
 
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 space-y-3">
+                    <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#1E3250]/12 space-y-3.5 shadow-2xs">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Table Headcount (Filled vs. Open)</h4>
                             <span id="tableSummaryHint" class="text-[10.5px] text-[#5C6573]">Tap a table to filter roster</span>
                         </div>
-                        <div id="tableHeadcountGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+                        <div id="tableHeadcountGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
                     </div>
 
-                    <div id="guestRosterSectionCard" class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2.5">
+                    <div id="guestRosterSectionCard" class="bg-white p-4 sm:p-6 rounded-2xl border border-[#1E3250]/12 space-y-4 shadow-2xs">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
                             <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Guest Roster &amp; Table Seating</h4>
                             <div class="flex flex-wrap gap-2">
                                 <button type="button" id="resetHostFiltersBtn" onclick="resetAllHostFilters()" class="hidden min-h-[38px] px-3 py-2 rounded-xl bg-sky-50 text-[#1E3250] border border-sky-200 text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-sky-100 transition-colors cursor-pointer">Reset Filters</button>
@@ -911,14 +911,14 @@
                             </button>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-[#1E3250]/10">
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-3 border-t border-[#1E3250]/10">
                             <input type="text" id="newPartyLabel" placeholder="Party / Household Name" class="min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
                             <input type="text" id="newPartyGuests" placeholder="Guest Names (comma separated)" class="min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
                             <input type="text" id="newPartyTable" placeholder="Table # (e.g. VIP 1, Table 3)" class="min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
                             <button type="button" onclick="addNewParty()" class="min-h-[42px] py-2 px-4 rounded-xl bg-emerald-700 text-white text-xs font-bold tracking-[0.14em] uppercase hover:bg-emerald-800 cursor-pointer">+ Add</button>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
                             <input type="text" id="hostRosterFilter" oninput="renderHostRosterTable()" placeholder="Filter Party & Guests..." class="min-h-[42px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250]">
                             <select id="hostTableSelectFilter" onchange="applyHostFilters({ table: this.value })" class="min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250]">
                                 <option value="">All Table Seating</option>
@@ -936,10 +936,10 @@
                             <table class="w-full text-left border-collapse text-xs">
                                 <thead class="bg-[#F4EFE6] text-[#1E3250] sticky top-0">
                                     <tr>
-                                        <th class="py-2.5 px-3 font-bold uppercase tracking-wider text-[10px]">Party &amp; Guests</th>
-                                        <th class="py-2.5 px-3 font-bold uppercase tracking-wider text-[10px]">Table Seating</th>
-                                        <th class="py-2.5 px-3 font-bold uppercase tracking-wider text-[10px]">Status</th>
-                                        <th class="py-2.5 px-3 font-bold uppercase tracking-wider text-[10px] text-right">Actions</th>
+                                        <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px]">Party &amp; Guests</th>
+                                        <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px]">Table Seating</th>
+                                        <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px]">Status</th>
+                                        <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px] text-right">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody id="hostRosterTbody" class="divide-y divide-[#1E3250]/10"></tbody>
@@ -950,7 +950,7 @@
 
                 <div id="hostTabSettingsView" class="hidden space-y-5">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 space-y-3">
+                        <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#1E3250]/12 space-y-3 shadow-2xs">
                             <div class="flex items-center justify-between gap-2">
                                 <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Google Sheets 2-Way Sync</h4>
                                 <button type="button" onclick="copyAppsScriptCode()" class="text-[11px] font-semibold text-[#466185] underline hover:text-[#1E3250] cursor-pointer">Copy 2-Way Script</button>
@@ -963,7 +963,7 @@
                             </div>
                         </div>
 
-                        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 space-y-2.5">
+                        <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#1E3250]/12 space-y-2.5 shadow-2xs">
                             <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Ceremony &amp; Reception Maps</h4>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <input type="text" id="ceremonyNameInput" placeholder="Ceremony Name" class="min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
@@ -977,7 +977,7 @@
                         </div>
                     </div>
 
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#1E3250]/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#1E3250]/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
                         <div>
                             <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Prenup Film Link</h4>
                             <p class="text-[11px] text-[#5C6573]">Paste any YouTube URL or .mp4 file</p>
@@ -2042,9 +2042,6 @@
 
         function buildMultiGuestRequestBlockHtml(party, declinedList, darkSurface = false) {
             if (!Array.isArray(declinedList) || declinedList.length === 0) return "";
-            const eligibleList = declinedList.filter(decGuest => !hasGuestBeenRejectedAttend(party, decGuest) && !hasGuestUsedRequest(party, decGuest));
-            if (!eligibleList.length) return "";
-
             const btnClass = darkSurface ? "request-attend-btn" : "request-attend-btn-light";
             const textClass = darkSurface ? "text-xs text-white leading-relaxed" : "text-xs text-[#374151] leading-relaxed";
             const confirmBoxClass = darkSurface
@@ -2059,7 +2056,17 @@
                 : "min-h-[34px] px-3.5 py-1.5 rounded-xl bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer";
 
             const activeReqList = Array.isArray(party.requestedGuests) ? party.requestedGuests : [];
-            const hasAnyRequest = eligibleList.some(decGuest => activeReqList.some(r => normalizeSearchText(r) === normalizeSearchText(decGuest)));
+            const alreadyUsedNames = declinedList.filter(decGuest => hasGuestUsedRequest(party, decGuest));
+            const eligibleList = declinedList.filter(decGuest => !hasGuestUsedRequest(party, decGuest));
+
+            const activeReqForEligible = eligibleList.some(decGuest => activeReqList.some(r => normalizeSearchText(r) === normalizeSearchText(decGuest)));
+            const consolidatedDisclaimerHtml = activeReqForEligible
+                ? `<p class="${textClass}">Thank you for your request, please note that this is not automatically guarantee seats, will notify you once confirmed</p>`
+                : "";
+
+            const usedNoticeHtml = alreadyUsedNames.length > 0
+                ? `<p class="${textClass}">One-time request already used for <strong>${escapeHtml(alreadyUsedNames.join(", "))}</strong>. Additional requests to attend are not available.</p>`
+                : "";
 
             const perGuestHtml = eligibleList
                 .filter(decGuest => !activeReqList.some(r => normalizeSearchText(r) === normalizeSearchText(decGuest)))
@@ -2086,7 +2093,7 @@
                 if (!allPending) {
                     if (pendingRequestAttendConfirmKey === allKey) {
                         allBtnHtml = `<div class="${confirmBoxClass}">
-                            <p class="${promptTextClass}">Are you sure you want to request to attend for all declined guests?</p>
+                            <p class="${promptTextClass}">Are you sure you want to request to attend for all eligible declined guests?</p>
                             <div class="flex items-center justify-center gap-2">
                                 <button type="button" onclick="pendingRequestAttendConfirmKey=null;renderSelectedPartyPanel()" class="${cancelBtnClass}">Cancel</button>
                                 <button type="button" onclick="requestAttendFromDeclined('${party.id}', '', true)" class="${confirmBtnClass}">Yes, Request All</button>
@@ -2100,11 +2107,7 @@
                 }
             }
 
-            const consolidatedDisclaimerHtml = hasAnyRequest
-                ? `<p class="${textClass}">Thank you for your request, please note that this is not automatically guarantee seats, will notify you once confirmed</p>`
-                : "";
-
-            return `<div class="pt-1 space-y-2">${consolidatedDisclaimerHtml}${perGuestHtml}${allBtnHtml}</div>`;
+            return `<div class="pt-1 space-y-2">${consolidatedDisclaimerHtml}${usedNoticeHtml}${perGuestHtml}${allBtnHtml}</div>`;
         }
 
         function renderSelectedPartyPanel(preservedWish = null) {
@@ -2133,7 +2136,7 @@
                     : `<span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-[0.12em] uppercase bg-rose-100 text-rose-800 whitespace-nowrap">Not Coming</span>`;
                 const noteText = party.status === "declined"
                     ? "Declined &mdash; we will miss you and have noted your reply."
-                    : "Concluded not coming &mdash; no RSVP was received by April 19, 2027.";
+                    : "Thank you for visiting &mdash; the RSVP deadline of April 19, 2027 has passed and seat changes are now closed.";
 
                 let requestAttendSectionHtml = "";
                 if (party.status === "declined" && !deadlinePassed) {
@@ -2142,7 +2145,9 @@
                         requestAttendSectionHtml = buildMultiGuestRequestBlockHtml(party, decList, false);
                     } else {
                         const singleName = party.guests[0] || party.partyLabel;
-                        if (!hasGuestBeenRejectedAttend(party, singleName) && !hasGuestUsedRequest(party, singleName)) {
+                        if (hasGuestUsedRequest(party, singleName)) {
+                            requestAttendSectionHtml = `<p class="text-xs text-[#374151] leading-relaxed max-w-md mx-auto pt-1">You have already used your one-time request to attend for <strong>${escapeHtml(singleName)}</strong>. Additional requests to attend are not available.</p>`;
+                        } else {
                             const activeReqList = Array.isArray(party.requestedGuests) ? party.requestedGuests : [];
                             const isRequestSent = activeReqList.some(r => normalizeSearchText(r) === normalizeSearchText(singleName));
                             const confirmKey = `${party.id}::${normalizeSearchText(singleName)}`;
@@ -2203,6 +2208,10 @@
                 ? buildMultiGuestRequestBlockHtml(party, partialDeclinedGuests, true)
                 : "";
 
+            const postDeadlineConfirmedNoteHtml = (isConfirmed && deadlinePassed)
+                ? `<p class="text-[11px] text-sky-100/90 leading-relaxed pt-1">Thank you for your RSVP &mdash; editing is closed as of April 19, 2027, and your pass remains available below.</p>`
+                : "";
+
             const seatPassHtml = isConfirmed ? `
                 <div class="rounded-2xl overflow-hidden border border-[#1E3250]/20 bg-gradient-to-b from-[#1E3250] to-[#132136] text-white p-4 sm:p-6 shadow-lg text-center space-y-3">
                     <div class="space-y-0.5">
@@ -2223,6 +2232,7 @@
                         ${party.message ? `<p class="text-[11px] italic text-[#5C6573] pt-0.5">"${escapeHtml(party.message)}"</p>` : ""}
                     </div>
                     ${partialRequestAttendHtml}
+                    ${postDeadlineConfirmedNoteHtml}
                     <div class="flex flex-col items-center gap-3 pt-2">
                         <button type="button" onclick="startSaveSeatPasses('${party.id}', ${activeTicketIndex})" class="min-h-[42px] sm:min-h-[44px] w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#FBF9F5] text-[#1E3250] hover:bg-white text-[10px] sm:text-[11px] font-bold tracking-[0.15em] uppercase inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md whitespace-nowrap">
                             <i data-lucide="image-down" class="w-4 h-4 shrink-0"></i>
@@ -2939,7 +2949,7 @@
 
                 return `
                     <tr class="${hasUnclaimed ? "bg-sky-50/50 hover:bg-sky-50/80" : "hover:bg-[#FBF9F5]"}">
-                        <td class="py-2.5 px-3">
+                        <td class="py-3 px-3.5">
                             <p class="font-semibold text-[#1E3250]">${escapeHtml(p.partyLabel)}</p>
                             <p class="text-[11px] text-[#5C6573]">${p.guests.map(escapeHtml).join(", ")}</p>
                             ${splitLinesHtml}
@@ -2947,12 +2957,12 @@
                             ${!isTwoGuestSplit && decCount > 0 && p.declinedGuests.length > 0 && p.status !== "declined" ? `<p class="text-[10.5px] text-rose-700 mt-0.5">Declined: ${p.declinedGuests.map(escapeHtml).join(", ")}</p>` : ""}
                             ${hasNote ? `<p class="text-[11px] italic text-[#466185] mt-0.5">"${escapeHtml(p.message)}"</p>` : ""}
                         </td>
-                        <td class="py-2.5 px-3 font-medium text-[#1E3250] whitespace-nowrap">${escapeHtml(p.tableTag || "—")}</td>
-                        <td class="py-2.5 px-3">
+                        <td class="py-3 px-3.5 font-medium text-[#1E3250] whitespace-nowrap">${escapeHtml(p.tableTag || "—")}</td>
+                        <td class="py-3 px-3.5">
                             <div class="flex flex-wrap items-center gap-1">${badge}</div>
                             ${extraBadges ? `<div class="flex flex-wrap items-center gap-1 mt-1">${extraBadges}</div>` : ""}
                         </td>
-                        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                        <td class="py-3 px-3.5 text-right whitespace-nowrap">
                             <div class="relative inline-block text-left" data-action-menu-root>
                                 <button type="button" onclick="toggleRowActionMenu(event, '${p.id}')" aria-expanded="${isMenuOpen}" aria-label="More actions for ${escapeHtml(p.partyLabel)}" class="min-h-[32px] min-w-[32px] px-2 py-1 rounded-lg bg-[#F4EFE6] hover:bg-[#1E3250] text-[#1E3250] hover:text-white font-bold text-xs inline-flex items-center justify-center transition-colors cursor-pointer">
                                     &#8942;

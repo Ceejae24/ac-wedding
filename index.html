@@ -21,7 +21,7 @@
     <link rel="icon" type="image/png" href="logo1.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest" defer onload="window.lucide && window.lucide.createIcons()"></script>
@@ -472,6 +472,11 @@
         @media (min-width: 640px) { .modal-backdrop { padding: 20px; } }
         .modal-backdrop.open { display: flex; }
 
+        .modal-backdrop.host-fullscreen-backdrop {
+            padding: 0;
+            overflow: hidden;
+        }
+
         .modal-sheet {
             position: relative;
             width: 100%;
@@ -809,12 +814,12 @@
                 <div id="selectedPartyPanel" class="hidden"></div>
             </div>
 
-            <!-- TAB 2: VENUES & DATE (MATCHING MAFIA/OBSIDIAN THEME & PLUS JAKARTA SANS VENUE NAMES) -->
+            <!-- TAB 2: VENUES & DATE (CORMORANT GARAMOND DATE + THIN PLUS JAKARTA SANS VENUES) -->
             <div id="venuesDateView" class="hidden p-4 sm:p-6">
                 <div class="venue-mafia-shell rounded-2xl p-4 sm:p-6 text-center space-y-5">
                     <div class="space-y-1 border-b border-white/15 pb-4">
                         <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.22em] uppercase text-white/80 whitespace-nowrap">The Wedding Day</p>
-                        <h3 class="font-sans text-2xl sm:text-3xl font-bold tracking-[0.02em] text-white">June 19, 2027</h3>
+                        <h3 class="font-serif-editorial text-[clamp(1.2rem,5.2vw,1.875rem)] font-semibold tracking-[0.03em] uppercase text-white">JUNE 19, 2027</h3>
                         <p class="text-[10.5px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-white/75">Saturday &bull; Manila</p>
                         <div class="pt-2.5">
                             <button type="button" onclick="downloadCalendarIcs()" class="min-h-[40px] inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-[#F4EFE6] text-[#0A0C10] text-[10px] font-bold tracking-[0.16em] uppercase px-5 py-2.5 rounded-xl transition-colors cursor-pointer shadow-md">
@@ -858,10 +863,10 @@
         </div>
     </div>
 
-    <!-- PRIVATE HOST CONSOLE MODAL -->
-    <div class="modal-backdrop" id="hostModalBackdrop" onclick="if(event.target.id==='hostModalBackdrop') closeHostModal()">
-        <div class="modal-sheet !max-w-4xl" role="dialog" aria-modal="true" aria-labelledby="hostConsoleTitle">
-            <div class="sticky top-0 z-20 bg-[#1E3250] text-white px-5 sm:px-6 py-4 flex items-center justify-between">
+    <!-- PRIVATE HOST CONSOLE MODAL (FULL SCREEN) -->
+    <div class="modal-backdrop host-fullscreen-backdrop" id="hostModalBackdrop" onclick="if(event.target.id==='hostModalBackdrop') closeHostModal()">
+        <div class="modal-sheet !max-w-none !w-full !h-full !max-h-none !rounded-none flex flex-col" role="dialog" aria-modal="true" aria-labelledby="hostConsoleTitle">
+            <div class="sticky top-0 z-20 bg-[#1E3250] text-white px-5 sm:px-8 py-4 flex items-center justify-between shrink-0">
                 <div>
                     <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-sky-200">Private Host Console</p>
                     <h2 id="hostConsoleTitle" class="font-serif-editorial text-xl sm:text-2xl font-semibold">Adrian &amp; Cristine &mdash; Guest &amp; Table Manager</h2>
@@ -871,7 +876,7 @@
                 </button>
             </div>
 
-            <div id="hostPasscodeGate" class="p-6 sm:p-8 text-center max-w-md mx-auto">
+            <div id="hostPasscodeGate" class="p-6 sm:p-8 text-center max-w-md w-full m-auto">
                 <div class="w-12 h-12 rounded-full bg-[#1E3250]/10 text-[#1E3250] flex items-center justify-center mx-auto mb-4">
                     <i data-lucide="lock" class="w-5 h-5"></i>
                 </div>
@@ -884,7 +889,7 @@
                 </button>
             </div>
 
-            <div id="hostDashboardBody" class="hidden p-4 sm:p-6 space-y-6 bg-[#FBF9F5]">
+            <div id="hostDashboardBody" class="hidden flex-1 p-4 sm:p-8 space-y-6 bg-[#FBF9F5] max-w-7xl w-full mx-auto">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-[#1E3250]/10">
                     <div class="grid grid-cols-2 bg-[#EFEAE1] p-1 rounded-xl flex-1">
                         <button type="button" id="hostTabRsvpBtn" onclick="switchHostTab('rsvp')" class="min-h-[40px] py-2 px-3 sm:px-4 rounded-lg text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer">
@@ -908,7 +913,7 @@
                             <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Table Headcount (Filled vs. Open)</h4>
                             <span id="tableSummaryHint" class="text-[10.5px] text-[#5C6573]">Tap a table to filter roster</span>
                         </div>
-                        <div id="tableHeadcountGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+                        <div id="tableHeadcountGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
                     </div>
 
                     <div id="guestRosterSectionCard" class="bg-white p-4 sm:p-6 rounded-2xl border border-[#1E3250]/12 space-y-4 shadow-2xs">
@@ -958,7 +963,7 @@
                             </select>
                         </div>
 
-                        <div class="overflow-x-auto max-h-80 overflow-y-auto border border-[#1E3250]/10 rounded-xl">
+                        <div class="overflow-x-auto max-h-[56vh] overflow-y-auto border border-[#1E3250]/10 rounded-xl">
                             <table class="w-full text-left border-collapse text-xs">
                                 <thead class="bg-[#F4EFE6] text-[#1E3250] sticky top-0">
                                     <tr>
@@ -1781,7 +1786,7 @@
                 <div class="venue-mafia-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-between gap-3.5 text-center">
                     <div class="space-y-1.5">
                         <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.2em] uppercase text-white/75">${escapeHtml(s.timeLabel)}</p>
-                        <h4 class="font-sans text-lg sm:text-xl font-bold text-white leading-snug">${escapeHtml(s.name)}</h4>
+                        <h4 class="font-sans text-base sm:text-lg font-light text-white leading-snug">${escapeHtml(s.name)}</h4>
                     </div>
                     <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="min-h-[40px] w-full inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-[#FFFFFF] hover:bg-[#F4EFE6] text-[#0A0C10] text-[10px] font-bold tracking-[0.14em] uppercase transition-colors shadow-sm">
                         <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>

@@ -703,7 +703,11 @@
 
     <script>
         (function () {
-            const MIN_LOAD_MS = 4000;
+            const hasUniqueInvite = Boolean(
+                new URLSearchParams(window.location.search).get("invite")?.trim() ||
+                new URLSearchParams(window.location.search).get("party")?.trim()
+            );
+            const MIN_LOAD_MS = hasUniqueInvite ? 0 : 4000;
             const startTime = Date.now();
             let revealed = false;
 
@@ -713,11 +717,15 @@
                 document.getElementById("weddingPreloader")?.classList.add("fade-out");
             }
 
-            window.addEventListener("load", () => {
-                setTimeout(revealInvitation, Math.max(0, MIN_LOAD_MS - (Date.now() - startTime)));
-            }, { once: true });
+            if (hasUniqueInvite) {
+                revealInvitation();
+            } else {
+                window.addEventListener("load", () => {
+                    setTimeout(revealInvitation, Math.max(0, MIN_LOAD_MS - (Date.now() - startTime)));
+                }, { once: true });
 
-            setTimeout(revealInvitation, 7500);
+                setTimeout(revealInvitation, 7500);
+            }
         })();
     </script>
 
@@ -1032,7 +1040,7 @@
 
                     <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#1E3250]/12 space-y-3.5 shadow-2xs">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Table Headcount (Filled vs. Open)</h4>
+                            <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Table Headcount</h4>
                             <span id="tableSummaryHint" class="text-[10.5px] text-[#5C6573]">Tap a table to filter roster</span>
                         </div>
                         <div id="tableHeadcountGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
@@ -1043,10 +1051,26 @@
                             <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Guest Roster &amp; Table Seating</h4>
                             <div class="flex flex-wrap gap-2">
                                 <button type="button" id="rosterRefreshBtn" onclick="pullLiveGoogleSheetRsvps(true)" title="Refresh roster" aria-label="Refresh roster" class="min-h-[38px] min-w-[38px] px-2.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#1E3250] border border-sky-200 inline-flex items-center justify-center transition-colors cursor-pointer"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
-                                <button type="button" onclick="openAddPartyModal()" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold tracking-[0.14em] uppercase transition-colors cursor-pointer">+ Add New</button>
-                                <button type="button" id="resetHostFiltersBtn" onclick="resetAllHostFilters()" class="hidden min-h-[38px] px-3 py-2 rounded-xl bg-sky-50 text-[#1E3250] border border-sky-200 text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-sky-100 transition-colors cursor-pointer">Reset Filters</button>
-                                <button type="button" onclick="exportRsvpCsv()" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#1E3250] hover:text-white transition-colors cursor-pointer">Export CSV</button>
+                                <button type="button" onclick="openAddPartyModal()" title="Add New" aria-label="Add New" class="min-h-[38px] min-w-[38px] px-2.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white inline-flex items-center justify-center transition-colors cursor-pointer"><i data-lucide="user-plus" class="w-4 h-4"></i></button>
+                                <button type="button" id="resetHostFiltersBtn" onclick="resetAllHostFilters()" title="Reset Filters" aria-label="Reset Filters" class="hidden min-h-[38px] min-w-[38px] px-2.5 py-2 rounded-xl bg-sky-50 text-[#1E3250] border border-sky-200 items-center justify-center hover:bg-sky-100 transition-colors cursor-pointer"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button>
+                                <button type="button" onclick="exportRsvpCsv()" title="Export CSV" aria-label="Export CSV" class="min-h-[38px] min-w-[38px] px-2.5 py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] hover:bg-[#1E3250] hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"><i data-lucide="download" class="w-4 h-4"></i></button>
                             </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <span class="text-[9.5px] font-bold tracking-[0.16em] uppercase text-[#5C6573] mr-1">Quick Filters:</span>
+                            <button type="button" id="quickFilterHasNoteBtn" onclick="applyHostFilters({ quick: 'hasNote' })" title="Has Note" aria-label="Has Note" class="min-h-[32px] px-2.5 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer">
+                                <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i><span>(<span id="quickCountHasNote">0</span>)</span>
+                            </button>
+                            <button type="button" id="quickFilterPartialBtn" onclick="applyHostFilters({ quick: 'partial' })" title="Partial Seats" aria-label="Partial Seats" class="min-h-[32px] px-2.5 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer">
+                                <i data-lucide="users" class="w-3.5 h-3.5"></i><span>(<span id="quickCountPartial">0</span>)</span>
+                            </button>
+                            <button type="button" id="quickFilterCopiedBtn" onclick="applyHostFilters({ quick: 'copied' })" title="Note Copied" aria-label="Note Copied" class="min-h-[32px] px-2.5 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer">
+                                <i data-lucide="copy-check" class="w-3.5 h-3.5"></i><span>(<span id="quickCountCopied">0</span>)</span>
+                            </button>
+                            <button type="button" id="quickFilterRequestAttendBtn" onclick="applyHostFilters({ quick: 'requestAttend' })" title="Request to Attend" aria-label="Request to Attend" class="min-h-[32px] px-2.5 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer">
+                                <i data-lucide="hand" class="w-3.5 h-3.5"></i><span>(<span id="quickCountRequestAttend">0</span>)</span>
+                            </button>
                         </div>
 
                         <!-- BUNDLE ACTION BAR FOR CHECKED ROWS -->
@@ -1080,27 +1104,8 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-2 pt-1">
-                            <span class="text-[9.5px] font-bold tracking-[0.16em] uppercase text-[#5C6573] mr-1">Quick Filters:</span>
-                            <button type="button" id="quickFilterHasNoteBtn" onclick="applyHostFilters({ quick: 'hasNote' })" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
-                                Has Note (<span id="quickCountHasNote">0</span>)
-                            </button>
-                            <button type="button" id="quickFilterPartialBtn" onclick="applyHostFilters({ quick: 'partial' })" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
-                                Partial Seats (<span id="quickCountPartial">0</span>)
-                            </button>
-                            <button type="button" id="quickFilterCopiedBtn" onclick="applyHostFilters({ quick: 'copied' })" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
-                                Note Copied (<span id="quickCountCopied">0</span>)
-                            </button>
-                            <button type="button" id="quickFilterRequestAttendBtn" onclick="applyHostFilters({ quick: 'requestAttend' })" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
-                                Request to Attend (<span id="quickCountRequestAttend">0</span>)
-                            </button>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                             <input type="text" id="hostRosterFilter" oninput="renderHostRosterTable()" placeholder="Filter Party & Guests..." class="min-h-[42px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250]">
-                            <select id="hostTableSelectFilter" onchange="applyHostFilters({ table: this.value })" class="min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250]">
-                                <option value="">All Table Seating</option>
-                            </select>
                             <select id="hostStatusSelectFilter" onchange="applyHostFilters({ status: this.value })" class="min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs text-[#1E3250]">
                                 <option value="all">All Statuses</option>
                                 <option value="confirmed">Confirmed</option>
@@ -2252,12 +2257,27 @@
         }
         function attemptSwitchModalTab(tab) { if (tab === currentModalTab || confirmDiscardUnsavedIfNeeded()) switchModalTab(tab); }
 
+        function renderUniqueInviteLoadingCard(inviteId) {
+            document.getElementById("guestSearchContainer")?.classList.add("hidden");
+            const panel = document.getElementById("selectedPartyPanel");
+            if (!panel) return;
+            panel.classList.remove("hidden");
+            panel.innerHTML = `
+                <div class="formal-place-card rounded-2xl p-6 text-center space-y-2">
+                    <p class="font-serif-editorial italic text-2xl text-[#1E3250]">Loading...</p>
+                    <p class="text-[10px] font-bold tracking-[0.16em] uppercase text-[#466185]">Opening invite ${escapeHtml(inviteId)}</p>
+                </div>`;
+            createIcons();
+        }
+
         function openRsvpModal(tab = "search", preselectId = null, searchedNameQuery = "") {
             document.getElementById("rsvpModalBackdrop")?.classList.add("open");
             switchModalTab(tab);
             if (tab === "search") {
                 if (preselectId && rosterState.some(p => p.id === preselectId)) {
                     selectPartyForRsvp(preselectId, searchedNameQuery);
+                } else if (preselectId) {
+                    renderUniqueInviteLoadingCard(preselectId);
                 } else {
                     backToGuestSearch(true);
                     renderGuestSearchResults();
@@ -2316,10 +2336,27 @@
                 "DESCRIPTION:Wedding Ceremony at Our Lady of Remedios Parish, Malate Church (2:00 PM) followed by Reception at PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila (5:00 PM).",
                 "LOCATION:Our Lady of Remedios Parish, Malate Church, Manila", "END:VEVENT", "END:VCALENDAR"
             ].join("\r\n");
-            const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-            const a = document.createElement("a");
-            a.href = url; a.download = "Adrian-and-Cristine-Wedding.ics"; a.click();
-            URL.revokeObjectURL(url);
+
+            if (isMessengerOrInAppBrowser()) {
+                const dataUri = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+                const opened = window.open(dataUri, "_blank", "noopener,noreferrer");
+                if (!opened) window.location.href = dataUri;
+                showToast("Added to calendar");
+                return;
+            }
+
+            try {
+                const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "Adrian-and-Cristine-Wedding.ics";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            } catch (e) {
+                window.location.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+            }
             showToast("Added to calendar");
         }
 
@@ -2472,6 +2509,7 @@
         }
 
         function didSearchMatchOpenGuest(party, rawQuery = "") {
+            if (isEditingConfirmedRsvp) return false;
             const openGuests = getPartyOpenGuests(party);
             if (!openGuests.length) return false;
             const urlInvite = getUrlInviteParam();
@@ -2487,7 +2525,14 @@
 
         function selectPartyForRsvp(partyId, searchedNameQuery = "") {
             const party = rosterState.find(p => p.id === partyId);
-            if (!party) { backToGuestSearch(true); return; }
+            if (!party) {
+                if (isInitialSyncLoading || isRosterPullInProgress) {
+                    renderUniqueInviteLoadingCard(partyId);
+                } else {
+                    backToGuestSearch(true);
+                }
+                return;
+            }
             const matchedIdx = findMatchingTicketIndex(party, searchedNameQuery);
             resetRsvpSelectionState();
             selectedPartyId = partyId;
@@ -2516,6 +2561,11 @@
                 memberNameDraft = initialized.nameDraft;
             }
             renderSelectedPartyPanel();
+            if (isEditingConfirmedRsvp) {
+                setTimeout(() => {
+                    document.getElementById("editableSeatsSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 40);
+            }
         }
 
         function syncDraftInputsFromDom(party) {
@@ -2848,7 +2898,8 @@
             const isConfirmed = party.status === "confirmed" && party.attendingGuests.length > 0;
             const hasOpenSeats = isConfirmed && unclaimedCount > 0;
             const showRsvpForm = !deadlinePassed && (!isConfirmed || isEditingConfirmedRsvp || hasOpenSeats);
-            const openGuestSearched = didSearchMatchOpenGuest(party, searchedNameQuery);
+            const isMultiConfirmed = isConfirmed && Array.isArray(party.guests) && party.guests.length > 1 && !isEditingConfirmedRsvp;
+            const placeFormAbovePass = !isMultiConfirmed && didSearchMatchOpenGuest(party, searchedNameQuery);
 
             if (activeTicketIndex >= party.attendingGuests.length) activeTicketIndex = 0;
             const currentTicketGuest = isConfirmed ? (party.attendingGuests[activeTicketIndex] || party.attendingGuests[0]) : "";
@@ -2930,9 +2981,9 @@
             const attendAfterDeclineText = "Are you sure you want to attend after declining?";
 
             const rsvpFormHtml = showRsvpForm ? `
-                <div class="space-y-3 sm:space-y-3.5 pt-0.5">
+                <div id="editableSeatsSection" class="space-y-3 sm:space-y-3.5 pt-0.5">
                     <div class="space-y-1.5 pt-0.5 text-center">
-                        <p class="text-[9.5px] font-bold tracking-[0.16em] uppercase text-[#466185]">${hasOpenSeats && !isEditingConfirmedRsvp ? "Open Seat(s) — RSVP On Your Own" : (party.guests.length > 1 ? "Each Person" : "Your Seat")}</p>
+                        <p class="text-[9.5px] font-bold tracking-[0.16em] uppercase text-[#466185]">${isEditingConfirmedRsvp ? "Edit Seats / Details" : (hasOpenSeats ? "Open Seat(s) — RSVP On Your Own" : (party.guests.length > 1 ? "Each Person" : "Your Seat"))}</p>
                         <div class="space-y-1.5">
                             ${party.guests.map((g, idx) => {
                                 if (lockedDeclinedSet.has(g)) {
@@ -3002,7 +3053,7 @@
                         </button>`)}
                 </div>` : "";
 
-            const orderedSectionsHtml = openGuestSearched ? `${rsvpFormHtml}${seatPassHtml}` : `${seatPassHtml}${rsvpFormHtml}`;
+            const orderedSectionsHtml = placeFormAbovePass ? `${rsvpFormHtml}${seatPassHtml}` : `${seatPassHtml}${rsvpFormHtml}`;
             const statusInfo = getPartyStatusReminder(party);
             panel.innerHTML = `
                 <div class="formal-place-card rounded-2xl p-4 sm:p-6 space-y-3 sm:space-y-4 text-center">
@@ -3286,17 +3337,10 @@
             const a = document.createElement("a");
             a.href = dataUrl;
             a.download = filename;
+            a.rel = "noopener noreferrer";
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-        }
-
-        function openPassImageInBrowserTab(dataUrl = lastGeneratedPassDataUrl) {
-            if (!dataUrl) return;
-            const opened = window.open(dataUrl, "_blank", "noopener,noreferrer");
-            if (!opened) {
-                triggerDirectPassFileDownload(dataUrl, lastGeneratedPassFilename);
-            }
         }
 
         async function handleGalleryModalAction() {
@@ -3307,27 +3351,21 @@
             const isAndroid = /Android/i.test(ua);
             const isMobile = /iPhone|iPad|iPod|Android/i.test(ua);
 
-            if (isAndroid || isMobile || isMessengerOrInAppBrowser()) {
-                if (navigator.share && currentPass.canvas) {
-                    try {
-                        const blob = await new Promise(r => currentPass.canvas.toBlob(r, "image/png"));
-                        const file = blob ? new File([blob], currentPass.filename, { type: "image/png" }) : null;
-                        if (file && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-                            await navigator.share({ files: [file], title: `AC Reserve — ${currentPass.ticketHolder}` });
-                            showToast(`Saved pass for ${currentPass.ticketHolder}`);
-                            return;
-                        }
-                    } catch (err) {
-                        if (err?.name === "AbortError") return;
+            if ((isAndroid || isMobile || isMessengerOrInAppBrowser()) && navigator.share && currentPass.canvas) {
+                try {
+                    const blob = await new Promise(r => currentPass.canvas.toBlob(r, "image/png"));
+                    const file = blob ? new File([blob], currentPass.filename, { type: "image/png" }) : null;
+                    if (file && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+                        await navigator.share({ files: [file], title: `AC Reserve — ${currentPass.ticketHolder}` });
+                        showToast(`Saved pass for ${currentPass.ticketHolder}`);
+                        return;
                     }
+                } catch (err) {
+                    if (err?.name === "AbortError") return;
                 }
             }
 
-            if (isMessengerOrInAppBrowser() && isAndroid) {
-                openPassImageInBrowserTab(currentPass.dataUrl);
-            } else {
-                triggerDirectPassFileDownload(currentPass.dataUrl, currentPass.filename);
-            }
+            triggerDirectPassFileDownload(currentPass.dataUrl, currentPass.filename);
             showToast(`Saved pass for ${currentPass.ticketHolder}`);
         }
 
@@ -3749,9 +3787,6 @@
             if (toggleTable !== null) hostTableFilter = hostTableFilter === toggleTable ? "" : toggleTable;
             if (quick !== null) hostQuickFilter = hostQuickFilter === quick ? "" : quick;
 
-            const tableSel = document.getElementById("hostTableSelectFilter");
-            if (tableSel) tableSel.value = hostTableFilter;
-
             renderHostStats();
             renderTableHeadcountSummary();
             renderHostRosterTable();
@@ -3767,17 +3802,11 @@
         }
 
         function refreshHostDashboardUi() {
-            const sel = document.getElementById("hostTableSelectFilter");
-            if (sel) {
-                const tables = Array.from(new Set(rosterState.map(p => String(p.tableTag || "").trim() || "Unassigned")))
-                    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-                sel.innerHTML = `<option value="">All Table Seating</option>` +
-                    tables.map(t => `<option value="${escapeHtml(t)}" ${hostTableFilter === t ? "selected" : ""}>${escapeHtml(t)}</option>`).join("");
-            }
             renderHostStats();
             renderTableHeadcountSummary();
             renderHostRosterTable();
             updateBundleActionBarUi();
+            createIcons();
         }
 
         function openHostLogin() {
@@ -3854,19 +3883,22 @@
             });
 
             const cards = [
-                { key: "all", label: "Total Reserved", value: totalSeats, cls: "bg-white border-[#1E3250]/12 hover:border-[#1E3250]/45 text-[#1E3250] text-[#5C6573]", span: "" },
-                { key: "confirmed", label: "Confirmed", value: confirmedSeats, cls: "bg-emerald-50/70 border-emerald-200 hover:border-emerald-400 text-emerald-800 text-emerald-700", span: "" },
-                { key: "pending", label: "Pending", value: pendingSeats, cls: "bg-amber-50/70 border-amber-200 hover:border-amber-400 text-amber-800 text-amber-700", span: "" },
-                { key: "followup", label: "Unclaimed / Follow-Up", value: unclaimedParties, cls: "bg-sky-50/80 border-sky-200 hover:border-sky-400 text-[#1E3250] text-[#1E3250]", span: "" },
-                { key: "declined", label: "Declined", value: declinedSeats, cls: "bg-rose-50/70 border-rose-200 hover:border-rose-400 text-rose-800 text-rose-700", span: "col-span-2 sm:col-span-1" }
+                { key: "all", label: "Total Reserved", value: totalSeats, icon: "armchair", cls: "bg-white border-[#1E3250]/12 hover:border-[#1E3250]/45 text-[#1E3250] text-[#5C6573]", span: "" },
+                { key: "confirmed", label: "Confirmed", value: confirmedSeats, icon: "user-check", cls: "bg-emerald-50/70 border-emerald-200 hover:border-emerald-400 text-emerald-800 text-emerald-700", span: "" },
+                { key: "pending", label: "Pending", value: pendingSeats, icon: "clock", cls: "bg-amber-50/70 border-amber-200 hover:border-amber-400 text-amber-800 text-amber-700", span: "" },
+                { key: "followup", label: "Unclaimed / Follow-Up", value: unclaimedParties, icon: "bell-ring", cls: "bg-sky-50/80 border-sky-200 hover:border-sky-400 text-[#1E3250] text-[#1E3250]", span: "" },
+                { key: "declined", label: "Declined", value: declinedSeats, icon: "user-x", cls: "bg-rose-50/70 border-rose-200 hover:border-rose-400 text-rose-800 text-rose-700", span: "col-span-2 sm:col-span-1" }
             ];
 
             grid.innerHTML = cards.map(c => {
                 const parts = c.cls.split(" ");
                 const active = hostStatusFilter === c.key ? "ring-2 ring-[#1E3250]" : "";
                 return `
-                    <button type="button" onclick="applyHostFilters({ status: '${c.key}' })" class="${parts[0]} ${parts[1]} ${parts[2]} ${c.span} ${active} p-3.5 rounded-2xl border transition-all text-left cursor-pointer">
-                        <p class="text-[9px] font-bold tracking-[0.15em] uppercase ${parts[4]}">${c.label}</p>
+                    <button type="button" onclick="applyHostFilters({ status: '${c.key}' })" title="${escapeHtml(c.label)}" aria-label="${escapeHtml(c.label)}" class="${parts[0]} ${parts[1]} ${parts[2]} ${c.span} ${active} p-3.5 rounded-2xl border transition-all text-left cursor-pointer">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-[9px] font-bold tracking-[0.15em] uppercase ${parts[4]}">${c.label}</p>
+                            <i data-lucide="${c.icon}" class="w-4 h-4 shrink-0 ${parts[4]}"></i>
+                        </div>
                         <p class="font-serif-editorial text-2xl sm:text-3xl font-bold ${parts[3]} mt-1">${c.value}</p>
                     </button>`;
             }).join("");
@@ -3885,7 +3917,7 @@
             ].forEach(({ key, id }) => {
                 const btn = document.getElementById(id);
                 if (!btn) return;
-                btn.className = `min-h-[32px] px-3 py-1 rounded-full border text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer ${
+                btn.className = `min-h-[32px] px-2.5 py-1 rounded-full border text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer ${
                     hostQuickFilter === key ? "bg-[#1E3250] text-white border-[#1E3250]" : "border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] hover:bg-[#F4EFE6]"
                 }`;
             });
@@ -3901,17 +3933,26 @@
             const ensure = k => statsMap.get(k) || statsMap.set(k, { key: k, total: 0, filled: 0, open: 0 }).get(k);
             standardOrder.forEach(ensure);
 
+            let totalUnclaimedSeats = 0;
             rosterState.forEach(p => {
-                const entry = ensure(String(p.tableTag || "").trim() || "Unassigned");
+                const rawTag = String(p.tableTag || "").trim();
                 const seats = p.guests.length, filled = p.status === "confirmed" ? p.attendingGuests.length : 0;
+                const openSeats = Math.max(0, seats - filled - getPartyDeclinedSeatCount(p));
+                totalUnclaimedSeats += openSeats;
+                if (!rawTag) return;
+                const entry = ensure(rawTag);
                 entry.total += seats;
                 entry.filled += filled;
-                entry.open += Math.max(0, seats - filled - getPartyDeclinedSeatCount(p));
+                entry.open += openSeats;
             });
 
             if (hint) hint.textContent = hostTableFilter ? `Filtered by "${hostTableFilter}" (tap again to clear)` : "Tap a table to filter roster";
 
             const entries = Array.from(statsMap.values()).filter(i => i.total > 0);
+            if (totalUnclaimedSeats > 0) {
+                entries.push({ key: "Unclaimed", total: totalUnclaimedSeats, filled: 0, open: totalUnclaimedSeats });
+            }
+
             grid.innerHTML = entries.length ? entries.map(item => {
                 const sel = hostTableFilter === item.key;
                 return `
@@ -3989,7 +4030,11 @@
                 if (hostStatusFilter === "pending" && p.status !== "pending") return;
                 if (hostStatusFilter === "followup" && !needsFollowUp(p)) return;
                 if (hostStatusFilter === "declined" && p.status !== "declined" && decCount === 0) return;
-                if (hostTableFilter && (String(p.tableTag || "").trim() || "Unassigned") !== hostTableFilter) return;
+                if (hostTableFilter === "Unclaimed") {
+                    if (unclaimedCount <= 0) return;
+                } else if (hostTableFilter && String(p.tableTag || "").trim() !== hostTableFilter) {
+                    return;
+                }
                 if (hostQuickFilter === "hasNote" && !hasPartyNote(p)) return;
                 if (hostQuickFilter === "partial" && !hasPartialAttendance(p)) return;
                 if (hostQuickFilter === "copied" && !copiedInviteIds.has(String(p.id))) return;
@@ -3999,6 +4044,7 @@
                 guests.forEach((gName, gIdx) => {
                     const gState = getIndividualGuestState(p, gName);
                     const gRequested = hasGuestRequestedAttend(p, gName);
+                    if (hostTableFilter === "Unclaimed" && gState !== "open" && gState !== "pending") return;
                     if (hostStatusFilter === "confirmed" && gState !== "confirmed") return;
                     if (hostStatusFilter === "pending" && gState !== "pending" && gState !== "open") return;
                     if (hostStatusFilter === "declined" && gState !== "declined") return;
@@ -4279,8 +4325,13 @@
 
                     if (currentModalTab === "search") {
                         const inviteId = getUrlInviteParam();
-                        if (inviteId && !selectedPartyId && rosterState.some(p => p.id === inviteId)) {
-                            openRsvpModal("search", inviteId);
+                        if (inviteId && !selectedPartyId) {
+                            if (rosterState.some(p => p.id === inviteId)) {
+                                openRsvpModal("search", inviteId);
+                            } else {
+                                backToGuestSearch(true);
+                                renderGuestSearchResults();
+                            }
                         } else if (selectedPartyId && !hasUnsavedRsvpChanges()) {
                             const refreshedParty = rosterState.find(p => p.id === selectedPartyId);
                             if (refreshedParty) {

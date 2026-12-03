@@ -491,7 +491,7 @@
             box-shadow: 0 8px 24px rgba(30, 50, 80, 0.06), inset 0 0 0 3px #FFFFFF, inset 0 0 0 4px rgba(30, 50, 80, 0.09);
         }
 
-        /* MAFIA / OBSIDIAN PASS CARD */
+        /* MAFIA / OBSIDIAN PASS & VENUE CARDS */
         .seat-pass-mafia-card {
             position: relative;
             background: linear-gradient(160deg, #0A0C10 0%, #141820 55%, #080A0D 100%);
@@ -500,12 +500,18 @@
             color: #FFFFFF;
         }
 
-        /* EDITORIAL VENUE CARDS */
-        .venue-editorial-card {
+        .venue-mafia-shell {
             position: relative;
-            background: linear-gradient(180deg, #FFFFFF 0%, #FBF9F5 100%);
-            border: 1px solid rgba(30, 50, 80, 0.16);
-            box-shadow: 0 8px 22px rgba(30, 50, 80, 0.06), inset 0 0 0 3px #FFFFFF, inset 0 0 0 4px rgba(30, 50, 80, 0.08);
+            background: linear-gradient(160deg, #0A0C10 0%, #141820 55%, #080A0D 100%);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+            color: #FFFFFF;
+        }
+
+        .venue-mafia-card {
+            background: #141820;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
         }
 
         .request-attend-btn {
@@ -730,6 +736,9 @@
         </section>
     </main>
 
+    <!-- Hidden YouTube Audio Host for Music Pill -->
+    <div id="musicPillYtHost" aria-hidden="true" style="position:fixed;width:1px;height:1px;opacity:0.001;pointer-events:none;left:-9999px;top:-9999px;overflow:hidden;"></div>
+
     <!-- FLOATING DOCK -->
     <div class="floating-dock" id="floatingDock">
         <button type="button" id="ambientMusicBtn" onclick="toggleAmbientMusic()" class="dock-pill w-11 h-11 flex items-center justify-center cursor-pointer" title="Toggle Wedding Music" aria-label="Toggle Wedding Music">
@@ -800,16 +809,16 @@
                 <div id="selectedPartyPanel" class="hidden"></div>
             </div>
 
-            <!-- TAB 2: VENUES & DATE -->
+            <!-- TAB 2: VENUES & DATE (MATCHING MAFIA/OBSIDIAN THEME) -->
             <div id="venuesDateView" class="hidden p-4 sm:p-6">
-                <div class="formal-place-card rounded-2xl p-4 sm:p-6 text-center space-y-5">
-                    <div class="space-y-1 border-b border-[#1E3250]/10 pb-4">
-                        <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.24em] uppercase text-[#466185] whitespace-nowrap">The Wedding Day</p>
-                        <h3 class="font-serif-editorial text-2xl sm:text-4xl font-semibold tracking-[0.04em] uppercase text-[#1E3250]">JUNE 19, 2027</h3>
-                        <p class="text-[11px] sm:text-xs font-medium tracking-[0.14em] uppercase text-[#5C6573]">Saturday &bull; Manila</p>
+                <div class="venue-mafia-shell rounded-2xl p-4 sm:p-6 text-center space-y-5">
+                    <div class="space-y-1 border-b border-white/15 pb-4">
+                        <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.24em] uppercase text-white/75 whitespace-nowrap">The Wedding Day</p>
+                        <h3 class="font-serif-editorial text-2xl sm:text-4xl font-semibold tracking-[0.04em] uppercase text-white">JUNE 19, 2027</h3>
+                        <p class="text-[11px] sm:text-xs font-medium tracking-[0.16em] uppercase text-white/75">Saturday &bull; Manila</p>
                         <div class="pt-2.5">
-                            <button type="button" onclick="downloadCalendarIcs()" class="min-h-[38px] inline-flex items-center justify-center gap-1.5 bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.16em] uppercase px-4 py-2 rounded-xl transition-colors cursor-pointer shadow-2xs">
-                                <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-sky-200"></i>
+                            <button type="button" onclick="downloadCalendarIcs()" class="min-h-[40px] inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-[#F4EFE6] text-[#0A0C10] text-[10px] font-bold tracking-[0.16em] uppercase px-5 py-2.5 rounded-xl transition-colors cursor-pointer shadow-md">
+                                <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-[#0A0C10]"></i>
                                 <span>Add to Calendar</span>
                             </button>
                         </div>
@@ -1008,12 +1017,12 @@
 
                         <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#1E3250]/12 space-y-2.5 shadow-2xs">
                             <div>
-                                <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Music Pill MP3 Link</h4>
-                                <p class="text-[11px] text-[#5C6573]">Optional .mp3 URL; leave blank for Piano</p>
+                                <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Music Pill YouTube Link</h4>
+                                <p class="text-[11px] text-[#5C6573]">Optional YouTube URL; leave blank for Piano</p>
                             </div>
                             <div class="flex gap-2">
-                                <input type="url" id="musicMp3UrlInput" placeholder="https://example.com/song.mp3" class="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
-                                <button type="button" onclick="saveMusicMp3Settings()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Save MP3</button>
+                                <input type="url" id="musicYouTubeUrlInput" placeholder="https://www.youtube.com/watch?v=..." class="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-[#FBF9F5] text-xs">
+                                <button type="button" onclick="saveMusicYouTubeSettings()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Save YT</button>
                                 <button type="button" onclick="resetMusicToPiano()" class="min-h-[42px] px-3 py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] border border-[#1E3250]/20 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap">Piano</button>
                             </div>
                         </div>
@@ -1033,7 +1042,7 @@
             VENUES: "ac_wedding_venues_v3",
             MY_PARTY: "ac_wedding_my_party_v1",
             COPIED_INVITES: "ac_wedding_copied_invites_v1",
-            MUSIC_MP3: "ac_wedding_music_mp3_v1"
+            MUSIC_YT: "ac_wedding_music_yt_v1"
         };
 
         const HOST_PASSCODE = "06202016";
@@ -1076,8 +1085,7 @@
         let lastAutoPullTimestamp = 0;
         let venueConfig = { ...DEFAULT_VENUES };
         let videoConfig = { ...DEFAULT_VIDEO_CONFIG };
-        let customMusicMp3Url = "";
-        let mp3AudioEl = null;
+        let customMusicYouTubeId = "";
         let isVideoPlaying = false;
         let isVideoMuted = false;
         let lastGeneratedPassDataUrl = "";
@@ -1444,7 +1452,7 @@
                 copiedInviteIds = new Set(Array.isArray(copied) ? copied.map(String) : []);
             } catch (e) { copiedInviteIds = new Set(); }
             try { rememberedPartyId = (localStorage.getItem(STORAGE_KEYS.MY_PARTY) || "").trim(); } catch (e) {}
-            try { customMusicMp3Url = (localStorage.getItem(STORAGE_KEYS.MUSIC_MP3) || "").trim(); } catch (e) {}
+            try { customMusicYouTubeId = extractYouTubeId(localStorage.getItem(STORAGE_KEYS.MUSIC_YT) || ""); } catch (e) {}
             try {
                 const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROSTER) || "[]");
                 if (Array.isArray(parsed) && parsed.length) {
@@ -1483,7 +1491,7 @@
             toastTimer = setTimeout(() => banner.classList.remove("show"), 2800);
         }
 
-        /* MUSIC PILL (CUSTOM MP3 OR RISK IT ALL BRUNO MARS PIANO) */
+        /* MUSIC PILL (CUSTOM YOUTUBE OR RISK IT ALL BRUNO MARS PIANO) */
         let audioCtx = null, pianoTimer = null, isMusicPlaying = false, pianoStepIndex = 0;
         const RISK_IT_ALL_BRUNO_PIANO = [
             { m: 587.33, h: [123.47, 185.00, 293.66], d: 1.5 },
@@ -1554,9 +1562,8 @@
 
         function stopRiskItAllPiano() {
             clearTimeout(pianoTimer);
-            if (mp3AudioEl) {
-                mp3AudioEl.pause();
-            }
+            const ytHost = document.getElementById("musicPillYtHost");
+            if (ytHost) ytHost.innerHTML = "";
             isMusicPlaying = false;
             document.getElementById("ambientMusicBtn")?.classList.remove("music-playing");
         }
@@ -1567,53 +1574,44 @@
                 showToast("Music paused");
                 return;
             }
-            if (customMusicMp3Url) {
-                if (!mp3AudioEl) {
-                    mp3AudioEl = new Audio();
-                    mp3AudioEl.loop = true;
-                    mp3AudioEl.preload = "auto";
+            if (customMusicYouTubeId) {
+                const ytHost = document.getElementById("musicPillYtHost");
+                if (ytHost) {
+                    ytHost.innerHTML = `<iframe src="https://www.youtube.com/embed/${customMusicYouTubeId}?autoplay=1&loop=1&playlist=${customMusicYouTubeId}&enablejsapi=1&playsinline=1" allow="autoplay; encrypted-media"></iframe>`;
                 }
-                mp3AudioEl.src = customMusicMp3Url;
-                mp3AudioEl.play().then(() => {
-                    isMusicPlaying = true;
-                    document.getElementById("ambientMusicBtn")?.classList.add("music-playing");
-                    showToast("Playing custom MP3");
-                }).catch(() => {
-                    startPianoPlayback("MP3 unavailable — playing Piano");
-                });
+                isMusicPlaying = true;
+                document.getElementById("ambientMusicBtn")?.classList.add("music-playing");
+                showToast("Playing YouTube music");
                 return;
             }
             startPianoPlayback("Playing: Risk It All — Bruno Mars (Piano)");
         }
 
-        function saveMusicMp3Settings() {
-            const rawUrl = document.getElementById("musicMp3UrlInput")?.value.trim() || "";
-            customMusicMp3Url = rawUrl;
-            if (rawUrl) {
-                localStorage.setItem(STORAGE_KEYS.MUSIC_MP3, rawUrl);
-            } else {
-                localStorage.removeItem(STORAGE_KEYS.MUSIC_MP3);
+        function saveMusicYouTubeSettings() {
+            const rawUrl = document.getElementById("musicYouTubeUrlInput")?.value.trim() || "";
+            if (!rawUrl) {
+                resetMusicToPiano();
+                return;
             }
-            if (mp3AudioEl) {
-                mp3AudioEl.pause();
-                mp3AudioEl.src = rawUrl;
+            const parsedId = extractYouTubeId(rawUrl);
+            if (!parsedId) {
+                showToast("Enter a valid YouTube link");
+                return;
             }
+            customMusicYouTubeId = parsedId;
+            localStorage.setItem(STORAGE_KEYS.MUSIC_YT, rawUrl);
             if (isMusicPlaying) {
                 stopRiskItAllPiano();
                 toggleAmbientMusic();
             }
-            showToast(rawUrl ? "MP3 link saved" : "Switched to Piano");
+            showToast("YouTube music saved");
         }
 
         function resetMusicToPiano() {
-            customMusicMp3Url = "";
-            localStorage.removeItem(STORAGE_KEYS.MUSIC_MP3);
-            const input = document.getElementById("musicMp3UrlInput");
+            customMusicYouTubeId = "";
+            localStorage.removeItem(STORAGE_KEYS.MUSIC_YT);
+            const input = document.getElementById("musicYouTubeUrlInput");
             if (input) input.value = "";
-            if (mp3AudioEl) {
-                mp3AudioEl.pause();
-                mp3AudioEl.src = "";
-            }
             if (isMusicPlaying) {
                 stopRiskItAllPiano();
                 startPianoPlayback("Switched to Piano");
@@ -1775,12 +1773,12 @@
                 }
             ];
             listEl.innerHTML = stops.map(s => `
-                <div class="venue-editorial-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-between gap-3.5 text-center">
+                <div class="venue-mafia-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-between gap-3.5 text-center">
                     <div class="space-y-1.5">
-                        <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185]">${escapeHtml(s.timeLabel)}</p>
-                        <h4 class="font-serif-editorial italic text-xl sm:text-2xl text-[#1E3250] leading-snug">${escapeHtml(s.name)}</h4>
+                        <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.2em] uppercase text-white/75">${escapeHtml(s.timeLabel)}</p>
+                        <h4 class="font-serif-editorial italic text-xl sm:text-2xl text-white leading-snug">${escapeHtml(s.name)}</h4>
                     </div>
-                    <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="min-h-[40px] w-full inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.14em] uppercase transition-colors">
+                    <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="min-h-[40px] w-full inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-[#FFFFFF] hover:bg-[#F4EFE6] text-[#0A0C10] text-[10px] font-bold tracking-[0.14em] uppercase transition-colors shadow-sm">
                         <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
                         <span>${escapeHtml(s.linkLabel)}</span>
                     </a>
@@ -2463,6 +2461,7 @@
             const party = rosterState.find(p => p.id === selectedPartyId);
             if (!party || isRsvpDeadlinePassed() || party.status === "declined") return;
 
+            const isMultiGuestParty = Array.isArray(party.guests) && party.guests.length >= 2;
             const wishFromDom = syncDraftInputsFromDom(party);
             const message = wishFromDom !== null ? wishFromDom.trim() : (party.message || "");
             const lockedDeclinedSet = new Set(party.declinedGuests || []);
@@ -2495,7 +2494,14 @@
                 return;
             }
 
-            if ((attending.length === 0 || hasNewDecline) && !confirmedDeclineLock) {
+            if (isMultiGuestParty && (attending.length === 0 || hasNewDecline) && !confirmedDeclineLock) {
+                formValidationNotice = "";
+                pendingDeclineConfirmPartyId = party.id;
+                renderSelectedPartyPanel(message);
+                return;
+            }
+
+            if (!isMultiGuestParty && attending.length === 0 && hasNewDecline && !confirmedDeclineLock) {
                 formValidationNotice = "";
                 pendingDeclineConfirmPartyId = party.id;
                 renderSelectedPartyPanel(message);
@@ -2878,7 +2884,7 @@
             setVal("receptionNameInput", venueConfig.receptionName || "");
             setVal("receptionUrlInput", venueConfig.receptionUrl || "");
             setVal("videoUrlInput", videoConfig.type === "mp4" ? videoConfig.mp4Url : `https://www.youtube.com/watch?v=${videoConfig.youtubeId || "sdcPIzZUryA"}`);
-            setVal("musicMp3UrlInput", customMusicMp3Url || "");
+            setVal("musicYouTubeUrlInput", customMusicYouTubeId ? `https://www.youtube.com/watch?v=${customMusicYouTubeId}` : "");
 
             lastSyncedAt ? updateLastSyncedLabel(lastSyncedAt) : renderSyncStatusBadge();
             refreshHostDashboardUi();
@@ -3436,7 +3442,7 @@
                 "    var body = JSON.parse(e.postData.contents);",
                 "    var toRow = function(p) { return [p.id, p.partyLabel, p.tableTag||'', p.status, (p.guests||[]).length, (p.attendingGuests||[]).length, (p.attendingGuests||[]).join(', '), (p.declinedGuests||[]).join(', '), p.message||'', JSON.stringify(p)]; };",
                 "    if (body.action === 'deleteParty' && body.partyId) { var dData = sheet.getDataRange().getValues(); for (var d = dData.length - 1; d >= 1; d--) { if (String(dData[d][0]) === String(body.partyId)) sheet.deleteRow(d + 1); } return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON); }",
-                "    if (body.action === 'syncAll' && Array.isArray(body.roster)) { var cleanRoster = deduplicateList(body.roster); sheet.clearContents(); var allRows = [headers].concat(cleanRoster.map(toRow)); sheet.getRange(1, 1, allRows.length, headers.length).setValues(allRows); return ContentService.MimeType.JSON); }",
+                "    if (body.action === 'syncAll' && Array.isArray(body.roster)) { var cleanRoster = deduplicateList(body.roster); sheet.clearContents(); var allRows = [headers].concat(cleanRoster.map(toRow)); sheet.getRange(1, 1, allRows.length, headers.length).setValues(allRows); return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON); }",
                 "    var list = body.party ? [body.party] : [];",
                 "    var existingData = sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues() : [];",
                 "    list.forEach(function(p) {",

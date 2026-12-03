@@ -11,7 +11,7 @@
 
     <!-- Open Graph / Social Share Preview -->
     <meta property="og:title" content="Adrian & Cristine — Wedding Invitation">
-    <meta property="og:description" content="Saturday, June 19, 2027 • Manila. Kindly confirm your attendance on or before April 19, 2027.">
+    <meta property="og:description" content="Saturday, June 19, 2027. Kindly confirm your attendance on or before April 19, 2027.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://agustin-sicson2027.vercel.app/">
     <meta property="og:image" content="https://agustin-sicson2027.vercel.app/meta.jpg">
@@ -472,7 +472,8 @@
         @media (min-width: 640px) { .modal-backdrop { padding: 20px; } }
         .modal-backdrop.open { display: flex; }
 
-        #addPartyModalBackdrop {
+        #addPartyModalBackdrop,
+        #addToExistingPartyModalBackdrop {
             z-index: 95;
         }
 
@@ -621,20 +622,6 @@
             pointer-events: none;
         }
         #toastBanner.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
-
-        @media print {
-            body * { visibility: hidden; }
-            #printSeatingSheet, #printSeatingSheet * { visibility: visible; }
-            #printSeatingSheet {
-                position: fixed;
-                left: 0;
-                top: 0;
-                width: 100%;
-                background: #FFFFFF;
-                color: #000000;
-                padding: 24px;
-            }
-        }
     </style>
 </head>
 <body>
@@ -798,7 +785,7 @@
                         <span class="hidden font-serif-editorial italic font-semibold text-sm text-[#1E3250]">A&amp;C</span>
                     </button>
                     <div>
-                        <p class="text-[9px] sm:text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">June 19, 2027 &bull; Manila</p>
+                        <p class="text-[9px] sm:text-[10px] font-bold tracking-[0.2em] uppercase text-[#466185] whitespace-nowrap">June 19, 2027</p>
                         <h2 id="modalCoupleTitle" class="font-serif-editorial text-xl sm:text-[28px] font-semibold tracking-[0.04em] text-[#1E3250] leading-none mt-0.5 whitespace-nowrap">Adrian &amp; Cristine</h2>
                     </div>
                 </div>
@@ -847,7 +834,7 @@
                     <div class="space-y-1 border-b border-white/15 pb-4">
                         <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.24em] uppercase text-white/75 whitespace-nowrap">The Wedding Day</p>
                         <h3 class="font-serif-editorial text-[clamp(1.2rem,5.2vw,1.875rem)] font-semibold tracking-[0.03em] uppercase text-white">JUNE 19, 2027</h3>
-                        <p class="text-[10.5px] sm:text-xs font-medium tracking-[0.2em] uppercase text-white/75">Saturday &bull; Manila</p>
+                        <p class="text-[10.5px] sm:text-xs font-medium tracking-[0.2em] uppercase text-white/75">Saturday</p>
                         <div class="pt-2.5">
                             <button type="button" onclick="downloadCalendarIcs()" class="min-h-[40px] inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-[#F4EFE6] text-[#0A0C10] text-[10px] font-bold tracking-[0.16em] uppercase px-5 py-2.5 rounded-xl transition-colors cursor-pointer shadow-md">
                                 <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-[#0A0C10]"></i>
@@ -893,7 +880,37 @@
         </div>
     </div>
 
-    <!-- ADD NEW PARTY & INDIVIDUAL GUESTS MODAL -->
+    <!-- ADD GUEST TO EXISTING INVITE MODAL -->
+    <div class="modal-backdrop" id="addToExistingPartyModalBackdrop" onclick="if(event.target.id==='addToExistingPartyModalBackdrop') closeAddToExistingPartyModal()">
+        <div class="modal-sheet !max-w-md p-5 sm:p-6 space-y-4 text-left" role="dialog" aria-modal="true" aria-labelledby="addExistingGuestModalTitle">
+            <div class="flex items-center justify-between border-b border-[#1E3250]/10 pb-3">
+                <div>
+                    <p class="text-[9.5px] font-bold tracking-[0.2em] uppercase text-[#466185]">Existing Invite</p>
+                    <h3 id="addExistingGuestModalTitle" class="font-serif-editorial text-2xl font-semibold text-[#1E3250]">Add Guest to Invite</h3>
+                </div>
+                <button type="button" onclick="closeAddToExistingPartyModal()" class="w-8 h-8 rounded-full bg-[#F4EFE6] text-[#1E3250] hover:bg-[#1E3250] hover:text-white flex items-center justify-center transition-colors cursor-pointer" aria-label="Close Add Guest to Invite Modal">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="bg-[#F4EFE6] rounded-xl p-3 space-y-0.5">
+                <p id="addExistingPartyNameLabel" class="text-xs font-bold text-[#1E3250]"></p>
+                <p id="addExistingPartyGuestsLabel" class="text-[11px] text-[#5C6573]"></p>
+            </div>
+
+            <div>
+                <label for="addExistingGuestNameInput" class="block text-[9.5px] font-bold tracking-[0.15em] uppercase text-[#5C6573] mb-1 whitespace-nowrap">New Guest Full Name</label>
+                <input type="text" id="addExistingGuestNameInput" onkeydown="if(event.key==='Enter') saveGuestToExistingParty()" placeholder="e.g. Jann Dela Paz" class="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-white text-xs text-[#1E3250]">
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#1E3250]/10">
+                <button type="button" onclick="closeAddToExistingPartyModal()" class="min-h-[40px] px-4 py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer">Cancel</button>
+                <button type="button" onclick="saveGuestToExistingParty()" class="min-h-[40px] px-5 py-2 rounded-xl bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer">Add Guest</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD NEW PARTY OR GUEST TO EXISTING INVITE MODAL -->
     <div class="modal-backdrop" id="addPartyModalBackdrop" onclick="if(event.target.id==='addPartyModalBackdrop') closeAddPartyModal()">
         <div class="modal-sheet !max-w-lg p-5 sm:p-6 space-y-4 text-left" role="dialog" aria-modal="true" aria-labelledby="addPartyModalTitle">
             <div class="flex items-center justify-between border-b border-[#1E3250]/10 pb-3">
@@ -906,21 +923,35 @@
                 </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label for="addModalPartyLabel" class="block text-[9.5px] font-bold tracking-[0.15em] uppercase text-[#5C6573] mb-1">Party / Household Name (Optional)</label>
-                    <input type="text" id="addModalPartyLabel" placeholder="Auto-joins guests with &amp; if blank" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-white text-xs text-[#1E3250]">
+            <div class="grid grid-cols-1 sm:grid-cols-2 bg-[#EFEAE1] p-1 rounded-xl gap-1">
+                <button type="button" id="addModeNewBtn" onclick="setAddModalMode('new')" class="min-h-[36px] py-1.5 px-3 rounded-lg text-[10px] font-bold tracking-[0.14em] uppercase transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer">
+                    New Invite
+                </button>
+                <button type="button" id="addModeExistingBtn" onclick="setAddModalMode('existing')" class="min-h-[36px] py-1.5 px-3 rounded-lg text-[10px] font-bold tracking-[0.14em] uppercase transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer">
+                    Add to Existing Invite
+                </button>
+            </div>
+
+            <div id="addModalExistingTargetWrap" class="hidden">
+                <label for="addModalExistingPartySelect" class="block text-[9.5px] font-bold tracking-[0.15em] uppercase text-[#5C6573] mb-1 whitespace-nowrap">Select Existing Invite</label>
+                <select id="addModalExistingPartySelect" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-white text-xs text-[#1E3250]"></select>
+            </div>
+
+            <div id="addModalNewPartyFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="min-w-0">
+                    <label for="addModalPartyLabel" class="block text-[9.5px] font-bold tracking-[0.15em] uppercase text-[#5C6573] mb-1 whitespace-nowrap">HOUSEHOLD NAME (OPTIONAL)</label>
+                    <input type="text" id="addModalPartyLabel" placeholder="Auto-joins with &amp; if blank" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-white text-xs text-[#1E3250]">
                 </div>
-                <div>
-                    <label for="addModalTableTag" class="block text-[9.5px] font-bold tracking-[0.15em] uppercase text-[#5C6573] mb-1">Table # (Optional)</label>
+                <div class="min-w-0">
+                    <label for="addModalTableTag" class="block text-[9.5px] font-bold tracking-[0.15em] uppercase text-[#5C6573] mb-1 whitespace-nowrap">TABLE # (OPTIONAL)</label>
                     <input type="text" id="addModalTableTag" placeholder="e.g. VIP 1, Table 3" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-white text-xs text-[#1E3250]">
                 </div>
             </div>
 
             <div class="space-y-2 pt-1">
-                <div class="flex items-center justify-between">
-                    <span class="text-[9.5px] font-bold tracking-[0.15em] uppercase text-[#466185]">Individual Guests (One Name Per Box)</span>
-                    <button type="button" onclick="addGuestSlotToModal()" class="min-h-[32px] px-3 py-1 rounded-lg bg-[#F4EFE6] hover:bg-[#1E3250] text-[#1E3250] hover:text-white text-[10px] font-bold tracking-[0.12em] uppercase transition-colors cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[9.5px] font-bold tracking-[0.15em] uppercase text-[#466185] whitespace-nowrap">Individual Guests (One Name Per Box)</span>
+                    <button type="button" onclick="addGuestSlotToModal()" class="min-h-[32px] px-3 py-1 rounded-lg bg-[#F4EFE6] hover:bg-[#1E3250] text-[#1E3250] hover:text-white text-[10px] font-bold tracking-[0.12em] uppercase transition-colors cursor-pointer whitespace-nowrap">
                         + Add Guest Slot
                     </button>
                 </div>
@@ -929,7 +960,7 @@
 
             <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#1E3250]/10">
                 <button type="button" onclick="closeAddPartyModal()" class="min-h-[40px] px-4 py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer">Cancel</button>
-                <button type="button" onclick="saveNewPartyFromModal()" class="min-h-[40px] px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer">Save Party</button>
+                <button type="button" id="addModalSaveBtn" onclick="saveNewPartyFromModal()" class="min-h-[40px] px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer">Save Party</button>
             </div>
         </div>
     </div>
@@ -991,11 +1022,10 @@
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Guest Roster &amp; Table Seating</h4>
                             <div class="flex flex-wrap gap-2">
-                                <button type="button" id="rosterRefreshBtn" onclick="pullLiveGoogleSheetRsvps(true)" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#1E3250] border border-sky-200 text-[10px] font-bold tracking-[0.14em] uppercase transition-colors cursor-pointer">Refresh</button>
+                                <button type="button" id="rosterRefreshBtn" onclick="pullLiveGoogleSheetRsvps(true)" title="Refresh roster" aria-label="Refresh roster" class="min-h-[38px] min-w-[38px] px-2.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#1E3250] border border-sky-200 inline-flex items-center justify-center transition-colors cursor-pointer"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
                                 <button type="button" onclick="openAddPartyModal()" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold tracking-[0.14em] uppercase transition-colors cursor-pointer">+ Add New</button>
                                 <button type="button" id="resetHostFiltersBtn" onclick="resetAllHostFilters()" class="hidden min-h-[38px] px-3 py-2 rounded-xl bg-sky-50 text-[#1E3250] border border-sky-200 text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-sky-100 transition-colors cursor-pointer">Reset Filters</button>
                                 <button type="button" onclick="exportRsvpCsv()" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#1E3250] hover:text-white transition-colors cursor-pointer">Export CSV</button>
-                                <button type="button" onclick="printMasterSeatingList()" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#1E3250] text-white text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#132136] transition-colors cursor-pointer">Print Seating List</button>
                             </div>
                         </div>
 
@@ -1033,7 +1063,12 @@
                             <table class="w-full text-left border-collapse text-xs">
                                 <thead class="bg-[#F4EFE6] text-[#1E3250] sticky top-0">
                                     <tr>
-                                        <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px]">Guest &amp; Invite</th>
+                                        <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px]">
+                                            <div class="flex items-center gap-2.5">
+                                                <input type="checkbox" id="hostSelectAllCheckbox" onchange="toggleSelectAllHostRows(this.checked)" aria-label="Select all guest rows" class="w-3.5 h-3.5 rounded border-[#1E3250]/30 text-[#1E3250] cursor-pointer">
+                                                <span>Guest &amp; Invite</span>
+                                            </div>
+                                        </th>
                                         <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px]">Table Seating</th>
                                         <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px]">Status</th>
                                         <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px] text-right">Actions</th>
@@ -1103,8 +1138,6 @@
         </div>
     </div>
 
-    <div id="printSeatingSheet" class="hidden"></div>
-
     <script>
         const STORAGE_KEYS = {
             ROSTER: "ac_wedding_roster_v7",
@@ -1132,6 +1165,7 @@
 
         let rosterState = [];
         let copiedInviteIds = new Set();
+        let selectedHostRowKeys = new Set();
         let isInitialSyncLoading = true;
         let isRosterPullInProgress = false;
         let currentModalTab = "search";
@@ -1145,6 +1179,8 @@
         let pendingDeclineConfirmPartyId = null;
         let pendingRequestAttendConfirmKey = null;
         let editingHostRowKey = null;
+        let addingToPartyId = null;
+        let addModalMode = "new";
         let addGuestSlotsDraft = [""];
         let openActionMenuRowKey = null;
         let hostStatusFilter = "all";
@@ -1186,7 +1222,8 @@
             const btn = document.getElementById("rosterRefreshBtn");
             if (!btn) return;
             btn.disabled = isRosterPullInProgress;
-            btn.textContent = isRosterPullInProgress ? "Refreshing..." : "Refresh";
+            const icon = btn.querySelector("i, svg");
+            if (icon) icon.classList.toggle("animate-spin", isRosterPullInProgress);
         }
 
         function formatCombinedPartyLabel(guestNames, fallback = "") {
@@ -1196,8 +1233,43 @@
             return `${cleaned.slice(0, -1).join(", ")} & ${cleaned[cleaned.length - 1]}`;
         }
 
+        function toggleHostRowSelection(rowKey, checked) {
+            if (!rowKey) return;
+            if (checked) selectedHostRowKeys.add(rowKey);
+            else selectedHostRowKeys.delete(rowKey);
+            syncSelectAllHostRowsCheckbox();
+        }
+
+        function toggleSelectAllHostRows(checked) {
+            const checkboxes = Array.from(document.querySelectorAll("[data-host-row-checkbox]"));
+            checkboxes.forEach(cb => {
+                const key = cb.getAttribute("data-row-key") || "";
+                cb.checked = checked;
+                if (key) {
+                    if (checked) selectedHostRowKeys.add(key);
+                    else selectedHostRowKeys.delete(key);
+                }
+            });
+            syncSelectAllHostRowsCheckbox();
+        }
+
+        function syncSelectAllHostRowsCheckbox() {
+            const selectAll = document.getElementById("hostSelectAllCheckbox");
+            const checkboxes = Array.from(document.querySelectorAll("[data-host-row-checkbox]"));
+            if (!selectAll) return;
+            if (!checkboxes.length) {
+                selectAll.checked = false;
+                selectAll.indeterminate = false;
+                return;
+            }
+            const checkedCount = checkboxes.filter(cb => cb.checked).length;
+            selectAll.checked = checkedCount === checkboxes.length;
+            selectAll.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+        }
+
         function closeHostModal() {
             closeAddPartyModal();
+            closeAddToExistingPartyModal();
             openActionMenuRowKey = null;
             editingHostRowKey = null;
             document.getElementById("hostModalBackdrop")?.classList.remove("open");
@@ -1224,6 +1296,10 @@
 
         document.addEventListener("keydown", event => {
             if (event.key !== "Escape") return;
+            if (document.getElementById("addToExistingPartyModalBackdrop")?.classList.contains("open")) {
+                closeAddToExistingPartyModal();
+                return;
+            }
             if (document.getElementById("addPartyModalBackdrop")?.classList.contains("open")) {
                 closeAddPartyModal();
                 return;
@@ -2478,7 +2554,7 @@
                     <div class="space-y-0.5">
                         <p class="text-[9px] sm:text-[9.5px] font-bold tracking-[0.24em] uppercase text-white/80 whitespace-nowrap">AC Reserve</p>
                         <h4 class="font-serif-editorial text-2xl sm:text-4xl font-semibold tracking-wide text-white whitespace-nowrap">Adrian &amp; Cristine</h4>
-                        <p class="text-[9.5px] sm:text-[11px] tracking-[0.16em] uppercase text-white/75 whitespace-nowrap">June 19, 2027 &bull; Manila</p>
+                        <p class="text-[9.5px] sm:text-[11px] tracking-[0.16em] uppercase text-white/75 whitespace-nowrap">June 19, 2027</p>
                     </div>
                     ${ticketTabsHtml}
                     <div class="bg-[#141820] text-white rounded-xl border border-white/20 p-3.5 sm:p-4 space-y-1.5 sm:space-y-2 text-center">
@@ -2940,7 +3016,115 @@
             }
         }
 
-        /* ADD PARTY MODAL & PER-GUEST ROW ACTIONS */
+        /* ADD PARTY MODAL, ADD TO EXISTING INVITE & PER-GUEST ROW ACTIONS */
+        function populateExistingInviteSelect(preferredPartyId = "") {
+            const selectEl = document.getElementById("addModalExistingPartySelect");
+            if (!selectEl) return;
+            selectEl.innerHTML = rosterState.map(p => {
+                const selected = preferredPartyId && p.id === preferredPartyId ? "selected" : "";
+                return `<option value="${escapeHtml(p.id)}" ${selected}>${escapeHtml(p.partyLabel)} (${p.guests.length} ${p.guests.length === 1 ? "guest" : "guests"})</option>`;
+            }).join("");
+        }
+
+        function setAddModalMode(mode, preferredPartyId = "") {
+            syncAddModalSlotsFromDom();
+            addModalMode = mode === "existing" ? "existing" : "new";
+            const isExisting = addModalMode === "existing";
+
+            document.getElementById("addModeNewBtn")?.className = `min-h-[36px] py-1.5 px-3 rounded-lg text-[10px] font-bold tracking-[0.14em] uppercase transition-all cursor-pointer ${
+                !isExisting ? "bg-white text-[#1E3250] shadow-sm" : "text-[#5C6573] hover:text-[#1E3250]"
+            }`;
+            document.getElementById("addModeExistingBtn")?.className = `min-h-[36px] py-1.5 px-3 rounded-lg text-[10px] font-bold tracking-[0.14em] uppercase transition-all cursor-pointer ${
+                isExisting ? "bg-white text-[#1E3250] shadow-sm" : "text-[#5C6573] hover:text-[#1E3250]"
+            }`;
+
+            document.getElementById("addModalExistingTargetWrap")?.classList.toggle("hidden", !isExisting);
+            document.getElementById("addModalNewPartyFields")?.classList.toggle("hidden", isExisting);
+
+            const saveBtn = document.getElementById("addModalSaveBtn");
+            if (saveBtn) saveBtn.textContent = isExisting ? "Add to Invite" : "Save Party";
+
+            if (isExisting) populateExistingInviteSelect(preferredPartyId);
+            renderAddPartyModalSlots();
+        }
+
+        function openAddToExistingPartyModal(partyId) {
+            closeRowActionMenu();
+            const p = rosterState.find(i => i.id === partyId);
+            if (!p) return;
+            addingToPartyId = partyId;
+            const nameEl = document.getElementById("addExistingPartyNameLabel");
+            const guestsEl = document.getElementById("addExistingPartyGuestsLabel");
+            const inputEl = document.getElementById("addExistingGuestNameInput");
+            if (nameEl) nameEl.textContent = `${p.partyLabel} • ${formatTableDisplay(p.tableTag)}`;
+            if (guestsEl) guestsEl.textContent = `Current guests: ${p.guests.join(", ")}`;
+            if (inputEl) inputEl.value = "";
+            document.getElementById("addToExistingPartyModalBackdrop")?.classList.add("open");
+            setTimeout(() => inputEl?.focus(), 60);
+            createIcons();
+        }
+
+        function closeAddToExistingPartyModal() {
+            addingToPartyId = null;
+            document.getElementById("addToExistingPartyModalBackdrop")?.classList.remove("open");
+        }
+
+        function appendGuestsToPartyRecord(p, incomingNames) {
+            if (!p) return { added: [], duplicate: "" };
+            const added = [];
+            const prevGuests = [...p.guests];
+
+            for (const rawName of incomingNames) {
+                const cleanedName = String(rawName || "").trim();
+                if (!cleanedName) continue;
+                const norm = normalizeSearchText(cleanedName);
+                const exists = [...p.guests, ...added].some(g => normalizeSearchText(g) === norm);
+                if (exists) return { added: [], duplicate: cleanedName };
+                added.push(cleanedName);
+            }
+
+            if (!added.length) return { added: [], duplicate: "" };
+
+            p.guests = [...p.guests, ...added];
+            const existingSeats = Array.isArray(p.guestSeats) && p.guestSeats.length === prevGuests.length
+                ? p.guestSeats
+                : buildGuestSeatsMap(prevGuests, p.status, p.attendingGuests, p.declinedGuests, []);
+            p.guestSeats = [...existingSeats, ...added.map(name => ({ name, state: "open" }))];
+
+            const autoPrevLabel = formatCombinedPartyLabel(prevGuests);
+            if (!p.partyLabel || normalizeSearchText(p.partyLabel) === normalizeSearchText(autoPrevLabel)) {
+                p.partyLabel = formatCombinedPartyLabel(p.guests);
+            }
+
+            p.updatedAt = new Date().toISOString();
+            return { added, duplicate: "" };
+        }
+
+        function saveGuestToExistingParty() {
+            const partyId = addingToPartyId;
+            const p = rosterState.find(i => i.id === partyId);
+            if (!p) return closeAddToExistingPartyModal();
+
+            const newGuestName = (document.getElementById("addExistingGuestNameInput")?.value || "").trim();
+            if (!newGuestName) return showToast("Enter a guest name");
+
+            const result = appendGuestsToPartyRecord(p, [newGuestName]);
+            if (result.duplicate) return showToast(`${result.duplicate} is already in this invite`);
+            if (!result.added.length) return showToast("Enter a guest name");
+
+            closeAddToExistingPartyModal();
+            saveRosterState();
+            runSheetRequest({ action: "upsertParty", party: p }, null);
+            refreshHostDashboardUi();
+            if (selectedPartyId === p.id) {
+                const init = initMemberDraftForParty(p);
+                memberAttendanceDraft = init.draft;
+                memberNameDraft = init.nameDraft;
+                renderSelectedPartyPanel(null, newGuestName);
+            }
+            showToast(`Added ${result.added.join(", ")} to invite`);
+        }
+
         function syncAddModalSlotsFromDom() {
             addGuestSlotsDraft = Array.from(document.querySelectorAll("[data-add-guest-slot]")).map(el => el.value);
             if (!addGuestSlotsDraft.length) addGuestSlotsDraft = [""];
@@ -2959,20 +3143,21 @@
             `).join("");
         }
 
-        function openAddPartyModal() {
+        function openAddPartyModal(defaultMode = "new", preferredPartyId = "") {
             closeRowActionMenu();
             addGuestSlotsDraft = [""];
             const labelEl = document.getElementById("addModalPartyLabel");
             const tableEl = document.getElementById("addModalTableTag");
             if (labelEl) labelEl.value = "";
             if (tableEl) tableEl.value = "";
-            renderAddPartyModalSlots();
+            setAddModalMode(defaultMode, preferredPartyId);
             document.getElementById("addPartyModalBackdrop")?.classList.add("open");
             setTimeout(() => document.querySelector("[data-add-guest-slot='0']")?.focus(), 60);
             createIcons();
         }
 
         function closeAddPartyModal() {
+            addModalMode = "new";
             document.getElementById("addPartyModalBackdrop")?.classList.remove("open");
         }
 
@@ -2994,10 +3179,33 @@
         function saveNewPartyFromModal() {
             syncAddModalSlotsFromDom();
             const guests = addGuestSlotsDraft.map(s => String(s || "").trim()).filter(Boolean);
+            if (!guests.length) return showToast("Enter at least one guest name");
+
+            if (addModalMode === "existing") {
+                const targetId = document.getElementById("addModalExistingPartySelect")?.value || "";
+                const targetParty = rosterState.find(p => p.id === targetId);
+                if (!targetParty) return showToast("Select an existing invite");
+
+                const res = appendGuestsToPartyRecord(targetParty, guests);
+                if (res.duplicate) return showToast(`${res.duplicate} is already in this invite`);
+                if (!res.added.length) return showToast("Enter at least one guest name");
+
+                closeAddPartyModal();
+                saveRosterState();
+                runSheetRequest({ action: "upsertParty", party: targetParty }, null);
+                refreshHostDashboardUi();
+                if (selectedPartyId === targetParty.id) {
+                    const init = initMemberDraftForParty(targetParty);
+                    memberAttendanceDraft = init.draft;
+                    memberNameDraft = init.nameDraft;
+                    renderSelectedPartyPanel(null, res.added[0] || "");
+                }
+                showToast(`Added ${res.added.join(", ")} to ${targetParty.partyLabel}`);
+                return;
+            }
+
             const rawLabel = (document.getElementById("addModalPartyLabel")?.value || "").trim();
             const tableTag = (document.getElementById("addModalTableTag")?.value || "").trim();
-
-            if (!guests.length) return showToast("Enter at least one guest name");
             const partyLabel = rawLabel || formatCombinedPartyLabel(guests);
 
             if (rosterState.some(p => normalizeSearchText(p.partyLabel) === normalizeSearchText(partyLabel) && normalizeSearchText(p.guests.join(",")) === normalizeSearchText(guests.join(",")))) {
@@ -3456,11 +3664,13 @@
 
             if ((isInitialSyncLoading || isRosterPullInProgress) && !rosterState.length) {
                 tbody.innerHTML = `<tr><td colspan="4" class="py-8 px-4 text-center text-xs font-medium text-[#466185]">Loading guest roster from Google Sheets...</td></tr>`;
+                syncSelectAllHostRowsCheckbox();
                 return;
             }
 
             if (!isInitialSyncLoading && !isRosterPullInProgress && !rosterState.length) {
-                tbody.innerHTML = `<tr><td colspan="4" class="py-8 px-4 text-center text-xs text-[#5C6573]">No guests in sheet yet. Tap <strong>+ Add New</strong> or <strong>Refresh</strong> to load your roster.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="py-8 px-4 text-center text-xs text-[#5C6573]">No guests in sheet yet. Tap <strong>+ Add New</strong> or refresh to load your roster.</td></tr>`;
+                syncSelectAllHostRowsCheckbox();
                 return;
             }
 
@@ -3498,18 +3708,26 @@
 
             if (!rows.length) {
                 tbody.innerHTML = `<tr><td colspan="4" class="py-6 px-4 text-center text-xs text-[#5C6573]">No matching guests for this filter.</td></tr>`;
+                syncSelectAllHostRowsCheckbox();
                 return;
             }
 
             tbody.innerHTML = rows.map(({ party: p, guestName, guestIdx, guestState, guestRequested, unclaimedCount }) => {
                 const rowKey = `${p.id}::${guestIdx}`;
+                const isChecked = selectedHostRowKeys.has(rowKey);
+
                 if (editingHostRowKey === rowKey) {
                     const selectVal = guestState === "confirmed" ? "confirmed" : (guestState === "declined" ? "declined" : "pending");
                     return `
                         <tr class="bg-sky-50/60">
-                            <td class="p-2.5 space-y-1">
-                                <input id="editSingleGuest_${p.id}_${guestIdx}" type="text" value="${escapeHtml(guestName)}" placeholder="Guest name" class="w-full px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs font-semibold">
-                                <p class="text-[10.5px] text-[#5C6573]">Invite: ${escapeHtml(p.partyLabel)}</p>
+                            <td class="p-2.5">
+                                <div class="flex items-start gap-2.5">
+                                    <input type="checkbox" data-host-row-checkbox data-row-key="${escapeHtml(rowKey)}" ${isChecked ? "checked" : ""} onchange="toggleHostRowSelection(this.getAttribute('data-row-key'), this.checked)" aria-label="Select ${escapeHtml(guestName)}" class="mt-2 w-3.5 h-3.5 rounded border-[#1E3250]/30 text-[#1E3250] cursor-pointer shrink-0">
+                                    <div class="flex-1 min-w-0 space-y-1">
+                                        <input id="editSingleGuest_${p.id}_${guestIdx}" type="text" value="${escapeHtml(guestName)}" placeholder="Guest name" class="w-full px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs font-semibold">
+                                        <p class="text-[10.5px] text-[#5C6573]">Invite: ${escapeHtml(p.partyLabel)}</p>
+                                    </div>
+                                </div>
                             </td>
                             <td class="p-2.5">
                                 <input id="editSingleTable_${p.id}_${guestIdx}" type="text" value="${escapeHtml(p.tableTag || "")}" placeholder="Table #" class="w-24 px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs">
@@ -3560,6 +3778,7 @@
                         ? `<button type="button" data-act-party="${escapeHtml(p.id)}" data-act-guest="${escapeHtml(guestName)}" onclick="handleRequestedAttendDecision(this.getAttribute('data-act-party'), true, this.getAttribute('data-act-guest'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-rose-800 hover:bg-rose-50 cursor-pointer">Reject Request</button>`
                         : "",
                     `<button type="button" data-act-party="${escapeHtml(p.id)}" data-act-idx="${guestIdx}" data-act-key="${escapeHtml(rowKey)}" onclick="startEditingSingleGuestRow(this.getAttribute('data-act-party'), Number(this.getAttribute('data-act-idx')), this.getAttribute('data-act-key'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[#1E3250] hover:bg-[#FBF9F5] cursor-pointer">Edit Guest</button>`,
+                    `<button type="button" data-act-party="${escapeHtml(p.id)}" onclick="openAddToExistingPartyModal(this.getAttribute('data-act-party'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[#1E3250] hover:bg-[#FBF9F5] cursor-pointer">Add Guest to Invite</button>`,
                     `<button type="button" data-act-party="${escapeHtml(p.id)}" onclick="closeRowActionMenu();copyPartyChatInviteById(this.getAttribute('data-act-party'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[#1E3250] hover:bg-[#FBF9F5] cursor-pointer">${isCopied ? "Copy Note (Copied)" : "Copy Invite Note"}</button>`,
                     isMulti
                         ? `<button type="button" data-act-party="${escapeHtml(p.id)}" data-act-idx="${guestIdx}" onclick="removeSingleGuestFromParty(this.getAttribute('data-act-party'), Number(this.getAttribute('data-act-idx')))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-amber-800 hover:bg-amber-50 cursor-pointer">Remove Guest Only</button>`
@@ -3570,9 +3789,14 @@
                 return `
                     <tr class="${guestState === "open" ? "bg-sky-50/50 hover:bg-sky-50/80" : "hover:bg-[#FBF9F5]"}">
                         <td class="py-3 px-3.5">
-                            <p class="font-semibold text-[#1E3250]">${escapeHtml(guestName)}</p>
-                            <p class="text-[10.5px] text-[#5C6573]">Invite: ${escapeHtml(p.partyLabel)}${isMulti ? ` (${p.attendingGuests.length}/${p.guests.length} confirmed${unclaimedCount > 0 ? `, ${unclaimedCount} open` : ""})` : ""}</p>
-                            ${hasNote ? `<p class="text-[11px] italic text-[#466185] mt-0.5">"${escapeHtml(p.message)}"</p>` : ""}
+                            <div class="flex items-start gap-2.5">
+                                <input type="checkbox" data-host-row-checkbox data-row-key="${escapeHtml(rowKey)}" ${isChecked ? "checked" : ""} onchange="toggleHostRowSelection(this.getAttribute('data-row-key'), this.checked)" aria-label="Select ${escapeHtml(guestName)}" class="mt-0.5 w-3.5 h-3.5 rounded border-[#1E3250]/30 text-[#1E3250] cursor-pointer shrink-0">
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-[#1E3250]">${escapeHtml(guestName)}</p>
+                                    <p class="text-[10.5px] text-[#5C6573]">Invite: ${escapeHtml(p.partyLabel)}${isMulti ? ` (${p.attendingGuests.length}/${p.guests.length} confirmed${unclaimedCount > 0 ? `, ${unclaimedCount} open` : ""})` : ""}</p>
+                                    ${hasNote ? `<p class="text-[11px] italic text-[#466185] mt-0.5">"${escapeHtml(p.message)}"</p>` : ""}
+                                </div>
+                            </div>
                         </td>
                         <td class="py-3 px-3.5 font-medium text-[#1E3250] whitespace-nowrap">${escapeHtml(p.tableTag || "—")}</td>
                         <td class="py-3 px-3.5">
@@ -3594,6 +3818,7 @@
             }).join("");
 
             restoreActiveInlineEditDraft(activeEditDraft);
+            syncSelectAllHostRowsCheckbox();
         }
 
         function exportRsvpCsv() {
@@ -3614,42 +3839,12 @@
             showToast("CSV downloaded");
         }
 
-        function printMasterSeatingList() {
-            const printEl = document.getElementById("printSeatingSheet");
-            if (!printEl) return;
-            const sorted = [...rosterState].sort((a, b) => (a.tableTag || "ZZZ").localeCompare(b.tableTag || "ZZZ", undefined, { numeric: true }));
-            printEl.innerHTML = `
-                <h1 style="font-family:Georgia,serif;font-size:24px;margin:0 0 4px;">Adrian &amp; Cristine — Seating List</h1>
-                <p style="font-size:12px;color:#555;margin:0 0 16px;">June 19, 2027 • Manila</p>
-                <table style="width:100%;border-collapse:collapse;font-size:11px;">
-                    <thead>
-                        <tr style="border-bottom:2px solid #1E3250;text-align:left;">
-                            <th style="padding:6px;">Table</th><th style="padding:6px;">Invite</th>
-                            <th style="padding:6px;">Status</th><th style="padding:6px;">Attending</th><th style="padding:6px;">Declined</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${sorted.map(p => `
-                            <tr style="border-bottom:1px solid #ddd;">
-                                <td style="padding:6px;font-weight:bold;">${escapeHtml(p.tableTag || "—")}</td>
-                                <td style="padding:6px;">${escapeHtml(p.partyLabel)}</td>
-                                <td style="padding:6px;text-transform:uppercase;">${escapeHtml(p.status)}</td>
-                                <td style="padding:6px;">${escapeHtml((p.status === "confirmed" ? p.attendingGuests : (p.status === "declined" ? [] : p.guests)).join(", ") || "—")}</td>
-                                <td style="padding:6px;color:#991b1b;">${escapeHtml(p.declinedGuests.join(", ") || "—")}</td>
-                            </tr>`).join("")}
-                    </tbody>
-                </table>`;
-            printEl.classList.remove("hidden");
-            window.print();
-            setTimeout(() => printEl.classList.add("hidden"), 500);
-        }
-
         function copyPartyChatInviteById(partyId) {
             const party = rosterState.find(p => p.id === partyId);
             if (!party) return;
             const base = window.location.href.split("?")[0].split("#")[0];
             const link = `${base}?invite=${encodeURIComponent(party.id)}&v=${Date.now().toString(36)}`;
-            const note = `Hi ${party.partyLabel}! We saved ${party.guests.length} ${party.guests.length === 1 ? "seat" : "seats"} for our wedding on June 19, 2027 in Manila.\n\nTap here to RSVP by April 19, 2027:\n${link}\n\nReplies after April 19, 2027 may not be accommodated, so we'll assume you can't make it if we haven't heard from you.\n\n— Adrian & Cristine`;
+            const note = `Hi ${party.partyLabel}! We saved ${party.guests.length} ${party.guests.length === 1 ? "seat" : "seats"} for our wedding on June 19, 2027.\n\nTap here to RSVP by April 19, 2027:\n${link}\n\nReplies after April 19, 2027 may not be accommodated, so we'll assume you can't make it if we haven't heard from you.\n\n— Adrian & Cristine`;
             copyTextSafe(note, `Copied invite note for ${party.partyLabel}`, party.id);
         }
 

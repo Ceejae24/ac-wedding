@@ -524,9 +524,9 @@
         }
 
         .mafia-venue-title {
-            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             font-weight: 300;
-            letter-spacing: 0.03em;
+            letter-spacing: 0.01em;
             color: #FFFFFF;
         }
 
@@ -825,7 +825,7 @@
                 <div id="selectedPartyPanel" class="hidden"></div>
             </div>
 
-            <!-- TAB 2: VENUES & DATE (MAFIA INVITATION TYPOGRAPHY) -->
+            <!-- TAB 2: VENUES & DATE (CORMORANT GARAMOND DATE + THIN PLUS JAKARTA SANS VENUES) -->
             <div id="venuesDateView" class="hidden p-4 sm:p-6">
                 <div class="venue-mafia-shell rounded-2xl p-4 sm:p-6 text-center space-y-5">
                     <div class="space-y-1 border-b border-white/15 pb-4">
@@ -1013,7 +1013,7 @@
                             <table class="w-full text-left border-collapse text-xs">
                                 <thead class="bg-[#F4EFE6] text-[#1E3250] sticky top-0">
                                     <tr>
-                                        <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px]">Party &amp; Guests</th>
+                                        <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px]">Guest &amp; Invite</th>
                                         <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px]">Table Seating</th>
                                         <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px]">Status</th>
                                         <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px] text-right">Actions</th>
@@ -1123,10 +1123,9 @@
         let formValidationNotice = "";
         let pendingDeclineConfirmPartyId = null;
         let pendingRequestAttendConfirmKey = null;
-        let editingHostPartyId = null;
-        let editGuestSlotsDraft = [];
+        let editingHostRowKey = null;
         let addGuestSlotsDraft = [""];
-        let openActionMenuPartyId = null;
+        let openActionMenuRowKey = null;
         let hostStatusFilter = "all";
         let hostTableFilter = "";
         let hostQuickFilter = "";
@@ -1166,26 +1165,25 @@
 
         function closeHostModal() {
             closeAddPartyModal();
-            openActionMenuPartyId = null;
-            editingHostPartyId = null;
-            editGuestSlotsDraft = [];
+            openActionMenuRowKey = null;
+            editingHostRowKey = null;
             document.getElementById("hostModalBackdrop")?.classList.remove("open");
         }
 
-        function toggleRowActionMenu(event, partyId) {
+        function toggleRowActionMenu(event, rowKey) {
             if (event) event.stopPropagation();
-            openActionMenuPartyId = openActionMenuPartyId === partyId ? null : partyId;
+            openActionMenuRowKey = openActionMenuRowKey === rowKey ? null : rowKey;
             renderHostRosterTable();
         }
 
         function closeRowActionMenu() {
-            if (!openActionMenuPartyId) return;
-            openActionMenuPartyId = null;
+            if (!openActionMenuRowKey) return;
+            openActionMenuRowKey = null;
             renderHostRosterTable();
         }
 
         document.addEventListener("click", event => {
-            if (!openActionMenuPartyId) return;
+            if (!openActionMenuRowKey) return;
             if (!event.target.closest("[data-action-menu-root]")) {
                 closeRowActionMenu();
             }
@@ -1197,7 +1195,7 @@
                 closeAddPartyModal();
                 return;
             }
-            if (openActionMenuPartyId) {
+            if (openActionMenuRowKey) {
                 closeRowActionMenu();
             }
         });
@@ -1455,6 +1453,15 @@
                 const n = normalizeSearchText(g);
                 return !attSet.has(n) && !decSet.has(n);
             });
+        }
+
+        function getIndividualGuestState(p, guestName) {
+            const target = normalizeSearchText(guestName);
+            if (p.status === "declined") return "declined";
+            if ((p.declinedGuests || []).some(g => normalizeSearchText(g) === target)) return "declined";
+            if (p.status === "confirmed" && (p.attendingGuests || []).some(g => normalizeSearchText(g) === target)) return "confirmed";
+            if (isRsvpDeadlinePassed()) return "not_coming";
+            return p.status === "confirmed" ? "open" : "pending";
         }
 
         function getPartyStatusReminder(p) {
@@ -1848,7 +1855,7 @@
                 <div class="venue-mafia-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-between gap-3.5 text-center">
                     <div class="space-y-1.5">
                         <p class="text-[9.5px] sm:text-[10px] font-bold tracking-[0.22em] uppercase text-white/75">${escapeHtml(s.timeLabel)}</p>
-                        <h4 class="mafia-venue-title text-xl sm:text-2xl leading-snug">${escapeHtml(s.name)}</h4>
+                        <h4 class="mafia-venue-title text-sm sm:text-base leading-relaxed">${escapeHtml(s.name)}</h4>
                     </div>
                     <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="min-h-[40px] w-full inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-[#FFFFFF] hover:bg-[#F4EFE6] text-[#0A0C10] text-[10px] font-bold tracking-[0.14em] uppercase transition-colors shadow-sm">
                         <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
@@ -2156,79 +2163,88 @@
                 .trim();
         }
 
-        function approveRequestedAttend(partyId) {
+        function approveRequestedAttend(partyId, targetGuestName = "") {
             closeRowActionMenu();
             const p = rosterState.find(i => i.id === partyId);
             if (!p) return;
-            const reqList = Array.isArray(p.requestedGuests) && p.requestedGuests.length ? p.requestedGuests : [...p.declinedGuests];
-            const reqNorms = new Set(reqList.map(normalizeSearchText));
+            const allReq = Array.isArray(p.requestedGuests) && p.requestedGuests.length ? p.requestedGuests : [...p.declinedGuests];
+            const reqList = targetGuestName
+                ? allReq.filter(g => normalizeSearchText(g) === normalizeSearchText(targetGuestName))
+                : allReq;
+            const effectiveReqList = reqList.length ? reqList : allReq;
+            const reqNorms = new Set(effectiveReqList.map(normalizeSearchText));
 
             const promoted = p.guests.filter(g => reqNorms.has(normalizeSearchText(g)));
             const attSet = new Set(p.attendingGuests || []);
             promoted.forEach(g => attSet.add(g));
-            if (!attSet.size && reqList.length) reqList.forEach(g => attSet.add(g));
+            if (!attSet.size && effectiveReqList.length) effectiveReqList.forEach(g => attSet.add(g));
 
             p.attendingGuests = Array.from(attSet);
-            p.declinedGuests = p.guests.filter(g => !p.attendingGuests.includes(g));
+            p.declinedGuests = (p.declinedGuests || []).filter(g => !p.attendingGuests.some(att => normalizeSearchText(att) === normalizeSearchText(g)));
             const usedSet = new Set(Array.isArray(p.requestUsedGuests) ? p.requestUsedGuests : []);
-            reqList.forEach(g => {
+            effectiveReqList.forEach(g => {
                 if (!Array.from(usedSet).some(existing => normalizeSearchText(existing) === normalizeSearchText(g))) {
                     usedSet.add(g);
                 }
             });
             p.requestUsedGuests = Array.from(usedSet);
-            p.requestedGuests = [];
+            p.requestedGuests = (p.requestedGuests || []).filter(g => !reqNorms.has(normalizeSearchText(g)));
             p.rejectedGuests = (p.rejectedGuests || []).filter(g => !p.attendingGuests.some(att => normalizeSearchText(att) === normalizeSearchText(g)));
-            p.attendRequestSent = false;
+            p.attendRequestSent = p.requestedGuests.length > 0;
             p.status = p.attendingGuests.length > 0 ? "confirmed" : p.status;
             p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, p.guestSeats);
             p.updatedAt = new Date().toISOString();
-            p.message = stripRequestTagFromNote(p.message);
+            if (!p.requestedGuests.length) p.message = stripRequestTagFromNote(p.message);
 
             saveRosterState();
             runSheetRequest({ action: "upsertParty", party: p }, null);
             updateSmartStatusDockUi();
             refreshHostDashboardUi();
             if (selectedPartyId === p.id) renderSelectedPartyPanel();
-            showToast("Approved to attend");
+            showToast(`Approved ${effectiveReqList.join(", ") || "guest"} to attend`);
         }
 
-        function handleRequestedAttendDecision(partyId, shouldReject = true) {
+        function handleRequestedAttendDecision(partyId, shouldReject = true, targetGuestName = "") {
             closeRowActionMenu();
             const p = rosterState.find(i => i.id === partyId);
             if (!p) return;
-            const reqList = Array.isArray(p.requestedGuests) && p.requestedGuests.length ? p.requestedGuests : [...p.declinedGuests];
+            const allReq = Array.isArray(p.requestedGuests) && p.requestedGuests.length ? p.requestedGuests : [...p.declinedGuests];
+            const reqList = targetGuestName
+                ? allReq.filter(g => normalizeSearchText(g) === normalizeSearchText(targetGuestName))
+                : allReq;
+            const effectiveReqList = reqList.length ? reqList : allReq;
+            const reqNorms = new Set(effectiveReqList.map(normalizeSearchText));
             const cleanedBase = stripRequestTagFromNote(p.message);
 
             const decSet = new Set(p.declinedGuests || []);
-            reqList.forEach(g => decSet.add(g));
+            effectiveReqList.forEach(g => decSet.add(g));
             p.declinedGuests = Array.from(decSet);
             p.attendingGuests = (p.attendingGuests || []).filter(g => !p.declinedGuests.includes(g));
             const usedSet = new Set(Array.isArray(p.requestUsedGuests) ? p.requestUsedGuests : []);
-            reqList.forEach(g => {
+            effectiveReqList.forEach(g => {
                 if (!Array.from(usedSet).some(existing => normalizeSearchText(existing) === normalizeSearchText(g))) {
                     usedSet.add(g);
                 }
             });
             p.requestUsedGuests = Array.from(usedSet);
-            p.requestedGuests = [];
-            p.attendRequestSent = false;
+            p.requestedGuests = (p.requestedGuests || []).filter(g => !reqNorms.has(normalizeSearchText(g)));
+            p.attendRequestSent = p.requestedGuests.length > 0;
             p.status = p.attendingGuests.length > 0 ? "confirmed" : "declined";
             p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, p.guestSeats);
 
             if (shouldReject) {
                 const rejSet = new Set(Array.isArray(p.rejectedGuests) ? p.rejectedGuests : []);
-                reqList.forEach(g => {
+                effectiveReqList.forEach(g => {
                     if (!Array.from(rejSet).some(existing => normalizeSearchText(existing) === normalizeSearchText(g))) {
                         rejSet.add(g);
                     }
                 });
                 p.rejectedGuests = Array.from(rejSet);
 
-                const whoLabel = reqList.length ? reqList.join(", ") : p.guests.join(", ");
+                const whoLabel = effectiveReqList.length ? effectiveReqList.join(", ") : p.guests.join(", ");
                 const thoughtfulNote = `We're so sorry we couldn't accommodate a seat request for ${whoLabel} this time—we truly love you and will miss celebrating with you.`;
                 p.message = cleanedBase ? `${cleanedBase} • ${thoughtfulNote}` : thoughtfulNote;
-            } else {
+            } else if (!p.requestedGuests.length) {
                 p.message = cleanedBase;
             }
 
@@ -2238,7 +2254,7 @@
             updateSmartStatusDockUi();
             refreshHostDashboardUi();
             if (selectedPartyId === p.id) renderSelectedPartyPanel();
-            showToast(shouldReject ? "Request declined thoughtfully" : "Request cleared");
+            showToast(shouldReject ? `Declined request for ${effectiveReqList.join(", ") || "guest"}` : "Request cleared");
         }
 
         function buildMultiGuestRequestBlockHtml(party, declinedList, darkSurface = false) {
@@ -2869,7 +2885,7 @@
             }
         }
 
-        /* ADD PARTY MODAL & INDIVIDUAL GUEST EDITING */
+        /* ADD PARTY MODAL & PER-GUEST ROW ACTIONS */
         function syncAddModalSlotsFromDom() {
             addGuestSlotsDraft = Array.from(document.querySelectorAll("[data-add-guest-slot]")).map(el => el.value);
             if (!addGuestSlotsDraft.length) addGuestSlotsDraft = [""];
@@ -2961,61 +2977,159 @@
             showToast("Added guest party");
         }
 
-        function startEditingHostParty(partyId) {
+        function startEditingSingleGuestRow(partyId, guestIdx, rowKey) {
             closeRowActionMenu();
             const p = rosterState.find(i => i.id === partyId);
             if (!p) return;
-            editingHostPartyId = partyId;
-            editGuestSlotsDraft = [...(p.guests || [])];
+            editingHostRowKey = rowKey;
             renderHostRosterTable();
+            const input = document.getElementById(`editSingleGuest_${partyId}_${guestIdx}`);
+            if (input) { input.focus(); input.select(); }
         }
 
-        function syncEditSlotsFromDom(partyId) {
-            const inputs = Array.from(document.querySelectorAll(`[data-edit-guest-slot='${partyId}']`));
-            if (inputs.length) {
-                editGuestSlotsDraft = inputs.map(el => el.value);
+        function remapSingleGuestName(list, oldName, newName) {
+            const targetNorm = normalizeSearchText(oldName);
+            return (list || []).map(item => normalizeSearchText(item) === targetNorm ? newName : item);
+        }
+
+        function saveSingleGuestRowEdit(partyId, guestIdx) {
+            openActionMenuRowKey = null;
+            const p = rosterState.find(i => i.id === partyId);
+            if (!p) return;
+            const oldName = p.guests[guestIdx] || "";
+            const typedName = (document.getElementById(`editSingleGuest_${partyId}_${guestIdx}`)?.value || "").trim();
+            const newName = typedName || oldName;
+            const newTable = (document.getElementById(`editSingleTable_${partyId}_${guestIdx}`)?.value || "").trim();
+            const newState = document.getElementById(`editSingleStatus_${partyId}_${guestIdx}`)?.value || "pending";
+            const nowIso = new Date().toISOString();
+
+            if (newName && normalizeSearchText(newName) !== normalizeSearchText(oldName)) {
+                p.guests[guestIdx] = newName;
+                p.attendingGuests = remapSingleGuestName(p.attendingGuests, oldName, newName);
+                p.declinedGuests = remapSingleGuestName(p.declinedGuests, oldName, newName);
+                p.requestedGuests = remapSingleGuestName(p.requestedGuests, oldName, newName);
+                p.rejectedGuests = remapSingleGuestName(p.rejectedGuests, oldName, newName);
+                p.requestUsedGuests = remapSingleGuestName(p.requestUsedGuests, oldName, newName);
+                if (p.guests.length > 1) {
+                    p.partyLabel = formatCombinedPartyLabel(p.guests, p.partyLabel);
+                } else {
+                    p.partyLabel = newName;
+                }
             }
+
+            p.tableTag = newTable;
+            const targetNorm = normalizeSearchText(p.guests[guestIdx]);
+            let attSet = new Set((p.attendingGuests || []).filter(g => normalizeSearchText(g) !== targetNorm));
+            let decSet = new Set((p.declinedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm));
+
+            if (newState === "confirmed") {
+                attSet.add(p.guests[guestIdx]);
+                p.requestedGuests = (p.requestedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm);
+                p.rejectedGuests = (p.rejectedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm);
+            } else if (newState === "declined") {
+                decSet.add(p.guests[guestIdx]);
+            }
+
+            p.attendingGuests = Array.from(attSet);
+            p.declinedGuests = Array.from(decSet);
+
+            if (p.attendingGuests.length > 0) {
+                p.status = "confirmed";
+                p.pendingClearedAt = "";
+            } else if (p.declinedGuests.length === p.guests.length && p.guests.length > 0) {
+                p.status = "declined";
+                p.pendingClearedAt = "";
+            } else {
+                p.status = "pending";
+                p.pendingClearedAt = nowIso;
+                if (rememberedPartyId === p.id) setRememberedPartyId("");
+            }
+
+            p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, p.guestSeats);
+            p.attendRequestSent = (p.requestedGuests || []).length > 0;
+            p.updatedAt = nowIso;
+
+            editingHostRowKey = null;
+            rosterState = deduplicateRosterArray(rosterState);
+            saveRosterState();
+            runSheetRequest({ action: "upsertParty", party: p }, null);
+            updateSmartStatusDockUi();
+            refreshHostDashboardUi();
+            if (selectedPartyId === p.id) {
+                const init = initMemberDraftForParty(p);
+                memberAttendanceDraft = init.draft;
+                memberNameDraft = init.nameDraft;
+                renderSelectedPartyPanel(null, p.guests[guestIdx] || "");
+            }
+            showToast(`Updated ${p.guests[guestIdx]}`);
         }
 
-        function addEditGuestSlot(partyId) {
-            syncEditSlotsFromDom(partyId);
-            editGuestSlotsDraft.push("");
+        function removeSingleGuestFromParty(partyId, guestIdx) {
+            openActionMenuRowKey = null;
             const p = rosterState.find(i => i.id === partyId);
-            const labelVal = document.getElementById(`editLabel_${partyId}`)?.value ?? p?.partyLabel ?? "";
-            const tableVal = document.getElementById(`editTable_${partyId}`)?.value ?? p?.tableTag ?? "";
-            const statusVal = document.getElementById(`editStatus_${partyId}`)?.value ?? p?.status ?? "pending";
-            renderHostRosterTable();
-            const lEl = document.getElementById(`editLabel_${partyId}`);
-            const tEl = document.getElementById(`editTable_${partyId}`);
-            const sEl = document.getElementById(`editStatus_${partyId}`);
-            if (lEl) lEl.value = labelVal;
-            if (tEl) tEl.value = tableVal;
-            if (sEl) sEl.value = statusVal;
+            if (!p) return;
+            const guestName = p.guests[guestIdx] || "this guest";
+
+            if (p.guests.length <= 1) {
+                const deleteWhole = confirm(
+                    `Caution: "${guestName}" is the only guest in "${p.partyLabel}". Removing this guest will delete the entire invite. Continue?`
+                );
+                if (deleteWhole) deleteEntireParty(partyId);
+                return;
+            }
+
+            const remainingNames = p.guests.filter((_, idx) => idx !== guestIdx).join(", ");
+            const ok = confirm(
+                `Caution: Remove only "${guestName}" from this invite? ${remainingNames} will stay in the invite.`
+            );
+            if (!ok) return;
+
+            const targetNorm = normalizeSearchText(guestName);
+            p.guests = p.guests.filter((_, idx) => idx !== guestIdx);
+            p.attendingGuests = (p.attendingGuests || []).filter(g => normalizeSearchText(g) !== targetNorm);
+            p.declinedGuests = (p.declinedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm);
+            p.requestedGuests = (p.requestedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm);
+            p.rejectedGuests = (p.rejectedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm);
+            p.requestUsedGuests = (p.requestUsedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm);
+
+            if (p.attendingGuests.length > 0) p.status = "confirmed";
+            else if (p.declinedGuests.length === p.guests.length && p.guests.length > 0) p.status = "declined";
+            else p.status = "pending";
+
+            p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, []);
+            p.attendRequestSent = (p.requestedGuests || []).length > 0;
+            p.updatedAt = new Date().toISOString();
+
+            saveRosterState();
+            runSheetRequest({ action: "upsertParty", party: p }, null);
+            updateSmartStatusDockUi();
+            refreshHostDashboardUi();
+            if (selectedPartyId === p.id) {
+                const init = initMemberDraftForParty(p);
+                memberAttendanceDraft = init.draft;
+                memberNameDraft = init.nameDraft;
+                renderSelectedPartyPanel();
+            }
+            showToast(`Removed ${guestName} from invite`);
         }
 
-        function removeEditGuestSlot(partyId, idx) {
-            syncEditSlotsFromDom(partyId);
-            if (editGuestSlotsDraft.length <= 1) return;
-            const p = rosterState.find(i => i.id === partyId);
-            const labelVal = document.getElementById(`editLabel_${partyId}`)?.value ?? p?.partyLabel ?? "";
-            const tableVal = document.getElementById(`editTable_${partyId}`)?.value ?? p?.tableTag ?? "";
-            const statusVal = document.getElementById(`editStatus_${partyId}`)?.value ?? p?.status ?? "pending";
-            editGuestSlotsDraft.splice(idx, 1);
-            renderHostRosterTable();
-            const lEl = document.getElementById(`editLabel_${partyId}`);
-            const tEl = document.getElementById(`editTable_${partyId}`);
-            const sEl = document.getElementById(`editStatus_${partyId}`);
-            if (lEl) lEl.value = labelVal;
-            if (tEl) tEl.value = tableVal;
-            if (sEl) sEl.value = statusVal;
-        }
+        function deleteEntireParty(partyId) {
+            openActionMenuRowKey = null;
+            const idx = rosterState.findIndex(p => p.id === partyId);
+            if (idx === -1) return;
+            const target = rosterState[idx];
+            const guestSummary = target.guests.length > 1 ? ` (${target.guests.join(", ")})` : "";
+            if (!confirm(`Caution: Delete the ENTIRE invite for "${target.partyLabel}"${guestSummary}? This removes every guest in this party.`)) return;
 
-        function remapNamesInList(list, oldGuests, newGuests) {
-            const mapByIdx = new Map();
-            oldGuests.forEach((oldName, idx) => {
-                if (newGuests[idx]) mapByIdx.set(normalizeSearchText(oldName), newGuests[idx]);
-            });
-            return (list || []).map(item => mapByIdx.get(normalizeSearchText(item)) || item);
+            rosterState.splice(idx, 1);
+            copiedInviteIds.delete(String(partyId));
+            if (rememberedPartyId === String(partyId)) setRememberedPartyId("");
+            try { localStorage.setItem(STORAGE_KEYS.COPIED_INVITES, JSON.stringify(Array.from(copiedInviteIds))); } catch (e) {}
+            saveRosterState();
+            runSheetRequest({ action: "deleteParty", partyId }, null);
+            if (selectedPartyId === partyId) backToGuestSearch(true);
+            refreshHostDashboardUi();
+            showToast("Deleted entire invite");
         }
 
         /* HOST CONSOLE & GOOGLE SHEETS SYNC */
@@ -3046,7 +3160,7 @@
         }
 
         function applyHostFilters({ status = null, table = null, quick = null, toggleTable = null } = {}) {
-            openActionMenuPartyId = null;
+            openActionMenuRowKey = null;
             if (status !== null) {
                 hostStatusFilter = status;
                 const statusSelect = document.getElementById("hostStatusSelectFilter");
@@ -3091,7 +3205,7 @@
         }
 
         function openHostLogin() {
-            openActionMenuPartyId = null;
+            openActionMenuRowKey = null;
             attemptCloseRsvpModal();
             const modal = document.getElementById("hostModalBackdrop");
             if (!modal) return;
@@ -3138,9 +3252,8 @@
         }
 
         function switchHostTab(tab) {
-            openActionMenuPartyId = null;
-            editingHostPartyId = null;
-            editGuestSlotsDraft = [];
+            openActionMenuRowKey = null;
+            editingHostRowKey = null;
             hostActiveTab = tab;
             const isSettings = tab === "settings";
             document.getElementById("hostTabRsvpView")?.classList.toggle("hidden", isSettings);
@@ -3245,121 +3358,113 @@
             if (!tbody) return;
 
             const q = normalizeSearchText(searchVal);
-            const filtered = rosterState.filter(p => {
+            const rows = [];
+
+            rosterState.forEach(p => {
                 const decCount = getPartyDeclinedSeatCount(p);
-                if (hostStatusFilter === "confirmed" && p.status !== "confirmed") return false;
-                if (hostStatusFilter === "pending" && p.status !== "pending") return false;
-                if (hostStatusFilter === "followup" && !needsFollowUp(p)) return false;
-                if (hostStatusFilter === "declined" && p.status !== "declined" && decCount === 0) return false;
-                if (hostTableFilter && (String(p.tableTag || "").trim() || "Unassigned") !== hostTableFilter) return false;
-                if (hostQuickFilter === "hasNote" && !hasPartyNote(p)) return false;
-                if (hostQuickFilter === "partial" && !hasPartialAttendance(p)) return false;
-                if (hostQuickFilter === "copied" && !copiedInviteIds.has(String(p.id))) return false;
-                if (hostQuickFilter === "requestAttend" && !hasRequestToAttend(p)) return false;
-                return !q || normalizeSearchText([p.partyLabel, p.guests.join(" "), p.tableTag || "", p.message || ""].join(" ")).includes(q);
+                const unclaimedCount = getPartyUnclaimedSeatCount(p);
+                if (hostStatusFilter === "confirmed" && p.status !== "confirmed") return;
+                if (hostStatusFilter === "pending" && p.status !== "pending") return;
+                if (hostStatusFilter === "followup" && !needsFollowUp(p)) return;
+                if (hostStatusFilter === "declined" && p.status !== "declined" && decCount === 0) return;
+                if (hostTableFilter && (String(p.tableTag || "").trim() || "Unassigned") !== hostTableFilter) return;
+                if (hostQuickFilter === "hasNote" && !hasPartyNote(p)) return;
+                if (hostQuickFilter === "partial" && !hasPartialAttendance(p)) return;
+                if (hostQuickFilter === "copied" && !copiedInviteIds.has(String(p.id))) return;
+                if (hostQuickFilter === "requestAttend" && !hasRequestToAttend(p)) return;
+
+                const guests = p.guests.length ? p.guests : [p.partyLabel];
+                guests.forEach((gName, gIdx) => {
+                    const gState = getIndividualGuestState(p, gName);
+                    const gRequested = hasGuestRequestedAttend(p, gName);
+                    if (hostStatusFilter === "confirmed" && gState !== "confirmed") return;
+                    if (hostStatusFilter === "pending" && gState !== "pending" && gState !== "open") return;
+                    if (hostStatusFilter === "declined" && gState !== "declined") return;
+                    if (hostQuickFilter === "requestAttend" && !gRequested) return;
+
+                    const matchesSearch = !q || normalizeSearchText([gName, p.partyLabel, p.tableTag || "", p.message || ""].join(" ")).includes(q);
+                    if (matchesSearch) {
+                        rows.push({ party: p, guestName: gName, guestIdx: gIdx, guestState: gState, guestRequested: gRequested, unclaimedCount });
+                    }
+                });
             });
 
-            if (!filtered.length) {
+            if (!rows.length) {
                 tbody.innerHTML = `<tr><td colspan="4" class="py-6 px-4 text-center text-xs text-[#5C6573]">No matching guests for this filter.</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = filtered.map(p => {
-                if (editingHostPartyId === p.id) {
-                    const slotsToRender = editGuestSlotsDraft.length ? editGuestSlotsDraft : [...p.guests];
+            tbody.innerHTML = rows.map(({ party: p, guestName, guestIdx, guestState, guestRequested, unclaimedCount }) => {
+                const rowKey = `${p.id}::${guestIdx}`;
+                if (editingHostRowKey === rowKey) {
+                    const selectVal = guestState === "confirmed" ? "confirmed" : (guestState === "declined" ? "declined" : "pending");
                     return `
                         <tr class="bg-sky-50/60">
-                            <td class="p-2.5 space-y-2">
-                                <input id="editLabel_${p.id}" type="text" value="${escapeHtml(p.partyLabel)}" placeholder="Party / Household Name" class="w-full px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs font-semibold">
-                                <div class="space-y-1.5">
-                                    ${slotsToRender.map((gName, gIdx) => `
-                                        <div class="flex items-center gap-1.5">
-                                            <input type="text" data-edit-guest-slot="${p.id}" value="${escapeHtml(gName)}" oninput="editGuestSlotsDraft[${gIdx}] = this.value" placeholder="Guest ${gIdx + 1} name" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs">
-                                            ${slotsToRender.length > 1 ? `<button type="button" onclick="removeEditGuestSlot('${p.id}', ${gIdx})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-800 text-[10px] font-bold cursor-pointer">&times;</button>` : ""}
-                                        </div>
-                                    `).join("")}
-                                </div>
-                                <button type="button" onclick="addEditGuestSlot('${p.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-[#1E3250]/20 text-[#1E3250] text-[10px] font-bold uppercase cursor-pointer">+ Add Guest</button>
+                            <td class="p-2.5 space-y-1">
+                                <input id="editSingleGuest_${p.id}_${guestIdx}" type="text" value="${escapeHtml(guestName)}" placeholder="Guest name" class="w-full px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs font-semibold">
+                                <p class="text-[10.5px] text-[#5C6573]">Invite: ${escapeHtml(p.partyLabel)}</p>
                             </td>
-                            <td class="p-2.5 align-top">
-                                <input id="editTable_${p.id}" type="text" value="${escapeHtml(p.tableTag || "")}" placeholder="Table #" class="w-24 px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs">
+                            <td class="p-2.5">
+                                <input id="editSingleTable_${p.id}_${guestIdx}" type="text" value="${escapeHtml(p.tableTag || "")}" placeholder="Table #" class="w-24 px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs">
                             </td>
-                            <td class="p-2.5 align-top">
-                                <select id="editStatus_${p.id}" class="px-2 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs">
-                                    <option value="pending" ${p.status === "pending" ? "selected" : ""}>Pending (Unlock)</option>
-                                    <option value="confirmed" ${p.status === "confirmed" ? "selected" : ""}>Confirmed</option>
-                                    <option value="declined" ${p.status === "declined" ? "selected" : ""}>Declined</option>
+                            <td class="p-2.5">
+                                <select id="editSingleStatus_${p.id}_${guestIdx}" class="px-2 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-xs">
+                                    <option value="pending" ${selectVal === "pending" ? "selected" : ""}>Pending / Open</option>
+                                    <option value="confirmed" ${selectVal === "confirmed" ? "selected" : ""}>Confirmed</option>
+                                    <option value="declined" ${selectVal === "declined" ? "selected" : ""}>Declined</option>
                                 </select>
                             </td>
-                            <td class="p-2.5 align-top text-right space-x-1 whitespace-nowrap">
-                                <button type="button" onclick="saveHostPartyEdit('${p.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[10px] font-bold uppercase cursor-pointer">Save</button>
-                                <button type="button" onclick="editingHostPartyId=null;editGuestSlotsDraft=[];renderHostRosterTable()" class="px-2.5 py-1 rounded-lg bg-gray-200 text-gray-700 text-[10px] font-bold uppercase cursor-pointer">Cancel</button>
+                            <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
+                                <button type="button" onclick="saveSingleGuestRowEdit('${p.id}', ${guestIdx})" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[10px] font-bold uppercase cursor-pointer">Save</button>
+                                <button type="button" onclick="editingHostRowKey=null;renderHostRosterTable()" class="px-2.5 py-1 rounded-lg bg-gray-200 text-gray-700 text-[10px] font-bold uppercase cursor-pointer">Cancel</button>
                             </td>
                         </tr>`;
                 }
 
-                const decCount = getPartyDeclinedSeatCount(p);
-                const unclaimedCount = getPartyUnclaimedSeatCount(p);
-                const openGuests = getPartyOpenGuests(p);
-                const hasUnclaimed = p.status === "confirmed" && unclaimedCount > 0;
                 const isCopied = copiedInviteIds.has(String(p.id));
                 const isPartial = hasPartialAttendance(p);
                 const hasNote = hasPartyNote(p);
-                const hasReqAttend = hasRequestToAttend(p);
-                const isTwoGuestSplit = Array.isArray(p.guests) && p.guests.length === 2 && p.status === "confirmed" && decCount > 0;
+                const isMulti = p.guests.length > 1;
 
-                let badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px] uppercase">Pending (${p.guests.length})</span>`;
-                if (p.status === "confirmed") {
-                    badge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] uppercase">Confirmed (${p.attendingGuests.length}/${p.guests.length})</span>`;
-                    if (unclaimedCount > 0) badge += ` <span class="ml-1 px-2 py-0.5 rounded-full bg-sky-100 text-[#1E3250] font-bold text-[10px] uppercase">${unclaimedCount} Open</span>`;
-                    if (decCount > 0) badge += ` <span class="ml-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] uppercase">${decCount} Declined</span>`;
-                } else if (p.status === "declined") {
-                    badge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] uppercase">Declined (${p.guests.length})</span>`;
+                let badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px] uppercase">Pending</span>`;
+                if (guestState === "confirmed") {
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] uppercase">Confirmed</span>`;
+                } else if (guestState === "open") {
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-[#1E3250] font-bold text-[10px] uppercase">Open</span>`;
+                } else if (guestState === "declined") {
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] uppercase">Declined</span>`;
+                } else if (guestState === "not_coming") {
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] uppercase">Not Coming</span>`;
                 }
 
-                const splitLinesHtml = isTwoGuestSplit
-                    ? `<div class="mt-1 text-[10.5px] space-y-0.5">
-                           <p class="text-emerald-800 font-semibold">Accepted: ${escapeHtml(p.attendingGuests.join(", ") || "—")}</p>
-                           <p class="text-rose-700 font-semibold">Declined: ${escapeHtml((p.declinedGuests || []).join(", ") || "—")}</p>
-                       </div>`
-                    : "";
-
-                const openBreakdownHtml = hasUnclaimed
-                    ? `<div class="mt-1 text-[10.5px] space-y-0.5">
-                           <p class="text-emerald-800 font-semibold">Attending: ${escapeHtml((p.attendingGuests || []).join(", ") || "—")}</p>
-                           <p class="text-amber-800 font-semibold">Open: ${escapeHtml(openGuests.join(", ") || `${unclaimedCount} ${unclaimedCount === 1 ? "seat" : "seats"}`)}</p>
-                       </div>`
-                    : "";
-
-                const reqNamesText = (p.requestedGuests && p.requestedGuests.length) ? ` (${p.requestedGuests.join(", ")})` : "";
                 const extraBadges = [
-                    hasReqAttend ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold text-[9.5px] uppercase">Request to Attend${escapeHtml(reqNamesText)}</span>` : "",
+                    guestRequested ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold text-[9.5px] uppercase">Request to Attend</span>` : "",
                     isPartial ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold text-[9.5px] uppercase">Partial</span>` : "",
                     hasNote ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[9.5px] uppercase">Has Note</span>` : "",
                     isCopied ? `<span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold text-[9.5px] uppercase">Note Copied</span>` : ""
                 ].filter(Boolean).join(" ");
 
-                const isMenuOpen = openActionMenuPartyId === p.id;
+                const isMenuOpen = openActionMenuRowKey === rowKey;
                 const menuItemsHtml = [
-                    hasReqAttend
-                        ? `<button type="button" onclick="approveRequestedAttend('${p.id}')" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-emerald-800 hover:bg-emerald-50 cursor-pointer">Approve Request</button>`
+                    guestRequested
+                        ? `<button type="button" data-act-party="${escapeHtml(p.id)}" data-act-guest="${escapeHtml(guestName)}" onclick="approveRequestedAttend(this.getAttribute('data-act-party'), this.getAttribute('data-act-guest'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-emerald-800 hover:bg-emerald-50 cursor-pointer">Approve Request</button>`
                         : "",
-                    hasReqAttend
-                        ? `<button type="button" onclick="handleRequestedAttendDecision('${p.id}', true)" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-rose-800 hover:bg-rose-50 cursor-pointer">Reject Request</button>`
+                    guestRequested
+                        ? `<button type="button" data-act-party="${escapeHtml(p.id)}" data-act-guest="${escapeHtml(guestName)}" onclick="handleRequestedAttendDecision(this.getAttribute('data-act-party'), true, this.getAttribute('data-act-guest'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-rose-800 hover:bg-rose-50 cursor-pointer">Reject Request</button>`
                         : "",
-                    `<button type="button" onclick="closeRowActionMenu();copyPartyChatInviteById('${p.id}')" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[#1E3250] hover:bg-[#FBF9F5] cursor-pointer">${isCopied ? "Copy Note (Copied)" : "Copy Invite Note"}</button>`,
-                    `<button type="button" onclick="startEditingHostParty('${p.id}')" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[#1E3250] hover:bg-[#FBF9F5] cursor-pointer">Edit Party</button>`,
-                    `<button type="button" onclick="closeRowActionMenu();deleteHostParty('${p.id}')" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-rose-700 hover:bg-rose-50 cursor-pointer">Delete</button>`
+                    `<button type="button" data-act-party="${escapeHtml(p.id)}" data-act-idx="${guestIdx}" data-act-key="${escapeHtml(rowKey)}" onclick="startEditingSingleGuestRow(this.getAttribute('data-act-party'), Number(this.getAttribute('data-act-idx')), this.getAttribute('data-act-key'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[#1E3250] hover:bg-[#FBF9F5] cursor-pointer">Edit Guest</button>`,
+                    `<button type="button" data-act-party="${escapeHtml(p.id)}" onclick="closeRowActionMenu();copyPartyChatInviteById(this.getAttribute('data-act-party'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[#1E3250] hover:bg-[#FBF9F5] cursor-pointer">${isCopied ? "Copy Note (Copied)" : "Copy Invite Note"}</button>`,
+                    isMulti
+                        ? `<button type="button" data-act-party="${escapeHtml(p.id)}" data-act-idx="${guestIdx}" onclick="removeSingleGuestFromParty(this.getAttribute('data-act-party'), Number(this.getAttribute('data-act-idx')))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-amber-800 hover:bg-amber-50 cursor-pointer">Remove Guest Only</button>`
+                        : "",
+                    `<button type="button" data-act-party="${escapeHtml(p.id)}" onclick="deleteEntireParty(this.getAttribute('data-act-party'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-rose-700 hover:bg-rose-50 cursor-pointer">${isMulti ? "Delete Entire Invite" : "Delete Guest"}</button>`
                 ].filter(Boolean).join("");
 
                 return `
-                    <tr class="${hasUnclaimed ? "bg-sky-50/50 hover:bg-sky-50/80" : "hover:bg-[#FBF9F5]"}">
+                    <tr class="${guestState === "open" ? "bg-sky-50/50 hover:bg-sky-50/80" : "hover:bg-[#FBF9F5]"}">
                         <td class="py-3 px-3.5">
-                            <p class="font-semibold text-[#1E3250]">${escapeHtml(p.partyLabel)}</p>
-                            <p class="text-[11px] text-[#5C6573]">${p.guests.map(escapeHtml).join(", ")}</p>
-                            ${splitLinesHtml}
-                            ${openBreakdownHtml}
-                            ${!isTwoGuestSplit && decCount > 0 && p.declinedGuests.length > 0 && p.status !== "declined" ? `<p class="text-[10.5px] text-rose-700 mt-0.5">Declined: ${p.declinedGuests.map(escapeHtml).join(", ")}</p>` : ""}
+                            <p class="font-semibold text-[#1E3250]">${escapeHtml(guestName)}</p>
+                            <p class="text-[10.5px] text-[#5C6573]">Invite: ${escapeHtml(p.partyLabel)}${isMulti ? ` (${p.attendingGuests.length}/${p.guests.length} confirmed${unclaimedCount > 0 ? `, ${unclaimedCount} open` : ""})` : ""}</p>
                             ${hasNote ? `<p class="text-[11px] italic text-[#466185] mt-0.5">"${escapeHtml(p.message)}"</p>` : ""}
                         </td>
                         <td class="py-3 px-3.5 font-medium text-[#1E3250] whitespace-nowrap">${escapeHtml(p.tableTag || "—")}</td>
@@ -3369,97 +3474,17 @@
                         </td>
                         <td class="py-3 px-3.5 text-right whitespace-nowrap">
                             <div class="relative inline-block text-left" data-action-menu-root>
-                                <button type="button" onclick="toggleRowActionMenu(event, '${p.id}')" aria-expanded="${isMenuOpen}" aria-label="More actions for ${escapeHtml(p.partyLabel)}" class="min-h-[32px] min-w-[32px] px-2 py-1 rounded-lg bg-[#F4EFE6] hover:bg-[#1E3250] text-[#1E3250] hover:text-white font-bold text-xs inline-flex items-center justify-center transition-colors cursor-pointer">
+                                <button type="button" data-act-key="${escapeHtml(rowKey)}" onclick="toggleRowActionMenu(event, this.getAttribute('data-act-key'))" aria-expanded="${isMenuOpen}" aria-label="More actions for ${escapeHtml(guestName)}" class="min-h-[32px] min-w-[32px] px-2 py-1 rounded-lg bg-[#F4EFE6] hover:bg-[#1E3250] text-[#1E3250] hover:text-white font-bold text-xs inline-flex items-center justify-center transition-colors cursor-pointer">
                                     &#8942;
                                 </button>
                                 ${isMenuOpen ? `
-                                    <div class="absolute right-0 top-full mt-1 w-48 rounded-xl bg-white border border-[#1E3250]/15 shadow-xl py-1 z-40 flex flex-col divide-y divide-[#1E3250]/10">
+                                    <div class="absolute right-0 top-full mt-1 w-52 rounded-xl bg-white border border-[#1E3250]/15 shadow-xl py-1 z-40 flex flex-col divide-y divide-[#1E3250]/10">
                                         ${menuItemsHtml}
                                     </div>` : ""}
                             </div>
                         </td>
                     </tr>`;
             }).join("");
-        }
-
-        function saveHostPartyEdit(partyId) {
-            openActionMenuPartyId = null;
-            const p = rosterState.find(i => i.id === partyId);
-            if (!p) return;
-            syncEditSlotsFromDom(partyId);
-            const oldGuests = [...p.guests];
-            const newGuests = editGuestSlotsDraft.map(s => String(s || "").trim()).filter(Boolean);
-            const typedLabel = (document.getElementById(`editLabel_${partyId}`)?.value || "").trim();
-            if (newGuests.length) {
-                p.guests = newGuests;
-                p.attendingGuests = remapNamesInList(p.attendingGuests, oldGuests, newGuests);
-                p.declinedGuests = remapNamesInList(p.declinedGuests, oldGuests, newGuests);
-                p.requestedGuests = remapNamesInList(p.requestedGuests, oldGuests, newGuests);
-                p.rejectedGuests = remapNamesInList(p.rejectedGuests, oldGuests, newGuests);
-                p.requestUsedGuests = remapNamesInList(p.requestUsedGuests, oldGuests, newGuests);
-            }
-            p.partyLabel = typedLabel || formatCombinedPartyLabel(p.guests, p.partyLabel);
-            p.tableTag = document.getElementById(`editTable_${partyId}`)?.value.trim() || "";
-            p.status = document.getElementById(`editStatus_${partyId}`)?.value || p.status;
-            const nowIso = new Date().toISOString();
-            p.updatedAt = nowIso;
-
-            if (p.status === "confirmed") {
-                p.pendingClearedAt = "";
-                p.attendingGuests = p.attendingGuests.filter(g => p.guests.includes(g));
-                if (!p.attendingGuests.length) p.attendingGuests = [...p.guests];
-                p.declinedGuests = p.declinedGuests.filter(g => p.guests.includes(g) && !p.attendingGuests.includes(g));
-                const attSet = new Set(p.attendingGuests);
-                p.requestedGuests = (p.requestedGuests || []).filter(g => !attSet.has(g));
-                p.rejectedGuests = (p.rejectedGuests || []).filter(g => !attSet.has(g));
-                p.attendRequestSent = p.requestedGuests.length > 0;
-            } else if (p.status === "declined") {
-                p.pendingClearedAt = "";
-                p.attendingGuests = [];
-                p.declinedGuests = [...p.guests];
-                if (rememberedPartyId === p.id) setRememberedPartyId("");
-            } else {
-                p.attendingGuests = [];
-                p.declinedGuests = [];
-                p.requestedGuests = [];
-                p.rejectedGuests = [];
-                p.requestUsedGuests = [];
-                p.attendRequestSent = false;
-                p.message = "";
-                p.pendingClearedAt = nowIso;
-                if (rememberedPartyId === p.id) setRememberedPartyId("");
-            }
-
-            p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, []);
-
-            editingHostPartyId = null;
-            editGuestSlotsDraft = [];
-            rosterState = deduplicateRosterArray(rosterState);
-            saveRosterState();
-            runSheetRequest({ action: "upsertParty", party: p }, null);
-            updateSmartStatusDockUi();
-            refreshHostDashboardUi();
-            if (selectedPartyId === p.id) {
-                const init = initMemberDraftForParty(p);
-                memberAttendanceDraft = init.draft;
-                memberNameDraft = init.nameDraft;
-                renderSelectedPartyPanel(p.status === "pending" ? "" : null);
-            }
-            showToast("Updated");
-        }
-
-        function deleteHostParty(partyId) {
-            openActionMenuPartyId = null;
-            const idx = rosterState.findIndex(p => p.id === partyId);
-            if (idx === -1 || !confirm(`Remove "${rosterState[idx].partyLabel}" permanently?`)) return;
-            rosterState.splice(idx, 1);
-            copiedInviteIds.delete(String(partyId));
-            if (rememberedPartyId === String(partyId)) setRememberedPartyId("");
-            try { localStorage.setItem(STORAGE_KEYS.COPIED_INVITES, JSON.stringify(Array.from(copiedInviteIds))); } catch (e) {}
-            saveRosterState();
-            runSheetRequest({ action: "deleteParty", partyId }, null);
-            refreshHostDashboardUi();
-            showToast("Removed from roster & Sheet");
         }
 
         function exportRsvpCsv() {

@@ -896,9 +896,6 @@
                 </button>
             </div>
             <p id="gallerySaveHint" class="text-xs text-[#374151] leading-relaxed">Tap <strong>Save Image</strong> below to save your pass to your device.</p>
-            <div id="galleryMessengerBanner" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs leading-relaxed text-left">
-                Tap <strong>Save Image</strong> below to open or save your pass directly in your browser.
-            </div>
             <div id="gallerySwipeStage" ontouchstart="handleGalleryTouchStart(event)" ontouchend="handleGalleryTouchEnd(event)">
                 <img id="galleryPreviewImg" src="" alt="AC Reserve Seat Pass" class="w-full rounded-xl border border-[#1E3250]/15 shadow-md">
             </div>
@@ -1231,6 +1228,7 @@
         let memberNameDraft = {};
         let formValidationNotice = "";
         let pendingDeclineConfirmPartyId = null;
+        let pendingAttendConfirmPartyId = null;
         let pendingRequestAttendConfirmKey = null;
         let editingHostRowKey = null;
         let addingToPartyId = null;
@@ -2223,6 +2221,7 @@
             isEditingConfirmedRsvp = false;
             formValidationNotice = "";
             pendingDeclineConfirmPartyId = null;
+            pendingAttendConfirmPartyId = null;
             pendingRequestAttendConfirmKey = null;
             memberAttendanceDraft = {};
             memberNameDraft = {};
@@ -2471,6 +2470,8 @@
         function didSearchMatchOpenGuest(party, rawQuery = "") {
             const openGuests = getPartyOpenGuests(party);
             if (!openGuests.length) return false;
+            const urlInvite = getUrlInviteParam();
+            if (urlInvite && normalizeSearchText(urlInvite) === normalizeSearchText(party.id)) return true;
             const normQuery = normalizeSearchText(rawQuery || document.getElementById("guestSearchInput")?.value || "");
             if (!normQuery) return false;
             const tokens = normQuery.split(" ").filter(Boolean);
@@ -2503,6 +2504,7 @@
             isEditingConfirmedRsvp = !isEditingConfirmedRsvp;
             formValidationNotice = "";
             pendingDeclineConfirmPartyId = null;
+            pendingAttendConfirmPartyId = null;
             pendingRequestAttendConfirmKey = null;
             if (isEditingConfirmedRsvp) {
                 const initialized = initMemberDraftForParty(party);
@@ -2530,6 +2532,7 @@
             memberAttendanceDraft[idx] = choice;
             formValidationNotice = "";
             pendingDeclineConfirmPartyId = null;
+            pendingAttendConfirmPartyId = null;
             renderSelectedPartyPanel(currentWish);
         }
 
@@ -2915,9 +2918,11 @@
             const draftOpenCount = party.guests.filter((g, idx) => !lockedDeclinedSet.has(g) && (memberAttendanceDraft[idx] || "open") === "open").length;
             const draftDeclinedCount = party.guests.filter((g, idx) => lockedDeclinedSet.has(g) || memberAttendanceDraft[idx] === "decline").length;
             const showDeclineWarning = pendingDeclineConfirmPartyId === party.id && (anyNewDeclining || allDeclining);
+            const showAttendWarning = pendingAttendConfirmPartyId === party.id && draftAttendingCount > 0;
             const declineConfirmText = isMultiGuestParty
                 ? "Are you sure you want to decline? Declined seats cannot be edited online once saved."
                 : "Are you sure you want to decline this seat?";
+            const attendConfirmText = "Will you attend? Please confirm your attendance for the selected seat(s).";
 
             const rsvpFormHtml = showRsvpForm ? `
                 <div class="space-y-3 sm:space-y-3.5 pt-0.5">
@@ -2977,12 +2982,19 @@
                             <p class="text-xs font-medium text-rose-900">${escapeHtml(declineConfirmText)}</p>
                             <div class="flex items-center justify-center gap-2">
                                 <button type="button" onclick="pendingDeclineConfirmPartyId=null;renderSelectedPartyPanel(syncDraftInputsFromDom(rosterState.find(item=>item.id==='${party.id}')))" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-800 text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Cancel</button>
-                                <button type="button" onclick="submitPartyRsvp(true)" class="min-h-[36px] px-4 py-1.5 rounded-xl ${allDeclining ? "bg-rose-800 hover:bg-rose-900" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">${allDeclining ? "Yes, Decline" : "Yes, Confirm"}</button>
+                                <button type="button" onclick="submitPartyRsvp(true, false)" class="min-h-[36px] px-4 py-1.5 rounded-xl ${allDeclining ? "bg-rose-800 hover:bg-rose-900" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">${allDeclining ? "Yes, Decline" : "Yes, Confirm"}</button>
+                            </div>
+                        </div>` : (showAttendWarning ? `
+                        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5 text-center">
+                            <p class="text-xs font-medium text-emerald-950">${escapeHtml(attendConfirmText)}</p>
+                            <div class="flex items-center justify-center gap-2">
+                                <button type="button" onclick="pendingAttendConfirmPartyId=null;renderSelectedPartyPanel(syncDraftInputsFromDom(rosterState.find(item=>item.id==='${party.id}')))" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Cancel</button>
+                                <button type="button" onclick="submitPartyRsvp(false, true)" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap">Yes, Confirm</button>
                             </div>
                         </div>` : `
-                        <button type="button" onclick="submitPartyRsvp(false)" class="min-h-[42px] sm:min-h-[46px] w-full py-3 sm:py-3.5 px-5 rounded-xl ${allDeclining ? "bg-rose-800 hover:bg-rose-900" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] uppercase transition-colors cursor-pointer shadow-sm whitespace-nowrap">
+                        <button type="button" onclick="submitPartyRsvp(false, false)" class="min-h-[42px] sm:min-h-[46px] w-full py-3 sm:py-3.5 px-5 rounded-xl ${allDeclining ? "bg-rose-800 hover:bg-rose-900" : "bg-[#1E3250] hover:bg-[#132136]"} text-white text-[10.5px] sm:text-[11px] font-bold tracking-[0.16em] uppercase transition-colors cursor-pointer shadow-sm whitespace-nowrap">
                             ${allDeclining ? "Send Decline" : (isConfirmed ? "Save Seats & Details" : "Save RSVP")}
-                        </button>`}
+                        </button>`)}
                 </div>` : "";
 
             const orderedSectionsHtml = openGuestSearched ? `${rsvpFormHtml}${seatPassHtml}` : `${seatPassHtml}${rsvpFormHtml}`;
@@ -3000,7 +3012,7 @@
             createIcons();
         }
 
-        function submitPartyRsvp(confirmedDeclineLock = false) {
+        function submitPartyRsvp(confirmedDeclineLock = false, confirmedAttendLock = false) {
             const party = rosterState.find(p => p.id === selectedPartyId);
             if (!party || isRsvpDeadlinePassed() || party.status === "declined") return;
 
@@ -3013,6 +3025,7 @@
             const attending = [], declined = [];
             const nextGuestSeats = [];
             let hasNewDecline = false;
+            let hasNewAttend = false;
 
             updatedGuests.forEach((resolvedName, idx) => {
                 const wasAlreadyLocked = lockedDeclinedSet.has(party.guests[idx]) || lockedDeclinedSet.has(resolvedName);
@@ -3023,6 +3036,7 @@
                     if (!wasAlreadyLocked) hasNewDecline = true;
                     declined.push(resolvedName);
                 } else if (choice === "attend") {
+                    if (!wasAlreadyConfirmed) hasNewAttend = true;
                     attending.push(resolvedName);
                 }
             });
@@ -3042,7 +3056,16 @@
             const allPartyDeclined = declined.length === updatedGuests.length && updatedGuests.length > 0;
             if ((allPartyDeclined || (!isMultiGuestParty && hasNewDecline)) && !confirmedDeclineLock) {
                 formValidationNotice = "";
+                pendingAttendConfirmPartyId = null;
                 pendingDeclineConfirmPartyId = party.id;
+                renderSelectedPartyPanel(message);
+                return;
+            }
+
+            if (attending.length > 0 && (hasNewAttend || party.status !== "confirmed") && !confirmedAttendLock) {
+                formValidationNotice = "";
+                pendingDeclineConfirmPartyId = null;
+                pendingAttendConfirmPartyId = party.id;
                 renderSelectedPartyPanel(message);
                 return;
             }
@@ -3070,6 +3093,7 @@
             setRememberedPartyId(party.status === "confirmed" ? party.id : (rememberedPartyId === party.id ? "" : rememberedPartyId));
             formValidationNotice = "";
             pendingDeclineConfirmPartyId = null;
+            pendingAttendConfirmPartyId = null;
             isEditingConfirmedRsvp = false;
             saveRosterState();
             runSheetRequest({ action: "upsertParty", party }, null);
@@ -3110,15 +3134,12 @@
             const previewImg = document.getElementById("galleryPreviewImg");
             const titleEl = document.getElementById("gallerySaveTitle");
             const hintEl = document.getElementById("gallerySaveHint");
-            const bannerEl = document.getElementById("galleryMessengerBanner");
             const navRow = document.getElementById("galleryNavRow");
             const counterEl = document.getElementById("gallerySlideCounter");
             const btnEl = document.getElementById("galleryActionBtn");
-            const inApp = isMessengerOrInAppBrowser();
 
             if (previewImg) previewImg.src = item.dataUrl;
             if (titleEl) titleEl.textContent = `AC Reserve • ${item.ticketHolder}`;
-            if (bannerEl) bannerEl.classList.toggle("hidden", !inApp);
             if (btnEl) btnEl.textContent = "Save Image";
             if (hintEl) {
                 hintEl.innerHTML = gallerySlides.length > 1

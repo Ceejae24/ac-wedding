@@ -552,6 +552,31 @@
             -webkit-touch-callout: default;
         }
 
+        /* DROPUP ACTION MENU: OVERFLOW ALLOWED FOR DROPUP ONLY, NEVER OVERLAP HEADER */
+        .host-roster-scroll-wrap {
+            position: relative;
+            z-index: 5;
+            overflow-x: auto;
+            overflow-y: visible;
+            max-height: none;
+            border: 1px solid rgba(30, 50, 80, 0.1);
+            border-radius: 12px;
+        }
+        .host-dropup-menu {
+            position: absolute;
+            right: 0;
+            bottom: calc(100% + 6px);
+            width: 13.5rem;
+            border-radius: 12px;
+            background: #FFFFFF;
+            border: 1px solid rgba(30, 50, 80, 0.16);
+            box-shadow: 0 18px 40px rgba(15, 23, 38, 0.24);
+            padding: 4px 0;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+        }
+
         .request-attend-btn {
             display: inline-flex;
             align-items: center;
@@ -904,8 +929,8 @@
             </div>
 
             <div>
-                <label for="addExistingGuestNameInput" class="block text-[9.5px] font-bold tracking-[0.15em] uppercase text-[#5C6573] mb-1 whitespace-nowrap">New Guest Full Name</label>
-                <input type="text" id="addExistingGuestNameInput" onkeydown="if(event.key==='Enter') saveGuestToExistingParty()" placeholder="e.g. Jann Dela Paz" class="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-white text-xs text-[#1E3250]">
+                <label for="addExistingGuestNameInput" class="block text-[9.5px] font-bold tracking-[0.15em] uppercase text-[#5C6573] mb-1 whitespace-nowrap">Add Guest Full Name</label>
+                <input type="text" id="addExistingGuestNameInput" onkeydown="if(event.key==='Enter') saveGuestToExistingParty()" placeholder="Add Guest Full Name" class="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#1E3250]/20 bg-white text-xs text-[#1E3250]">
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#1E3250]/10">
@@ -915,7 +940,7 @@
         </div>
     </div>
 
-    <!-- ADD NEW PARTY OR GUEST TO EXISTING INVITE MODAL -->
+    <!-- ADD NEW PARTY MODAL -->
     <div class="modal-backdrop" id="addPartyModalBackdrop" onclick="if(event.target.id==='addPartyModalBackdrop') closeAddPartyModal()">
         <div class="modal-sheet !max-w-lg p-5 sm:p-6 space-y-4 text-left" role="dialog" aria-modal="true" aria-labelledby="addPartyModalTitle">
             <div class="flex items-center justify-between border-b border-[#1E3250]/10 pb-3">
@@ -928,21 +953,7 @@
                 </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 bg-[#EFEAE1] p-1 rounded-xl gap-1">
-                <button type="button" id="addModeNewBtn" onclick="setAddModalMode('new')" class="min-h-[36px] py-1.5 px-3 rounded-lg text-[10px] font-bold tracking-[0.14em] uppercase transition-all bg-white text-[#1E3250] shadow-sm cursor-pointer">
-                    New Invite
-                </button>
-                <button type="button" id="addModeExistingBtn" onclick="setAddModalMode('existing')" class="min-h-[36px] py-1.5 px-3 rounded-lg text-[10px] font-bold tracking-[0.14em] uppercase transition-all text-[#5C6573] hover:text-[#1E3250] cursor-pointer">
-                    Add to Existing Invite
-                </button>
-            </div>
-
-            <div id="addModalExistingTargetWrap" class="hidden">
-                <label for="addModalExistingPartySelect" class="block text-[9.5px] font-bold tracking-[0.15em] uppercase text-[#5C6573] mb-1 whitespace-nowrap">Select Existing Invite</label>
-                <select id="addModalExistingPartySelect" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-white text-xs text-[#1E3250]"></select>
-            </div>
-
-            <div id="addModalNewPartyFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="min-w-0">
                     <label for="addModalPartyLabel" class="block text-[9.5px] font-bold tracking-[0.15em] uppercase text-[#5C6573] mb-1 whitespace-nowrap">HOUSEHOLD NAME (OPTIONAL)</label>
                     <input type="text" id="addModalPartyLabel" placeholder="Auto-joins with &amp; if blank" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-white text-xs text-[#1E3250]">
@@ -1034,6 +1045,37 @@
                             </div>
                         </div>
 
+                        <!-- BUNDLE ACTION BAR FOR CHECKED ROWS -->
+                        <div id="hostBundleActionBar" class="hidden flex-wrap items-center justify-between gap-2.5 p-3 rounded-xl bg-[#1E3250]/6 border border-[#1E3250]/20">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="hostBundleCountLabel" class="text-[10.5px] font-bold tracking-[0.12em] uppercase text-[#1E3250]">0 selected</span>
+                                <div class="inline-flex items-center gap-1.5">
+                                    <select id="hostBundleStatusSelect" aria-label="Bundle status" class="min-h-[34px] px-2.5 py-1 rounded-lg border border-[#1E3250]/20 bg-white text-[10.5px] font-semibold text-[#1E3250]">
+                                        <option value="confirmed">Confirmed</option>
+                                        <option value="pending">Pending / Open</option>
+                                        <option value="declined">Declined</option>
+                                    </select>
+                                    <button type="button" onclick="runBundleEditStatus()" class="min-h-[34px] px-3 py-1 rounded-lg bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap">
+                                        Edit Status
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="runBundleApprove()" class="min-h-[34px] px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap">
+                                    Approve
+                                </button>
+                                <button type="button" onclick="runBundleReject()" class="min-h-[34px] px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap">
+                                    Reject
+                                </button>
+                                <button type="button" onclick="runBundleDelete()" class="min-h-[34px] px-3 py-1 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap">
+                                    Delete
+                                </button>
+                                <button type="button" onclick="clearHostRowSelection()" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-white border border-[#1E3250]/15 text-[#5C6573] hover:text-[#1E3250] text-[10px] font-bold uppercase cursor-pointer whitespace-nowrap">
+                                    Clear
+                                </button>
+                            </div>
+                        </div>
+
                         <div class="flex flex-wrap items-center gap-2 pt-1">
                             <span class="text-[9.5px] font-bold tracking-[0.16em] uppercase text-[#5C6573] mr-1">Quick Filters:</span>
                             <button type="button" id="quickFilterHasNoteBtn" onclick="applyHostFilters({ quick: 'hasNote' })" class="min-h-[32px] px-3 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold tracking-[0.12em] uppercase transition-all cursor-pointer">
@@ -1064,9 +1106,9 @@
                             </select>
                         </div>
 
-                        <div class="overflow-x-auto max-h-[56vh] overflow-y-auto border border-[#1E3250]/10 rounded-xl">
+                        <div class="host-roster-scroll-wrap">
                             <table class="w-full text-left border-collapse text-xs">
-                                <thead class="bg-[#F4EFE6] text-[#1E3250] sticky top-0">
+                                <thead class="bg-[#F4EFE6] text-[#1E3250]">
                                     <tr>
                                         <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px]">
                                             <div class="flex items-center gap-2.5">
@@ -1185,7 +1227,6 @@
         let pendingRequestAttendConfirmKey = null;
         let editingHostRowKey = null;
         let addingToPartyId = null;
-        let addModalMode = "new";
         let addGuestSlotsDraft = [""];
         let openActionMenuRowKey = null;
         let hostStatusFilter = "all";
@@ -1238,11 +1279,55 @@
             return `${cleaned.slice(0, -1).join(", ")} & ${cleaned[cleaned.length - 1]}`;
         }
 
+        function formatNamesSentenceList(names) {
+            const cleaned = (names || []).map(s => String(s || "").trim()).filter(Boolean);
+            if (!cleaned.length) return "";
+            if (cleaned.length === 1) return cleaned[0];
+            if (cleaned.length === 2) return `${cleaned[0]} and ${cleaned[1]}`;
+            return `${cleaned.slice(0, -1).join(", ")} and ${cleaned[cleaned.length - 1]}`;
+        }
+
+        function getConsolidatedReRejectedApology(party) {
+            const rejList = Array.isArray(party?.rejectedGuests) ? party.rejectedGuests : [];
+            const usedList = Array.isArray(party?.requestUsedGuests) ? party.requestUsedGuests : [];
+            const reRejected = rejList.filter(rejName =>
+                usedList.some(u => normalizeSearchText(u) === normalizeSearchText(rejName))
+            );
+            const namesToShow = reRejected.length ? reRejected : rejList;
+            const uniqueNames = [];
+            namesToShow.forEach(n => {
+                if (!uniqueNames.some(existing => normalizeSearchText(existing) === normalizeSearchText(n))) {
+                    uniqueNames.push(n);
+                }
+            });
+            if (!uniqueNames.length) return "";
+            const joinedNames = formatNamesSentenceList(uniqueNames);
+            return `We're so sorry we couldn't accommodate a seat request for ${joinedNames} this time—we truly love you and will miss celebrating with you.`;
+        }
+
+        function updateBundleActionBarUi() {
+            const bar = document.getElementById("hostBundleActionBar");
+            const countLabel = document.getElementById("hostBundleCountLabel");
+            if (!bar) return;
+            const count = selectedHostRowKeys.size;
+            bar.classList.toggle("hidden", count === 0);
+            bar.classList.toggle("flex", count > 0);
+            if (countLabel) countLabel.textContent = `${count} ${count === 1 ? "guest" : "guests"} selected`;
+        }
+
+        function clearHostRowSelection() {
+            selectedHostRowKeys.clear();
+            document.querySelectorAll("[data-host-row-checkbox]").forEach(cb => { cb.checked = false; });
+            syncSelectAllHostRowsCheckbox();
+            updateBundleActionBarUi();
+        }
+
         function toggleHostRowSelection(rowKey, checked) {
             if (!rowKey) return;
             if (checked) selectedHostRowKeys.add(rowKey);
             else selectedHostRowKeys.delete(rowKey);
             syncSelectAllHostRowsCheckbox();
+            updateBundleActionBarUi();
         }
 
         function toggleSelectAllHostRows(checked) {
@@ -1256,6 +1341,7 @@
                 }
             });
             syncSelectAllHostRowsCheckbox();
+            updateBundleActionBarUi();
         }
 
         function syncSelectAllHostRowsCheckbox() {
@@ -1270,6 +1356,204 @@
             const checkedCount = checkboxes.filter(cb => cb.checked).length;
             selectAll.checked = checkedCount === checkboxes.length;
             selectAll.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+        }
+
+        function getSelectedTargetsGroupedByParty() {
+            const byParty = new Map();
+            selectedHostRowKeys.forEach(rowKey => {
+                const parts = String(rowKey).split("::");
+                const partyId = parts[0] || "";
+                const guestIdx = Number(parts[1]);
+                const p = rosterState.find(i => i.id === partyId);
+                if (!p || Number.isNaN(guestIdx) || guestIdx < 0 || guestIdx >= p.guests.length) return;
+                if (!byParty.has(partyId)) byParty.set(partyId, { party: p, indexes: [] });
+                const bucket = byParty.get(partyId);
+                if (!bucket.indexes.includes(guestIdx)) bucket.indexes.push(guestIdx);
+            });
+            return Array.from(byParty.values());
+        }
+
+        function applyStatusToPartyGuestIndexes(p, guestIndexes, targetState, nowIso) {
+            const idxSet = new Set(guestIndexes);
+            let attSet = new Set(p.attendingGuests || []);
+            let decSet = new Set(p.declinedGuests || []);
+
+            p.guests.forEach((gName, idx) => {
+                if (!idxSet.has(idx)) return;
+                const gNorm = normalizeSearchText(gName);
+                attSet = new Set(Array.from(attSet).filter(x => normalizeSearchText(x) !== gNorm));
+                decSet = new Set(Array.from(decSet).filter(x => normalizeSearchText(x) !== gNorm));
+
+                if (targetState === "confirmed") {
+                    attSet.add(gName);
+                    p.requestedGuests = (p.requestedGuests || []).filter(x => normalizeSearchText(x) !== gNorm);
+                    p.rejectedGuests = (p.rejectedGuests || []).filter(x => normalizeSearchText(x) !== gNorm);
+                } else if (targetState === "declined") {
+                    decSet.add(gName);
+                }
+            });
+
+            p.attendingGuests = Array.from(attSet);
+            p.declinedGuests = Array.from(decSet);
+
+            if (targetState === "pending" && idxSet.size === p.guests.length) {
+                p.status = "pending";
+                p.pendingClearedAt = nowIso;
+                p.message = "";
+                if (rememberedPartyId === p.id) setRememberedPartyId("");
+            } else if (p.attendingGuests.length > 0) {
+                p.status = "confirmed";
+                p.pendingClearedAt = "";
+            } else if (p.declinedGuests.length === p.guests.length && p.guests.length > 0) {
+                p.status = "declined";
+                p.pendingClearedAt = "";
+            } else {
+                p.status = "pending";
+                p.pendingClearedAt = nowIso;
+                if (rememberedPartyId === p.id) setRememberedPartyId("");
+            }
+
+            p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, p.guestSeats);
+            p.attendRequestSent = (p.requestedGuests || []).length > 0;
+            p.updatedAt = nowIso;
+        }
+
+        function runBundleEditStatus() {
+            const grouped = getSelectedTargetsGroupedByParty();
+            if (!grouped.length) return showToast("Select at least one guest row");
+            const chosenStatus = document.getElementById("hostBundleStatusSelect")?.value || "confirmed";
+            const nowIso = new Date().toISOString();
+
+            grouped.forEach(({ party, indexes }) => {
+                applyStatusToPartyGuestIndexes(party, indexes, chosenStatus, nowIso);
+                runSheetRequest({ action: "upsertParty", party }, null);
+            });
+
+            rosterState = deduplicateRosterArray(rosterState);
+            selectedHostRowKeys.clear();
+            saveRosterState();
+            updateSmartStatusDockUi();
+            refreshHostDashboardUi();
+            updateBundleActionBarUi();
+            showToast(`Updated selected guests to ${chosenStatus}`);
+        }
+
+        function runBundleApprove() {
+            const grouped = getSelectedTargetsGroupedByParty();
+            if (!grouped.length) return showToast("Select at least one guest row");
+            const nowIso = new Date().toISOString();
+
+            grouped.forEach(({ party, indexes }) => {
+                const selectedNames = indexes.map(i => party.guests[i]).filter(Boolean);
+                const selNorms = new Set(selectedNames.map(normalizeSearchText));
+                const usedSet = new Set(Array.isArray(party.requestUsedGuests) ? party.requestUsedGuests : []);
+                selectedNames.forEach(n => {
+                    if (!Array.from(usedSet).some(u => normalizeSearchText(u) === normalizeSearchText(n))) usedSet.add(n);
+                });
+                party.requestUsedGuests = Array.from(usedSet);
+                party.requestedGuests = (party.requestedGuests || []).filter(r => !selNorms.has(normalizeSearchText(r)));
+                party.rejectedGuests = (party.rejectedGuests || []).filter(r => !selNorms.has(normalizeSearchText(r)));
+                applyStatusToPartyGuestIndexes(party, indexes, "confirmed", nowIso);
+                runSheetRequest({ action: "upsertParty", party }, null);
+            });
+
+            rosterState = deduplicateRosterArray(rosterState);
+            selectedHostRowKeys.clear();
+            saveRosterState();
+            updateSmartStatusDockUi();
+            refreshHostDashboardUi();
+            updateBundleActionBarUi();
+            showToast("Approved selected guests");
+        }
+
+        function runBundleReject() {
+            const grouped = getSelectedTargetsGroupedByParty();
+            if (!grouped.length) return showToast("Select at least one guest row");
+            const nowIso = new Date().toISOString();
+
+            grouped.forEach(({ party, indexes }) => {
+                const selectedNames = indexes.map(i => party.guests[i]).filter(Boolean);
+                const selNorms = new Set(selectedNames.map(normalizeSearchText));
+                const usedSet = new Set(Array.isArray(party.requestUsedGuests) ? party.requestUsedGuests : []);
+                const rejSet = new Set(Array.isArray(party.rejectedGuests) ? party.rejectedGuests : []);
+                const reqList = Array.isArray(party.requestedGuests) ? party.requestedGuests : [];
+
+                selectedNames.forEach(n => {
+                    if (!Array.from(usedSet).some(u => normalizeSearchText(u) === normalizeSearchText(n))) usedSet.add(n);
+                    const hadRequested = reqList.some(r => normalizeSearchText(r) === normalizeSearchText(n));
+                    if (hadRequested && !Array.from(rejSet).some(rj => normalizeSearchText(rj) === normalizeSearchText(n))) {
+                        rejSet.add(n);
+                    }
+                });
+
+                party.requestUsedGuests = Array.from(usedSet);
+                party.rejectedGuests = Array.from(rejSet);
+                party.requestedGuests = reqList.filter(r => !selNorms.has(normalizeSearchText(r)));
+                applyStatusToPartyGuestIndexes(party, indexes, "declined", nowIso);
+                runSheetRequest({ action: "upsertParty", party }, null);
+            });
+
+            rosterState = deduplicateRosterArray(rosterState);
+            selectedHostRowKeys.clear();
+            saveRosterState();
+            updateSmartStatusDockUi();
+            refreshHostDashboardUi();
+            updateBundleActionBarUi();
+            showToast("Rejected / declined selected guests");
+        }
+
+        function runBundleDelete() {
+            const grouped = getSelectedTargetsGroupedByParty();
+            if (!grouped.length) return showToast("Select at least one guest row");
+            const totalSelectedGuests = grouped.reduce((acc, item) => acc + item.indexes.length, 0);
+            if (!confirm(`Caution: Delete ${totalSelectedGuests} selected ${totalSelectedGuests === 1 ? "guest" : "guests"} across ${grouped.length} ${grouped.length === 1 ? "invite" : "invites"}?`)) return;
+
+            const nowIso = new Date().toISOString();
+            const partiesToDelete = [];
+
+            grouped.forEach(({ party, indexes }) => {
+                if (indexes.length >= party.guests.length) {
+                    partiesToDelete.push(party.id);
+                    return;
+                }
+                const removeSet = new Set(indexes);
+                const removedNames = party.guests.filter((_, idx) => removeSet.has(idx));
+                const remNorms = new Set(removedNames.map(normalizeSearchText));
+
+                party.guests = party.guests.filter((_, idx) => !removeSet.has(idx));
+                party.attendingGuests = (party.attendingGuests || []).filter(g => !remNorms.has(normalizeSearchText(g)));
+                party.declinedGuests = (party.declinedGuests || []).filter(g => !remNorms.has(normalizeSearchText(g)));
+                party.requestedGuests = (party.requestedGuests || []).filter(g => !remNorms.has(normalizeSearchText(g)));
+                party.rejectedGuests = (party.rejectedGuests || []).filter(g => !remNorms.has(normalizeSearchText(g)));
+                party.requestUsedGuests = (party.requestUsedGuests || []).filter(g => !remNorms.has(normalizeSearchText(g)));
+
+                if (party.attendingGuests.length > 0) party.status = "confirmed";
+                else if (party.declinedGuests.length === party.guests.length && party.guests.length > 0) party.status = "declined";
+                else party.status = "pending";
+
+                party.guestSeats = buildGuestSeatsMap(party.guests, party.status, party.attendingGuests, party.declinedGuests, []);
+                party.attendRequestSent = (party.requestedGuests || []).length > 0;
+                party.updatedAt = nowIso;
+                runSheetRequest({ action: "upsertParty", party }, null);
+            });
+
+            if (partiesToDelete.length) {
+                const delSet = new Set(partiesToDelete.map(String));
+                rosterState = rosterState.filter(p => !delSet.has(String(p.id)));
+                partiesToDelete.forEach(id => {
+                    copiedInviteIds.delete(String(id));
+                    if (rememberedPartyId === String(id)) setRememberedPartyId("");
+                    runSheetRequest({ action: "deleteParty", partyId: id }, null);
+                });
+                try { localStorage.setItem(STORAGE_KEYS.COPIED_INVITES, JSON.stringify(Array.from(copiedInviteIds))); } catch (e) {}
+            }
+
+            selectedHostRowKeys.clear();
+            saveRosterState();
+            updateSmartStatusDockUi();
+            refreshHostDashboardUi();
+            updateBundleActionBarUi();
+            showToast("Deleted selected entries");
         }
 
         function closeHostModal() {
@@ -1322,6 +1606,14 @@
                 m[1].split(",").map(s => s.trim()).filter(Boolean).forEach(name => matches.push(name));
             }
             return matches;
+        }
+
+        function sanitizeWishOnlyMessage(msg) {
+            return String(msg || "")
+                .replace(/\s*•?\s*Request to attend\s*\([^)]*\)/gi, "")
+                .replace(/\s*•?\s*We're so sorry we couldn't accommodate a seat request for\b[^•]*/gi, "")
+                .replace(/^\s*•\s*|\s*•\s*$/g, "")
+                .trim();
         }
 
         function hasGuestUsedRequest(party, guestName) {
@@ -1470,7 +1762,7 @@
             const requestedGuests = status === "pending" ? [] : Array.from(new Set([...parsedReq, ...fromMsgReq]));
             const rejectedGuests = status === "pending" ? [] : parseGuestArray(p.rejectedGuests);
             const requestUsedGuests = status === "pending" ? [] : Array.from(new Set([...parseGuestArray(p.requestUsedGuests), ...requestedGuests, ...rejectedGuests]));
-            const message = status === "pending" ? "" : (p.message || "");
+            const message = status === "pending" ? "" : sanitizeWishOnlyMessage(p.message || "");
 
             return {
                 ...p,
@@ -1528,7 +1820,7 @@
                             ...p,
                             id: prev.id,
                             tableTag: p.tableTag || prev.tableTag,
-                            message: p.status === "pending" ? "" : (p.message || prev.message),
+                            message: p.status === "pending" ? "" : sanitizeWishOnlyMessage(p.message || prev.message),
                             pendingClearedAt: p.status === "pending" ? (p.pendingClearedAt || prev.pendingClearedAt || p.updatedAt || "") : "",
                             requestedGuests: mergedReq,
                             rejectedGuests: mergedRej,
@@ -1912,8 +2204,8 @@
 
             const initial = initMemberDraftForParty(party);
             const wishFromDom = syncDraftInputsFromDom(party);
-            const currentWish = wishFromDom !== null ? wishFromDom.trim() : (party.message || "");
-            if (currentWish !== (party.message || "").trim()) return true;
+            const currentWish = wishFromDom !== null ? sanitizeWishOnlyMessage(wishFromDom.trim()) : sanitizeWishOnlyMessage(party.message || "");
+            if (currentWish !== sanitizeWishOnlyMessage(party.message || "")) return true;
 
             return party.guests.some((_, i) =>
                 (memberAttendanceDraft[i] || "open") !== (initial.draft[i] || "open") ||
@@ -2266,11 +2558,7 @@
             party.requestedGuests = Array.from(reqSet);
             party.requestUsedGuests = Array.from(usedSet);
             party.attendRequestSent = party.requestedGuests.length > 0;
-
-            const reqTag = `Request to attend (${targets.join(", ")})`;
-            if (!String(party.message || "").toLowerCase().includes(reqTag.toLowerCase())) {
-                party.message = party.message ? `${party.message} • ${reqTag}` : reqTag;
-            }
+            party.message = sanitizeWishOnlyMessage(party.message);
 
             pendingRequestAttendConfirmKey = null;
             party.updatedAt = new Date().toISOString();
@@ -2279,13 +2567,6 @@
             if (hostUnlocked) refreshHostDashboardUi();
             renderSelectedPartyPanel();
             showToast("Request to attend sent");
-        }
-
-        function stripRequestTagFromNote(msg) {
-            return String(msg || "")
-                .replace(/\s*•?\s*Request to attend\s*\([^)]*\)/gi, "")
-                .replace(/^\s*•\s*|\s*•\s*$/g, "")
-                .trim();
         }
 
         function approveRequestedAttend(partyId, targetGuestName = "") {
@@ -2318,8 +2599,8 @@
             p.attendRequestSent = p.requestedGuests.length > 0;
             p.status = p.attendingGuests.length > 0 ? "confirmed" : p.status;
             p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, p.guestSeats);
+            p.message = sanitizeWishOnlyMessage(p.message);
             p.updatedAt = new Date().toISOString();
-            if (!p.requestedGuests.length) p.message = stripRequestTagFromNote(p.message);
 
             saveRosterState();
             runSheetRequest({ action: "upsertParty", party: p }, null);
@@ -2339,7 +2620,6 @@
                 : allReq;
             const effectiveReqList = reqList.length ? reqList : allReq;
             const reqNorms = new Set(effectiveReqList.map(normalizeSearchText));
-            const cleanedBase = stripRequestTagFromNote(p.message);
 
             const decSet = new Set(p.declinedGuests || []);
             effectiveReqList.forEach(g => decSet.add(g));
@@ -2365,14 +2645,9 @@
                     }
                 });
                 p.rejectedGuests = Array.from(rejSet);
-
-                const whoLabel = effectiveReqList.length ? effectiveReqList.join(", ") : p.guests.join(", ");
-                const thoughtfulNote = `We're so sorry we couldn't accommodate a seat request for ${whoLabel} this time—we truly love you and will miss celebrating with you.`;
-                p.message = cleanedBase ? `${cleanedBase} • ${thoughtfulNote}` : thoughtfulNote;
-            } else if (!p.requestedGuests.length) {
-                p.message = cleanedBase;
             }
 
+            p.message = sanitizeWishOnlyMessage(p.message);
             p.updatedAt = new Date().toISOString();
             saveRosterState();
             runSheetRequest({ action: "upsertParty", party: p }, null);
@@ -2398,16 +2673,16 @@
                 : "min-h-[34px] px-3.5 py-1.5 rounded-xl bg-[#1E3250] hover:bg-[#132136] text-white text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer";
 
             const activeReqList = Array.isArray(party.requestedGuests) ? party.requestedGuests : [];
-            const alreadyUsedNames = declinedList.filter(decGuest => hasGuestUsedRequest(party, decGuest));
             const eligibleList = declinedList.filter(decGuest => !hasGuestUsedRequest(party, decGuest));
+            const reRejectedApology = getConsolidatedReRejectedApology(party);
 
             const activeReqForEligible = eligibleList.some(decGuest => activeReqList.some(r => normalizeSearchText(r) === normalizeSearchText(decGuest)));
             const consolidatedDisclaimerHtml = activeReqForEligible
                 ? `<p class="${textClass}">Thank you for your request, please note that this is not automatically guarantee seats, will notify you once confirmed</p>`
                 : "";
 
-            const usedNoticeHtml = alreadyUsedNames.length > 0
-                ? `<p class="${textClass}">One-time request already used for <strong>${escapeHtml(alreadyUsedNames.join(", "))}</strong>.</p>`
+            const apologyHtml = reRejectedApology
+                ? `<p class="${textClass} italic">${escapeHtml(reRejectedApology)}</p>`
                 : "";
 
             const perGuestHtml = eligibleList
@@ -2449,7 +2724,7 @@
                 }
             }
 
-            return `<div class="pt-1 space-y-2">${consolidatedDisclaimerHtml}${usedNoticeHtml}${perGuestHtml}${allBtnHtml}</div>`;
+            return `<div class="pt-1 space-y-2">${consolidatedDisclaimerHtml}${apologyHtml}${perGuestHtml}${allBtnHtml}</div>`;
         }
 
         function renderSelectedPartyPanel(preservedWish = null, searchedNameQuery = "") {
@@ -2457,7 +2732,7 @@
             const party = rosterState.find(p => p.id === selectedPartyId);
             if (!panel || !party) return;
 
-            const wishValue = preservedWish !== null ? preservedWish : (party.status === "pending" ? "" : (party.message || ""));
+            const wishValue = preservedWish !== null ? sanitizeWishOnlyMessage(preservedWish) : (party.status === "pending" ? "" : sanitizeWishOnlyMessage(party.message || ""));
             const deadlinePassed = isRsvpDeadlinePassed();
             const tableDisplay = formatTableDisplay(party.tableTag);
             const lockedDeclinedSet = new Set(party.declinedGuests || []);
@@ -2487,9 +2762,10 @@
                         requestAttendSectionHtml = buildMultiGuestRequestBlockHtml(party, decList, false);
                     } else {
                         const singleName = party.guests[0] || party.partyLabel;
-                        if (hasGuestUsedRequest(party, singleName)) {
-                            requestAttendSectionHtml = `<p class="text-xs text-[#374151] leading-relaxed max-w-md mx-auto pt-1">One-time request to attend already used for <strong>${escapeHtml(singleName)}</strong>.</p>`;
-                        } else {
+                        const reRejectedApology = getConsolidatedReRejectedApology(party);
+                        if (reRejectedApology) {
+                            requestAttendSectionHtml = `<p class="text-xs italic text-[#374151] leading-relaxed max-w-md mx-auto pt-1">${escapeHtml(reRejectedApology)}</p>`;
+                        } else if (!hasGuestUsedRequest(party, singleName)) {
                             const activeReqList = Array.isArray(party.requestedGuests) ? party.requestedGuests : [];
                             const isRequestSent = activeReqList.some(r => normalizeSearchText(r) === normalizeSearchText(singleName));
                             const confirmKey = `${party.id}::${normalizeSearchText(singleName)}`;
@@ -2699,7 +2975,7 @@
             const isMultiGuestParty = Array.isArray(party.guests) && party.guests.length >= 2;
             const prevAttSet = new Set((party.attendingGuests || []).map(normalizeSearchText));
             const wishFromDom = syncDraftInputsFromDom(party);
-            const message = wishFromDom !== null ? wishFromDom.trim() : (party.message || "");
+            const message = wishFromDom !== null ? sanitizeWishOnlyMessage(wishFromDom.trim()) : sanitizeWishOnlyMessage(party.message || "");
             const lockedDeclinedSet = new Set(party.declinedGuests || []);
             const updatedGuests = party.guests.map((g, idx) => getResolvedGuestName(party, idx));
             const attending = [], declined = [];
@@ -3025,43 +3301,6 @@
         }
 
         /* ADD PARTY MODAL, ADD TO EXISTING INVITE & PER-GUEST ROW ACTIONS */
-        function populateExistingInviteSelect(preferredPartyId = "") {
-            const selectEl = document.getElementById("addModalExistingPartySelect");
-            if (!selectEl) return;
-            selectEl.innerHTML = rosterState.map(p => {
-                const selected = preferredPartyId && p.id === preferredPartyId ? "selected" : "";
-                return `<option value="${escapeHtml(p.id)}" ${selected}>${escapeHtml(p.partyLabel)} (${p.guests.length} ${p.guests.length === 1 ? "guest" : "guests"})</option>`;
-            }).join("");
-        }
-
-        function setAddModalMode(mode, preferredPartyId = "") {
-            syncAddModalSlotsFromDom();
-            addModalMode = mode === "existing" ? "existing" : "new";
-            const isExisting = addModalMode === "existing";
-
-            const newBtn = document.getElementById("addModeNewBtn");
-            const existingBtn = document.getElementById("addModeExistingBtn");
-            if (newBtn) {
-                newBtn.className = `min-h-[36px] py-1.5 px-3 rounded-lg text-[10px] font-bold tracking-[0.14em] uppercase transition-all cursor-pointer ${
-                    !isExisting ? "bg-white text-[#1E3250] shadow-sm" : "text-[#5C6573] hover:text-[#1E3250]"
-                }`;
-            }
-            if (existingBtn) {
-                existingBtn.className = `min-h-[36px] py-1.5 px-3 rounded-lg text-[10px] font-bold tracking-[0.14em] uppercase transition-all cursor-pointer ${
-                    isExisting ? "bg-white text-[#1E3250] shadow-sm" : "text-[#5C6573] hover:text-[#1E3250]"
-                }`;
-            }
-
-            document.getElementById("addModalExistingTargetWrap")?.classList.toggle("hidden", !isExisting);
-            document.getElementById("addModalNewPartyFields")?.classList.toggle("hidden", isExisting);
-
-            const saveBtn = document.getElementById("addModalSaveBtn");
-            if (saveBtn) saveBtn.textContent = isExisting ? "Add to Invite" : "Save Party";
-
-            if (isExisting) populateExistingInviteSelect(preferredPartyId);
-            renderAddPartyModalSlots();
-        }
-
         function openAddToExistingPartyModal(partyId) {
             closeRowActionMenu();
             const p = rosterState.find(i => i.id === partyId);
@@ -3157,21 +3396,20 @@
             `).join("");
         }
 
-        function openAddPartyModal(defaultMode = "new", preferredPartyId = "") {
+        function openAddPartyModal() {
             closeRowActionMenu();
             addGuestSlotsDraft = [""];
             const labelEl = document.getElementById("addModalPartyLabel");
             const tableEl = document.getElementById("addModalTableTag");
             if (labelEl) labelEl.value = "";
             if (tableEl) tableEl.value = "";
-            setAddModalMode(defaultMode, preferredPartyId);
+            renderAddPartyModalSlots();
             document.getElementById("addPartyModalBackdrop")?.classList.add("open");
             setTimeout(() => document.querySelector("[data-add-guest-slot='0']")?.focus(), 60);
             createIcons();
         }
 
         function closeAddPartyModal() {
-            addModalMode = "new";
             document.getElementById("addPartyModalBackdrop")?.classList.remove("open");
         }
 
@@ -3194,29 +3432,6 @@
             syncAddModalSlotsFromDom();
             const guests = addGuestSlotsDraft.map(s => String(s || "").trim()).filter(Boolean);
             if (!guests.length) { showToast("Enter at least one guest name"); return; }
-
-            if (addModalMode === "existing") {
-                const targetId = document.getElementById("addModalExistingPartySelect")?.value || "";
-                const targetParty = rosterState.find(p => p.id === targetId);
-                if (!targetParty) { showToast("Select an existing invite"); return; }
-
-                const res = appendGuestsToPartyRecord(targetParty, guests);
-                if (res.duplicate) { showToast(`${res.duplicate} is already in this invite`); return; }
-                if (!res.added.length) { showToast("Enter at least one guest name"); return; }
-
-                closeAddPartyModal();
-                saveRosterState();
-                runSheetRequest({ action: "upsertParty", party: targetParty }, null);
-                refreshHostDashboardUi();
-                if (selectedPartyId === targetParty.id) {
-                    const init = initMemberDraftForParty(targetParty);
-                    memberAttendanceDraft = init.draft;
-                    memberNameDraft = init.nameDraft;
-                    renderSelectedPartyPanel(null, res.added[0] || "");
-                }
-                showToast(`Added ${res.added.join(", ")} to ${targetParty.partyLabel}`);
-                return;
-            }
 
             const rawLabel = (document.getElementById("addModalPartyLabel")?.value || "").trim();
             const tableTag = (document.getElementById("addModalTableTag")?.value || "").trim();
@@ -3306,6 +3521,13 @@
                 p.rejectedGuests = (p.rejectedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm);
             } else if (newState === "declined") {
                 decSet.add(p.guests[guestIdx]);
+                const hadRequested = (p.requestedGuests || []).some(r => normalizeSearchText(r) === targetNorm);
+                if (hadRequested) {
+                    const rejSet = new Set(Array.isArray(p.rejectedGuests) ? p.rejectedGuests : []);
+                    if (!Array.from(rejSet).some(rj => normalizeSearchText(rj) === targetNorm)) rejSet.add(p.guests[guestIdx]);
+                    p.rejectedGuests = Array.from(rejSet);
+                    p.requestedGuests = (p.requestedGuests || []).filter(r => normalizeSearchText(r) !== targetNorm);
+                }
             }
 
             p.attendingGuests = Array.from(attSet);
@@ -3319,9 +3541,11 @@
             } else if (p.attendingGuests.length > 0) {
                 p.status = "confirmed";
                 p.pendingClearedAt = "";
+                p.message = sanitizeWishOnlyMessage(p.message);
             } else if (p.declinedGuests.length === p.guests.length && p.guests.length > 0) {
                 p.status = "declined";
                 p.pendingClearedAt = "";
+                p.message = sanitizeWishOnlyMessage(p.message);
             } else {
                 p.status = "pending";
                 p.pendingClearedAt = nowIso;
@@ -3490,6 +3714,7 @@
             renderHostStats();
             renderTableHeadcountSummary();
             renderHostRosterTable();
+            updateBundleActionBarUi();
         }
 
         function openHostLogin() {
@@ -3680,12 +3905,14 @@
             if ((isInitialSyncLoading || isRosterPullInProgress) && !rosterState.length) {
                 tbody.innerHTML = `<tr><td colspan="4" class="py-8 px-4 text-center text-xs font-medium text-[#466185]">Loading guest roster from Google Sheets...</td></tr>`;
                 syncSelectAllHostRowsCheckbox();
+                updateBundleActionBarUi();
                 return;
             }
 
             if (!isInitialSyncLoading && !isRosterPullInProgress && !rosterState.length) {
                 tbody.innerHTML = `<tr><td colspan="4" class="py-8 px-4 text-center text-xs text-[#5C6573]">No guests in sheet yet. Tap <strong>+ Add New</strong> or refresh to load your roster.</td></tr>`;
                 syncSelectAllHostRowsCheckbox();
+                updateBundleActionBarUi();
                 return;
             }
 
@@ -3724,6 +3951,7 @@
             if (!rows.length) {
                 tbody.innerHTML = `<tr><td colspan="4" class="py-6 px-4 text-center text-xs text-[#5C6573]">No matching guests for this filter.</td></tr>`;
                 syncSelectAllHostRowsCheckbox();
+                updateBundleActionBarUi();
                 return;
             }
 
@@ -3824,7 +4052,7 @@
                                     &#8942;
                                 </button>
                                 ${isMenuOpen ? `
-                                    <div class="absolute right-0 top-full mt-1 w-52 rounded-xl bg-white border border-[#1E3250]/15 shadow-xl py-1 z-40 flex flex-col divide-y divide-[#1E3250]/10">
+                                    <div class="host-dropup-menu divide-y divide-[#1E3250]/10">
                                         ${menuItemsHtml}
                                     </div>` : ""}
                             </div>
@@ -3834,6 +4062,7 @@
 
             restoreActiveInlineEditDraft(activeEditDraft);
             syncSelectAllHostRowsCheckbox();
+            updateBundleActionBarUi();
         }
 
         function exportRsvpCsv() {
@@ -3844,7 +4073,7 @@
                 p.status === "confirmed" ? p.attendingGuests.length : 0,
                 getPartyUnclaimedSeatCount(p), getPartyDeclinedSeatCount(p),
                 p.attendingGuests.join("; "), p.declinedGuests.join("; "), (p.requestedGuests || []).join("; "),
-                p.status === "pending" ? "" : (p.message || ""), copiedInviteIds.has(String(p.id)) ? "Yes" : "No"
+                p.status === "pending" ? "" : sanitizeWishOnlyMessage(p.message || ""), copiedInviteIds.has(String(p.id)) ? "Yes" : "No"
             ].map(csvCell).join(","));
 
             const url = URL.createObjectURL(new Blob(["\uFEFF" + [headers.map(csvCell).join(","), ...rows].join("\r\n")], { type: "text/csv;charset=utf-8;" }));

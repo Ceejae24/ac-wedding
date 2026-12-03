@@ -2330,20 +2330,33 @@
         }
 
         function downloadCalendarIcs() {
-            const ics = [
-                "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Adrian & Cristine Wedding//EN", "BEGIN:VEVENT",
-                "DTSTART:20270619T060000Z", "DTEND:20270619T140000Z", "SUMMARY:Adrian & Cristine Wedding",
-                "DESCRIPTION:Wedding Ceremony at Our Lady of Remedios Parish, Malate Church (2:00 PM) followed by Reception at PCA Complex, Plaza Dilao, Canonigo St., Paco, Manila (5:00 PM).",
-                "LOCATION:Our Lady of Remedios Parish, Malate Church, Manila", "END:VEVENT", "END:VCALENDAR"
-            ].join("\r\n");
+            const ceremonyName = venueConfig.ceremonyName || DEFAULT_VENUES.ceremonyName;
+            const receptionName = venueConfig.receptionName || DEFAULT_VENUES.receptionName;
+            const summary = "Adrian & Cristine Wedding";
+            const description = `Wedding Ceremony at ${ceremonyName} (2:00 PM) followed by Reception at ${receptionName} (5:00 PM).`;
+            const location = ceremonyName;
 
-            if (isMessengerOrInAppBrowser()) {
-                const dataUri = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
-                const opened = window.open(dataUri, "_blank", "noopener,noreferrer");
-                if (!opened) window.location.href = dataUri;
+            const ua = navigator.userAgent || "";
+            const isAndroid = /Android/i.test(ua);
+
+            if (isAndroid || isMessengerOrInAppBrowser()) {
+                const gcalUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+                    `&text=${encodeURIComponent(summary)}` +
+                    "&dates=20270619T060000Z%2F20270619T140000Z" +
+                    `&details=${encodeURIComponent(description)}` +
+                    `&location=${encodeURIComponent(location)}`;
+                const opened = window.open(gcalUrl, "_blank", "noopener,noreferrer");
+                if (!opened) window.location.href = gcalUrl;
                 showToast("Added to calendar");
                 return;
             }
+
+            const ics = [
+                "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Adrian & Cristine Wedding//EN", "BEGIN:VEVENT",
+                "DTSTART:20270619T060000Z", "DTEND:20270619T140000Z", `SUMMARY:${summary}`,
+                `DESCRIPTION:${description}`,
+                `LOCATION:${location}`, "END:VEVENT", "END:VCALENDAR"
+            ].join("\r\n");
 
             try {
                 const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
@@ -2898,7 +2911,7 @@
             const isConfirmed = party.status === "confirmed" && party.attendingGuests.length > 0;
             const hasOpenSeats = isConfirmed && unclaimedCount > 0;
             const showRsvpForm = !deadlinePassed && (!isConfirmed || isEditingConfirmedRsvp || hasOpenSeats);
-            const isMultiConfirmed = isConfirmed && Array.isArray(party.guests) && party.guests.length > 1 && !isEditingConfirmedRsvp;
+            const isMultiConfirmed = isConfirmed && Array.isArray(party.guests) && party.guests.length > 1;
             const placeFormAbovePass = !isMultiConfirmed && didSearchMatchOpenGuest(party, searchedNameQuery);
 
             if (activeTicketIndex >= party.attendingGuests.length) activeTicketIndex = 0;
@@ -2980,12 +2993,22 @@
                 : "Are you sure you want to decline this seat?";
             const attendAfterDeclineText = "Are you sure you want to attend after declining?";
 
+            const indexedGuests = party.guests.map((g, idx) => ({ g, idx }));
+            if (isMultiGuestParty && isConfirmed && !isEditingConfirmedRsvp) {
+                indexedGuests.sort((a, b) => {
+                    const aConf = (party.attendingGuests || []).some(att => normalizeSearchText(att) === normalizeSearchText(a.g));
+                    const bConf = (party.attendingGuests || []).some(att => normalizeSearchText(att) === normalizeSearchText(b.g));
+                    if (aConf === bConf) return a.idx - b.idx;
+                    return aConf ? 1 : -1;
+                });
+            }
+
             const rsvpFormHtml = showRsvpForm ? `
                 <div id="editableSeatsSection" class="space-y-3 sm:space-y-3.5 pt-0.5">
                     <div class="space-y-1.5 pt-0.5 text-center">
-                        <p class="text-[9.5px] font-bold tracking-[0.16em] uppercase text-[#466185]">${isEditingConfirmedRsvp ? "Edit Seats / Details" : (hasOpenSeats ? "Open Seat(s) — RSVP On Your Own" : (party.guests.length > 1 ? "Each Person" : "Your Seat"))}</p>
+                        <p class="text-[9.5px] font-bold tracking-[0.16em] uppercase text-[#466185]">${party.guests.length > 1 ? "Each Person" : "Your Seat"}</p>
                         <div class="space-y-1.5">
-                            ${party.guests.map((g, idx) => {
+                            ${indexedGuests.map(({ g, idx }) => {
                                 if (lockedDeclinedSet.has(g)) {
                                     return `
                                         <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#F4EFE6]/65 border border-[#1E3250]/10 select-none">
@@ -3007,12 +3030,13 @@
                                 const isAttend = choice === "attend";
                                 const isOpen = choice === "open";
                                 const isDecline = choice === "decline";
+                                const highlightOpenRow = isMultiConfirmed && !isEditingConfirmedRsvp && isOpen;
                                 const nameFieldHtml = isUnnamedGuestLabel(g)
                                     ? `<input type="text" id="memberNameInput_${idx}" value="${escapeHtml(memberNameDraft[idx] || "")}" oninput="memberNameDraft[${idx}] = this.value; formValidationNotice = '';" placeholder="Type guest name..." class="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[#1E3250]/25 bg-white text-sm text-center text-[#1E3250] placeholder:text-[#5C6573] focus:outline-none focus:border-[#1E3250]">`
                                     : `<span class="block text-xs sm:text-sm font-semibold text-[#1E3250] truncate text-center sm:text-left">${escapeHtml(g)}</span>`;
 
                                 return `
-                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 px-2.5 py-2 rounded-xl bg-[#FBF9F5] border border-[#1E3250]/12">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 px-2.5 py-2 rounded-xl ${highlightOpenRow ? "bg-amber-50/80 border border-amber-300" : "bg-[#FBF9F5] border border-[#1E3250]/12"}">
                                         <div class="flex-1 min-w-0">${nameFieldHtml}</div>
                                         <div class="grid grid-cols-3 gap-1 shrink-0">
                                             <button type="button" onclick="setMemberDraftChoice(${idx}, 'attend')" class="min-h-[34px] px-2 py-1 rounded-lg text-[9px] font-bold tracking-[0.1em] uppercase transition-all whitespace-nowrap cursor-pointer ${isAttend ? "bg-[#1E3250] text-white shadow-2xs" : "bg-white text-[#5C6573] border border-[#1E3250]/15 hover:text-[#1E3250]"}">Attend</button>
@@ -3108,7 +3132,7 @@
             }
 
             const allPartyDeclined = declined.length === updatedGuests.length && updatedGuests.length > 0;
-            if ((allPartyDeclined || (!isMultiGuestParty && hasNewDecline)) && !confirmedDeclineLock) {
+            if ((allPartyDeclined || hasNewDecline) && !confirmedDeclineLock) {
                 formValidationNotice = "";
                 pendingAttendAfterDeclineConfirmPartyId = null;
                 pendingDeclineConfirmPartyId = party.id;
@@ -3343,6 +3367,14 @@
             document.body.removeChild(a);
         }
 
+        function openPassImageInBrowserTab(dataUrl = lastGeneratedPassDataUrl) {
+            if (!dataUrl) return;
+            const opened = window.open(dataUrl, "_blank", "noopener,noreferrer");
+            if (!opened) {
+                window.location.href = dataUrl;
+            }
+        }
+
         async function handleGalleryModalAction() {
             const currentPass = await ensureGallerySlideRendered(galleryActiveSlideIdx);
             if (!currentPass) return;
@@ -3350,8 +3382,9 @@
             const ua = navigator.userAgent || "";
             const isAndroid = /Android/i.test(ua);
             const isMobile = /iPhone|iPad|iPod|Android/i.test(ua);
+            const inApp = isMessengerOrInAppBrowser();
 
-            if ((isAndroid || isMobile || isMessengerOrInAppBrowser()) && navigator.share && currentPass.canvas) {
+            if ((isAndroid || isMobile || inApp) && navigator.share && currentPass.canvas) {
                 try {
                     const blob = await new Promise(r => currentPass.canvas.toBlob(r, "image/png"));
                     const file = blob ? new File([blob], currentPass.filename, { type: "image/png" }) : null;
@@ -3365,7 +3398,11 @@
                 }
             }
 
-            triggerDirectPassFileDownload(currentPass.dataUrl, currentPass.filename);
+            if (isAndroid && inApp) {
+                openPassImageInBrowserTab(currentPass.dataUrl);
+            } else {
+                triggerDirectPassFileDownload(currentPass.dataUrl, currentPass.filename);
+            }
             showToast(`Saved pass for ${currentPass.ticketHolder}`);
         }
 
@@ -3933,13 +3970,17 @@
             const ensure = k => statsMap.get(k) || statsMap.set(k, { key: k, total: 0, filled: 0, open: 0 }).get(k);
             standardOrder.forEach(ensure);
 
-            let totalUnclaimedSeats = 0;
+            let noTableTotal = 0, noTableFilled = 0, noTableOpen = 0;
             rosterState.forEach(p => {
                 const rawTag = String(p.tableTag || "").trim();
                 const seats = p.guests.length, filled = p.status === "confirmed" ? p.attendingGuests.length : 0;
                 const openSeats = Math.max(0, seats - filled - getPartyDeclinedSeatCount(p));
-                totalUnclaimedSeats += openSeats;
-                if (!rawTag) return;
+                if (!rawTag) {
+                    noTableTotal += seats;
+                    noTableFilled += filled;
+                    noTableOpen += openSeats;
+                    return;
+                }
                 const entry = ensure(rawTag);
                 entry.total += seats;
                 entry.filled += filled;
@@ -3949,8 +3990,8 @@
             if (hint) hint.textContent = hostTableFilter ? `Filtered by "${hostTableFilter}" (tap again to clear)` : "Tap a table to filter roster";
 
             const entries = Array.from(statsMap.values()).filter(i => i.total > 0);
-            if (totalUnclaimedSeats > 0) {
-                entries.push({ key: "Unclaimed", total: totalUnclaimedSeats, filled: 0, open: totalUnclaimedSeats });
+            if (noTableTotal > 0) {
+                entries.push({ key: "Unclaimed", total: noTableTotal, filled: noTableFilled, open: noTableOpen });
             }
 
             grid.innerHTML = entries.length ? entries.map(item => {
@@ -4026,12 +4067,13 @@
             rosterState.forEach(p => {
                 const decCount = getPartyDeclinedSeatCount(p);
                 const unclaimedCount = getPartyUnclaimedSeatCount(p);
+                const hasTable = Boolean(String(p.tableTag || "").trim());
                 if (hostStatusFilter === "confirmed" && p.status !== "confirmed") return;
                 if (hostStatusFilter === "pending" && p.status !== "pending") return;
                 if (hostStatusFilter === "followup" && !needsFollowUp(p)) return;
                 if (hostStatusFilter === "declined" && p.status !== "declined" && decCount === 0) return;
                 if (hostTableFilter === "Unclaimed") {
-                    if (unclaimedCount <= 0) return;
+                    if (hasTable) return;
                 } else if (hostTableFilter && String(p.tableTag || "").trim() !== hostTableFilter) {
                     return;
                 }
@@ -4044,7 +4086,6 @@
                 guests.forEach((gName, gIdx) => {
                     const gState = getIndividualGuestState(p, gName);
                     const gRequested = hasGuestRequestedAttend(p, gName);
-                    if (hostTableFilter === "Unclaimed" && gState !== "open" && gState !== "pending") return;
                     if (hostStatusFilter === "confirmed" && gState !== "confirmed") return;
                     if (hostStatusFilter === "pending" && gState !== "pending" && gState !== "open") return;
                     if (hostStatusFilter === "declined" && gState !== "declined") return;

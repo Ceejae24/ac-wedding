@@ -552,27 +552,34 @@
             -webkit-touch-callout: default;
         }
 
-        /* DROPUP ACTION MENU: OVERFLOW ALLOWED FOR DROPUP ONLY, NEVER OVERLAP HEADER */
         .host-roster-scroll-wrap {
             position: relative;
-            z-index: 5;
-            overflow-x: auto;
-            overflow-y: visible;
-            max-height: none;
+            overflow: auto;
+            max-height: 56vh;
             border: 1px solid rgba(30, 50, 80, 0.1);
             border-radius: 12px;
         }
-        .host-dropup-menu {
+
+        .host-roster-thead th {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: #F4EFE6;
+            color: var(--navy);
+            box-shadow: 0 1px 0 rgba(30, 50, 80, 0.12);
+        }
+
+        .host-dropdown-menu {
             position: absolute;
             right: 0;
-            bottom: calc(100% + 6px);
+            top: calc(100% + 4px);
             width: 13.5rem;
             border-radius: 12px;
             background: #FFFFFF;
             border: 1px solid rgba(30, 50, 80, 0.16);
-            box-shadow: 0 18px 40px rgba(15, 23, 38, 0.24);
+            box-shadow: 0 16px 36px rgba(15, 23, 38, 0.22);
             padding: 4px 0;
-            z-index: 60;
+            z-index: 50;
             display: flex;
             flex-direction: column;
         }
@@ -984,7 +991,7 @@
     <!-- PRIVATE HOST CONSOLE MODAL (FULL SCREEN) -->
     <div class="modal-backdrop host-fullscreen-backdrop" id="hostModalBackdrop" onclick="if(event.target.id==='hostModalBackdrop') closeHostModal()">
         <div class="modal-sheet !max-w-none !w-full !h-full !max-h-none !rounded-none flex flex-col" role="dialog" aria-modal="true" aria-labelledby="hostConsoleTitle">
-            <div class="sticky top-0 z-20 bg-[#1E3250] text-white px-5 sm:px-8 py-4 flex items-center justify-between shrink-0">
+            <div class="sticky top-0 z-30 bg-[#1E3250] text-white px-5 sm:px-8 py-4 flex items-center justify-between shrink-0">
                 <div>
                     <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-sky-200">Private Host Console</p>
                     <h2 id="hostConsoleTitle" class="font-serif-editorial text-xl sm:text-2xl font-semibold">Adrian &amp; Cristine &mdash; Guest &amp; Table Manager</h2>
@@ -1108,7 +1115,7 @@
 
                         <div class="host-roster-scroll-wrap">
                             <table class="w-full text-left border-collapse text-xs">
-                                <thead class="bg-[#F4EFE6] text-[#1E3250]">
+                                <thead class="host-roster-thead">
                                     <tr>
                                         <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[10px]">
                                             <div class="flex items-center gap-2.5">
@@ -1404,9 +1411,11 @@
             } else if (p.attendingGuests.length > 0) {
                 p.status = "confirmed";
                 p.pendingClearedAt = "";
+                p.message = sanitizeWishOnlyMessage(p.message);
             } else if (p.declinedGuests.length === p.guests.length && p.guests.length > 0) {
                 p.status = "declined";
                 p.pendingClearedAt = "";
+                p.message = sanitizeWishOnlyMessage(p.message);
             } else {
                 p.status = "pending";
                 p.pendingClearedAt = nowIso;
@@ -1420,7 +1429,7 @@
 
         function runBundleEditStatus() {
             const grouped = getSelectedTargetsGroupedByParty();
-            if (!grouped.length) return showToast("Select at least one guest row");
+            if (!grouped.length) { showToast("Select at least one guest row"); return; }
             const chosenStatus = document.getElementById("hostBundleStatusSelect")?.value || "confirmed";
             const nowIso = new Date().toISOString();
 
@@ -1440,7 +1449,7 @@
 
         function runBundleApprove() {
             const grouped = getSelectedTargetsGroupedByParty();
-            if (!grouped.length) return showToast("Select at least one guest row");
+            if (!grouped.length) { showToast("Select at least one guest row"); return; }
             const nowIso = new Date().toISOString();
 
             grouped.forEach(({ party, indexes }) => {
@@ -1468,7 +1477,7 @@
 
         function runBundleReject() {
             const grouped = getSelectedTargetsGroupedByParty();
-            if (!grouped.length) return showToast("Select at least one guest row");
+            if (!grouped.length) { showToast("Select at least one guest row"); return; }
             const nowIso = new Date().toISOString();
 
             grouped.forEach(({ party, indexes }) => {
@@ -1504,7 +1513,7 @@
 
         function runBundleDelete() {
             const grouped = getSelectedTargetsGroupedByParty();
-            if (!grouped.length) return showToast("Select at least one guest row");
+            if (!grouped.length) { showToast("Select at least one guest row"); return; }
             const totalSelectedGuests = grouped.reduce((acc, item) => acc + item.indexes.length, 0);
             if (!confirm(`Caution: Delete ${totalSelectedGuests} selected ${totalSelectedGuests === 1 ? "guest" : "guests"} across ${grouped.length} ${grouped.length === 1 ? "invite" : "invites"}?`)) return;
 
@@ -1637,6 +1646,28 @@
         function hasRequestToAttend(p) {
             const reqList = Array.isArray(p.requestedGuests) ? p.requestedGuests : [];
             return reqList.length > 0;
+        }
+
+        function getPartyDeclinedSeatCount(p) {
+            if (p.status === "declined") return p.guests.length;
+            const attSet = new Set(p.attendingGuests || []);
+            return (p.declinedGuests || []).filter(g => !attSet.has(g)).length;
+        }
+
+        function getPartyUnclaimedSeatCount(p) {
+            if (p.status === "declined") return 0;
+            const filled = p.status === "confirmed" ? p.attendingGuests.length : 0;
+            return Math.max(0, p.guests.length - filled - getPartyDeclinedSeatCount(p));
+        }
+
+        function getPartyOpenGuests(p) {
+            if (p.status === "declined") return [];
+            const attSet = new Set((p.attendingGuests || []).map(normalizeSearchText));
+            const decSet = new Set((p.declinedGuests || []).map(normalizeSearchText));
+            return (p.guests || []).filter(g => {
+                const n = normalizeSearchText(g);
+                return !attSet.has(n) && !decSet.has(n);
+            });
         }
 
         const hasPartialAttendance = p => {
@@ -1837,28 +1868,6 @@
             });
 
             return Array.from(byKey.values());
-        }
-
-        function getPartyDeclinedSeatCount(p) {
-            if (p.status === "declined") return p.guests.length;
-            const attSet = new Set(p.attendingGuests || []);
-            return (p.declinedGuests || []).filter(g => !attSet.has(g)).length;
-        }
-
-        function getPartyUnclaimedSeatCount(p) {
-            if (p.status === "declined") return 0;
-            const filled = p.status === "confirmed" ? p.attendingGuests.length : 0;
-            return Math.max(0, p.guests.length - filled - getPartyDeclinedSeatCount(p));
-        }
-
-        function getPartyOpenGuests(p) {
-            if (p.status === "declined") return [];
-            const attSet = new Set((p.attendingGuests || []).map(normalizeSearchText));
-            const decSet = new Set((p.declinedGuests || []).map(normalizeSearchText));
-            return (p.guests || []).filter(g => {
-                const n = normalizeSearchText(g);
-                return !attSet.has(n) && !decSet.has(n);
-            });
         }
 
         function getIndividualGuestState(p, guestName) {
@@ -2450,7 +2459,7 @@
 
         function selectPartyForRsvp(partyId, searchedNameQuery = "") {
             const party = rosterState.find(p => p.id === partyId);
-            if (!party) return backToGuestSearch(true);
+            if (!party) { backToGuestSearch(true); return; }
             const matchedIdx = findMatchingTicketIndex(party, searchedNameQuery);
             resetRsvpSelectionState();
             selectedPartyId = partyId;
@@ -2877,7 +2886,7 @@
             }
 
             const isMultiGuestParty = Array.isArray(party.guests) && party.guests.length >= 2;
-            const allDeclining = party.guests.every((_, idx) => memberAttendanceDraft[idx] === "decline");
+            const allDeclining = party.guests.every((g, idx) => lockedDeclinedSet.has(g) || memberAttendanceDraft[idx] === "decline");
             const anyNewDeclining = party.guests.some((g, idx) => !lockedDeclinedSet.has(g) && memberAttendanceDraft[idx] === "decline");
             const draftAttendingCount = party.guests.filter((_, idx) => memberAttendanceDraft[idx] === "attend").length;
             const draftOpenCount = party.guests.filter((g, idx) => !lockedDeclinedSet.has(g) && (memberAttendanceDraft[idx] || "open") === "open").length;
@@ -3007,14 +3016,8 @@
                 return;
             }
 
-            if (isMultiGuestParty && (attending.length === 0 || hasNewDecline) && !confirmedDeclineLock) {
-                formValidationNotice = "";
-                pendingDeclineConfirmPartyId = party.id;
-                renderSelectedPartyPanel(message);
-                return;
-            }
-
-            if (!isMultiGuestParty && attending.length === 0 && hasNewDecline && !confirmedDeclineLock) {
+            const allPartyDeclined = declined.length === updatedGuests.length && updatedGuests.length > 0;
+            if ((allPartyDeclined || (!isMultiGuestParty && hasNewDecline)) && !confirmedDeclineLock) {
                 formValidationNotice = "";
                 pendingDeclineConfirmPartyId = party.id;
                 renderSelectedPartyPanel(message);
@@ -3026,8 +3029,16 @@
             party.declinedGuests = declined;
             party.guestSeats = nextGuestSeats;
             party.message = message;
-            party.status = attending.length > 0 ? "confirmed" : "declined";
-            party.pendingClearedAt = "";
+            if (attending.length > 0) {
+                party.status = "confirmed";
+                party.pendingClearedAt = "";
+            } else if (allPartyDeclined) {
+                party.status = "declined";
+                party.pendingClearedAt = "";
+            } else {
+                party.status = "pending";
+                party.pendingClearedAt = new Date().toISOString();
+            }
             party.updatedAt = new Date().toISOString();
 
             const searchedName = document.getElementById("guestSearchInput")?.value || "";
@@ -3041,7 +3052,7 @@
             runSheetRequest({ action: "upsertParty", party }, null);
             if (hostUnlocked) refreshHostDashboardUi();
             renderSelectedPartyPanel(null, searchedName);
-            showToast(party.status === "confirmed" ? "RSVP saved! Your pass is ready below." : "Decline saved.");
+            showToast(party.status === "confirmed" ? "RSVP saved! Your pass is ready below." : (allPartyDeclined ? "Decline saved." : "Seat update saved."));
         }
 
         /* SEAT PASS GENERATOR (MINIMALIST MAFIA INVITATION - ALL WHITE TEXT) */
@@ -3533,7 +3544,7 @@
             p.attendingGuests = Array.from(attSet);
             p.declinedGuests = Array.from(decSet);
 
-            if (newState === "pending" || (p.attendingGuests.length === 0 && p.declinedGuests.length === 0)) {
+            if (newState === "pending" && p.attendingGuests.length === 0 && p.declinedGuests.length === 0) {
                 p.status = "pending";
                 p.pendingClearedAt = nowIso;
                 p.message = "";
@@ -3549,7 +3560,6 @@
             } else {
                 p.status = "pending";
                 p.pendingClearedAt = nowIso;
-                p.message = "";
                 if (rememberedPartyId === p.id) setRememberedPartyId("");
             }
 
@@ -3697,10 +3707,6 @@
             const searchEl = document.getElementById("hostRosterFilter");
             if (searchEl) searchEl.value = "";
             applyHostFilters({ status: "all", table: "" });
-        }
-
-        function toggleQuickHostFilter(key) {
-            applyHostFilters({ quick: key });
         }
 
         function refreshHostDashboardUi() {
@@ -4052,7 +4058,7 @@
                                     &#8942;
                                 </button>
                                 ${isMenuOpen ? `
-                                    <div class="host-dropup-menu divide-y divide-[#1E3250]/10">
+                                    <div class="host-dropdown-menu divide-y divide-[#1E3250]/10">
                                         ${menuItemsHtml}
                                     </div>` : ""}
                             </div>

@@ -895,7 +895,10 @@
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <p id="gallerySaveHint" class="text-xs text-[#374151] leading-relaxed">Press and hold the pass below, then tap <strong>Save to Photos</strong> to keep it in your gallery.</p>
+            <p id="gallerySaveHint" class="text-xs text-[#374151] leading-relaxed">Tap <strong>Save Image</strong> below to save your pass to your device.</p>
+            <div id="galleryMessengerBanner" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs leading-relaxed text-left">
+                Tap <strong>Save Image</strong> below to open or save your pass directly in your browser.
+            </div>
             <div id="gallerySwipeStage" ontouchstart="handleGalleryTouchStart(event)" ontouchend="handleGalleryTouchEnd(event)">
                 <img id="galleryPreviewImg" src="" alt="AC Reserve Seat Pass" class="w-full rounded-xl border border-[#1E3250]/15 shadow-md">
             </div>
@@ -1252,6 +1255,7 @@
         let gallerySlides = [];
         let galleryActiveSlideIdx = 0;
         let galleryTouchStartX = 0;
+        let uniqueIdSeq = 1;
 
         const isRsvpDeadlinePassed = () => Date.now() > new Date(RSVP_DEADLINE_ISO).getTime();
         const getWebhookUrl = () => (localStorage.getItem(STORAGE_KEYS.WEBHOOK) || "").trim() || DEFAULT_WEBHOOK_URL;
@@ -1262,6 +1266,25 @@
         const getPartySignature = p => `${normalizeSearchText(p.partyLabel)}|${(p.guests || []).map(normalizeSearchText).join(",")}`;
         const needsFollowUp = p => p.status === "pending" || (p.status === "confirmed" && getPartyUnclaimedSeatCount(p) > 0);
         const hasPartyNote = p => Boolean(String(p.message || "").trim());
+
+        function generateUniqueEntryId(seed = "") {
+            uniqueIdSeq += 1;
+            const slug = normalizeSearchText(seed).replace(/\s+/g, "-").slice(0, 12) || "g";
+            return `p-${slug}-${Date.now().toString(36)}-${uniqueIdSeq}`;
+        }
+
+        function ensureUniqueRosterIds(list) {
+            const seen = new Set();
+            return (list || []).map(item => {
+                if (!item) return item;
+                let id = String(item.id || "").trim();
+                if (!id || seen.has(id)) {
+                    id = generateUniqueEntryId(item.partyLabel || (item.guests && item.guests[0]) || "");
+                }
+                seen.add(id);
+                return { ...item, id };
+            });
+        }
 
         function isMessengerOrInAppBrowser() {
             const ua = navigator.userAgent || "";
@@ -1435,7 +1458,7 @@
                 runSheetRequest({ action: "upsertParty", party }, null);
             });
 
-            rosterState = deduplicateRosterArray(rosterState);
+            rosterState = ensureUniqueRosterIds(deduplicateRosterArray(rosterState));
             selectedHostRowKeys.clear();
             saveRosterState();
             updateSmartStatusDockUi();
@@ -1463,7 +1486,7 @@
                 runSheetRequest({ action: "upsertParty", party }, null);
             });
 
-            rosterState = deduplicateRosterArray(rosterState);
+            rosterState = ensureUniqueRosterIds(deduplicateRosterArray(rosterState));
             selectedHostRowKeys.clear();
             saveRosterState();
             updateSmartStatusDockUi();
@@ -1499,7 +1522,7 @@
                 runSheetRequest({ action: "upsertParty", party }, null);
             });
 
-            rosterState = deduplicateRosterArray(rosterState);
+            rosterState = ensureUniqueRosterIds(deduplicateRosterArray(rosterState));
             selectedHostRowKeys.clear();
             saveRosterState();
             updateSmartStatusDockUi();
@@ -1791,10 +1814,13 @@
             const rejectedGuests = status === "pending" ? [] : parseGuestArray(p.rejectedGuests);
             const requestUsedGuests = status === "pending" ? [] : Array.from(new Set([...parseGuestArray(p.requestUsedGuests), ...requestedGuests, ...rejectedGuests]));
             const message = status === "pending" ? "" : sanitizeWishOnlyMessage(p.message || "");
+            const partyLabel = p.partyLabel || formatCombinedPartyLabel(guests, "Invited Guest");
+            const uniqueId = String(p.id || "").trim() || generateUniqueEntryId(partyLabel);
 
             return {
                 ...p,
-                partyLabel: p.partyLabel || formatCombinedPartyLabel(guests, "Invited Guest"),
+                id: uniqueId,
+                partyLabel,
                 tableTag: p.tableTag !== undefined ? p.tableTag : "",
                 group: p.group || "Invited Guest",
                 contact: p.contact || "",
@@ -1864,7 +1890,7 @@
                 }
             });
 
-            return Array.from(byKey.values());
+            return ensureUniqueRosterIds(Array.from(byKey.values()));
         }
 
         function getIndividualGuestState(p, guestName) {
@@ -1948,7 +1974,7 @@
             try {
                 const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROSTER) || "[]");
                 if (Array.isArray(parsed) && parsed.length) {
-                    rosterState = deduplicateRosterArray(parsed);
+                    rosterState = ensureUniqueRosterIds(deduplicateRosterArray(parsed));
                     isInitialSyncLoading = false;
                 }
             } catch (e) {}
@@ -3087,19 +3113,17 @@
             const bannerEl = document.getElementById("galleryMessengerBanner");
             const navRow = document.getElementById("galleryNavRow");
             const counterEl = document.getElementById("gallerySlideCounter");
+            const btnEl = document.getElementById("galleryActionBtn");
             const inApp = isMessengerOrInAppBrowser();
 
             if (previewImg) previewImg.src = item.dataUrl;
             if (titleEl) titleEl.textContent = `AC Reserve • ${item.ticketHolder}`;
             if (bannerEl) bannerEl.classList.toggle("hidden", !inApp);
+            if (btnEl) btnEl.textContent = "Save Image";
             if (hintEl) {
-                if (inApp) {
-                    hintEl.innerHTML = `Long-press the pass image below and tap <strong>Save Image / Save to Photos</strong> (or open in Safari/Chrome).`;
-                } else {
-                    hintEl.innerHTML = gallerySlides.length > 1
-                        ? `Swipe or tap Prev/Next to view each guest pass, then tap <strong>Save Image</strong> or press and hold to save.`
-                        : `Press and hold the pass below, then tap <strong>Save to Photos</strong> to keep it in your gallery.`;
-                }
+                hintEl.innerHTML = gallerySlides.length > 1
+                    ? `Swipe or tap Prev/Next to view each guest pass, then tap <strong>Save Image</strong>.`
+                    : `Tap <strong>Save Image</strong> below to save your pass to your device.`;
             }
             if (navRow) {
                 navRow.classList.toggle("hidden", gallerySlides.length <= 1);
@@ -3242,18 +3266,44 @@
             document.body.removeChild(a);
         }
 
+        function openPassImageInBrowserTab(dataUrl = lastGeneratedPassDataUrl) {
+            if (!dataUrl) return;
+            const opened = window.open(dataUrl, "_blank", "noopener,noreferrer");
+            if (!opened) {
+                triggerDirectPassFileDownload(dataUrl, lastGeneratedPassFilename);
+            }
+        }
+
         async function handleGalleryModalAction() {
             const currentPass = await ensureGallerySlideRendered(galleryActiveSlideIdx);
             if (!currentPass) return;
 
+            const ua = navigator.userAgent || "";
+            const isAndroid = /Android/i.test(ua);
+            const isMobile = /iPhone|iPad|iPod|Android/i.test(ua);
+
             if (isMessengerOrInAppBrowser()) {
-                document.getElementById("galleryMessengerBanner")?.classList.remove("hidden");
-                showToast("Long-press the pass image to save to Photos");
+                if (navigator.canShare && currentPass.canvas) {
+                    try {
+                        const blob = await new Promise(r => currentPass.canvas.toBlob(r, "image/png"));
+                        const file = blob ? new File([blob], currentPass.filename, { type: "image/png" }) : null;
+                        if (file && navigator.canShare({ files: [file] })) {
+                            await navigator.share({ files: [file], title: `AC Reserve — ${currentPass.ticketHolder}` });
+                            showToast(`Saved pass for ${currentPass.ticketHolder}`);
+                            return;
+                        }
+                    } catch (err) {
+                        if (err?.name === "AbortError") return;
+                    }
+                }
+                if (isAndroid) {
+                    openPassImageInBrowserTab(currentPass.dataUrl);
+                } else {
+                    triggerDirectPassFileDownload(currentPass.dataUrl, currentPass.filename);
+                }
+                showToast(`Saved pass for ${currentPass.ticketHolder}`);
                 return;
             }
-
-            const ua = navigator.userAgent || "";
-            const isMobile = /iPhone|iPad|iPod|Android/i.test(ua);
 
             if (isMobile && navigator.canShare) {
                 try {
@@ -3300,7 +3350,7 @@
             galleryActiveSlideIdx = safeIdx;
             const btnEl = document.getElementById("galleryActionBtn");
             const galleryModal = document.getElementById("gallerySaveBackdrop");
-            if (btnEl) btnEl.textContent = inApp ? "How to Save in Messenger" : "Save Image";
+            if (btnEl) btnEl.textContent = "Save Image";
             await syncGallerySlideUi();
             if (galleryModal) {
                 galleryModal.classList.add("open");
@@ -3451,7 +3501,7 @@
             }
 
             const newParty = {
-                id: "p-" + String(Date.now()).slice(-6),
+                id: generateUniqueEntryId(partyLabel),
                 partyLabel,
                 guests,
                 group: "Invited Guest",
@@ -3565,7 +3615,7 @@
             p.updatedAt = nowIso;
 
             editingHostRowKey = null;
-            rosterState = deduplicateRosterArray(rosterState);
+            rosterState = ensureUniqueRosterIds(deduplicateRosterArray(rosterState));
             saveRosterState();
             runSheetRequest({ action: "upsertParty", party: p }, null);
             updateSmartStatusDockUi();
@@ -4089,10 +4139,12 @@
         function copyPartyChatInviteById(partyId) {
             const party = rosterState.find(p => p.id === partyId);
             if (!party) return;
+            if (!party.id) party.id = generateUniqueEntryId(party.partyLabel || (party.guests && party.guests[0]) || "");
+            const uniqueEntryId = String(party.id);
             const base = window.location.href.split("?")[0].split("#")[0];
-            const link = `${base}?invite=${encodeURIComponent(party.id)}&v=${Date.now().toString(36)}`;
+            const link = `${base}?invite=${encodeURIComponent(uniqueEntryId)}`;
             const note = `Hi ${party.partyLabel}! We saved ${party.guests.length} ${party.guests.length === 1 ? "seat" : "seats"} for our wedding on June 19, 2027.\n\nTap here to RSVP by April 19, 2027:\n${link}\n\nReplies after April 19, 2027 may not be accommodated, so we'll assume you can't make it if we haven't heard from you.\n\n— Adrian & Cristine`;
-            copyTextSafe(note, `Copied invite note for ${party.partyLabel}`, party.id);
+            copyTextSafe(note, `Copied unique invite link for ${party.partyLabel}`, uniqueEntryId);
         }
 
         function saveWebhookUrl() {
@@ -4128,7 +4180,7 @@
         }
 
         function pushFullRosterToSheet() {
-            rosterState = deduplicateRosterArray(rosterState);
+            rosterState = ensureUniqueRosterIds(deduplicateRosterArray(rosterState));
             saveRosterState();
             if (hostUnlocked) refreshHostDashboardUi();
             runSheetRequest({ action: "syncAll", roster: rosterState }, "Pushed clean roster to Google Sheets");
@@ -4143,6 +4195,7 @@
             if (recentlyResetToPending && localTime >= sheetTime) {
                 return {
                     ...normalizedSheet,
+                    id: localParty.id || normalizedSheet.id,
                     status: "pending",
                     attendingGuests: [],
                     declinedGuests: [],
@@ -4156,7 +4209,7 @@
                     updatedAt: localParty.updatedAt
                 };
             }
-            return (localTime > sheetTime && Date.now() - localTime < 120000) ? localParty : normalizedSheet;
+            return (localTime > sheetTime && Date.now() - localTime < 120000) ? localParty : { ...normalizedSheet, id: localParty.id || normalizedSheet.id };
         }
 
         function pullLiveGoogleSheetRsvps(manual = false) {
@@ -4207,7 +4260,7 @@
                         if (!incomingIds.has(lp.id) && Date.now() - lpTime < 120000) mergedRoster.unshift(lp);
                     });
 
-                    rosterState = deduplicateRosterArray(mergedRoster);
+                    rosterState = ensureUniqueRosterIds(deduplicateRosterArray(mergedRoster));
                     saveRosterState();
                     updateLastSyncedLabel(new Date());
                     updateSmartStatusDockUi();

@@ -530,6 +530,22 @@
             color: #FFFFFF;
         }
 
+        #gallerySwipeStage {
+            position: relative;
+            -webkit-user-select: auto;
+            user-select: auto;
+            -webkit-touch-callout: default;
+        }
+
+        #galleryPreviewImg {
+            display: block;
+            width: 100%;
+            pointer-events: auto;
+            -webkit-user-select: auto;
+            user-select: auto;
+            -webkit-touch-callout: default;
+        }
+
         .request-attend-btn {
             display: inline-flex;
             align-items: center;
@@ -856,7 +872,10 @@
                 </button>
             </div>
             <p id="gallerySaveHint" class="text-xs text-[#374151] leading-relaxed">Press and hold the pass below, then tap <strong>Save to Photos</strong> to keep it in your gallery.</p>
-            <div id="gallerySwipeStage" class="relative select-none" ontouchstart="handleGalleryTouchStart(event)" ontouchend="handleGalleryTouchEnd(event)">
+            <div id="galleryMessengerBanner" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs leading-relaxed text-left">
+                <strong>Messenger Browser Tip:</strong> Direct image downloads and share sheets can be blocked inside Messenger. <strong>Press and hold</strong> the pass image below to save it to Photos, or tap the <strong>&#8942; / &#8230;</strong> menu and open in <strong>Safari or Chrome</strong>.
+            </div>
+            <div id="gallerySwipeStage" ontouchstart="handleGalleryTouchStart(event)" ontouchend="handleGalleryTouchEnd(event)">
                 <img id="galleryPreviewImg" src="" alt="AC Reserve Seat Pass" class="w-full rounded-xl border border-[#1E3250]/15 shadow-md">
             </div>
             <div id="galleryNavRow" class="hidden items-center justify-between gap-2">
@@ -972,6 +991,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <h4 class="text-xs font-bold tracking-[0.16em] uppercase text-[#1E3250]">Guest Roster &amp; Table Seating</h4>
                             <div class="flex flex-wrap gap-2">
+                                <button type="button" id="rosterRefreshBtn" onclick="pullLiveGoogleSheetRsvps(true)" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#1E3250] border border-sky-200 text-[10px] font-bold tracking-[0.14em] uppercase transition-colors cursor-pointer">Refresh</button>
                                 <button type="button" onclick="openAddPartyModal()" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold tracking-[0.14em] uppercase transition-colors cursor-pointer">+ Add New</button>
                                 <button type="button" id="resetHostFiltersBtn" onclick="resetAllHostFilters()" class="hidden min-h-[38px] px-3 py-2 rounded-xl bg-sky-50 text-[#1E3250] border border-sky-200 text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-sky-100 transition-colors cursor-pointer">Reset Filters</button>
                                 <button type="button" onclick="exportRsvpCsv()" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#F4EFE6] text-[#1E3250] text-[10px] font-bold tracking-[0.14em] uppercase hover:bg-[#1E3250] hover:text-white transition-colors cursor-pointer">Export CSV</button>
@@ -1113,6 +1133,7 @@
         let rosterState = [];
         let copiedInviteIds = new Set();
         let isInitialSyncLoading = true;
+        let isRosterPullInProgress = false;
         let currentModalTab = "search";
         let selectedPartyId = null;
         let activeTicketIndex = 0;
@@ -1155,6 +1176,18 @@
         const getPartySignature = p => `${normalizeSearchText(p.partyLabel)}|${(p.guests || []).map(normalizeSearchText).join(",")}`;
         const needsFollowUp = p => p.status === "pending" || (p.status === "confirmed" && getPartyUnclaimedSeatCount(p) > 0);
         const hasPartyNote = p => Boolean(String(p.message || "").trim());
+
+        function isMessengerOrInAppBrowser() {
+            const ua = navigator.userAgent || "";
+            return /FBAN|FBAV|FB_IAB|Instagram|Messenger|Viber|Line|KAKAOTALK|Snapchat|TikTok|WebView/i.test(ua);
+        }
+
+        function updateRosterRefreshButtonUi() {
+            const btn = document.getElementById("rosterRefreshBtn");
+            if (!btn) return;
+            btn.disabled = isRosterPullInProgress;
+            btn.textContent = isRosterPullInProgress ? "Refreshing..." : "Refresh";
+        }
 
         function formatCombinedPartyLabel(guestNames, fallback = "") {
             const cleaned = (guestNames || []).map(s => String(s || "").trim()).filter(Boolean);
@@ -1921,11 +1954,20 @@
             const normQuery = normalizeSearchText(rawQuery);
             clearBtn?.classList.toggle("hidden", !rawQuery.length);
 
-            if (isInitialSyncLoading && !rosterState.length) {
+            if ((isInitialSyncLoading || isRosterPullInProgress) && !rosterState.length) {
                 resultsBox.innerHTML = `
                     <div class="text-center py-5 px-3 rounded-2xl bg-[#FBF9F5] border border-dashed border-[#1E3250]/15">
                         <p class="font-serif-editorial italic text-xl sm:text-2xl text-[#1E3250]">Syncing guest list...</p>
-                        <p class="text-[9.5px] sm:text-[10px] font-semibold tracking-[0.14em] uppercase text-[#466185] mt-0.5">Connecting to database</p>
+                        <p class="text-[9.5px] sm:text-[10px] font-semibold tracking-[0.14em] uppercase text-[#466185] mt-0.5">Loading seats from Google Sheets</p>
+                    </div>`;
+                return;
+            }
+
+            if (!isInitialSyncLoading && !isRosterPullInProgress && !rosterState.length) {
+                resultsBox.innerHTML = `
+                    <div class="text-center py-5 px-3 rounded-2xl bg-[#FBF9F5] border border-dashed border-[#1E3250]/15">
+                        <p class="font-serif-editorial italic text-xl sm:text-2xl text-[#1E3250]">No guests in sheet yet</p>
+                        <p class="text-xs text-[#5C6573] mt-0.5">Guest seats will appear here once added to the roster.</p>
                     </div>`;
                 return;
             }
@@ -2675,15 +2717,22 @@
             const previewImg = document.getElementById("galleryPreviewImg");
             const titleEl = document.getElementById("gallerySaveTitle");
             const hintEl = document.getElementById("gallerySaveHint");
+            const bannerEl = document.getElementById("galleryMessengerBanner");
             const navRow = document.getElementById("galleryNavRow");
             const counterEl = document.getElementById("gallerySlideCounter");
+            const inApp = isMessengerOrInAppBrowser();
 
             if (previewImg) previewImg.src = item.dataUrl;
             if (titleEl) titleEl.textContent = `AC Reserve • ${item.ticketHolder}`;
+            if (bannerEl) bannerEl.classList.toggle("hidden", !inApp);
             if (hintEl) {
-                hintEl.innerHTML = gallerySlides.length > 1
-                    ? `Swipe or tap Prev/Next to view each guest pass, then tap <strong>Save Image</strong> or press and hold to save.`
-                    : `Press and hold the pass below, then tap <strong>Save to Photos</strong> to keep it in your gallery.`;
+                if (inApp) {
+                    hintEl.innerHTML = `Long-press the pass image below and tap <strong>Save Image / Save to Photos</strong> (or open in Safari/Chrome).`;
+                } else {
+                    hintEl.innerHTML = gallerySlides.length > 1
+                        ? `Swipe or tap Prev/Next to view each guest pass, then tap <strong>Save Image</strong> or press and hold to save.`
+                        : `Press and hold the pass below, then tap <strong>Save to Photos</strong> to keep it in your gallery.`;
+                }
             }
             if (navRow) {
                 navRow.classList.toggle("hidden", gallerySlides.length <= 1);
@@ -2828,11 +2877,17 @@
         async function handleGalleryModalAction() {
             const currentPass = await ensureGallerySlideRendered(galleryActiveSlideIdx);
             if (!currentPass) return;
+
+            if (isMessengerOrInAppBrowser()) {
+                document.getElementById("galleryMessengerBanner")?.classList.remove("hidden");
+                showToast("Long-press the pass image to save to Photos");
+                return;
+            }
+
             const ua = navigator.userAgent || "";
-            const isInApp = /FBAN|FBAV|Instagram|Messenger|Viber|Line/i.test(ua);
             const isMobile = /iPhone|iPad|iPod|Android/i.test(ua);
 
-            if (isMobile && !isInApp && navigator.canShare) {
+            if (isMobile && navigator.canShare) {
                 try {
                     const blob = await new Promise(r => currentPass.canvas.toBlob(r, "image/png"));
                     const file = blob ? new File([blob], currentPass.filename, { type: "image/png" }) : null;
@@ -2857,11 +2912,11 @@
             lastGeneratedPassDataUrl = selectedPass.dataUrl;
             lastGeneratedPassFilename = selectedPass.filename;
 
+            const inApp = isMessengerOrInAppBrowser();
             const ua = navigator.userAgent || "";
-            const isInApp = /FBAN|FBAV|Instagram|Messenger|Viber|Line/i.test(ua);
             const isMobile = /iPhone|iPad|iPod|Android/i.test(ua);
 
-            if (!isMobile && !isInApp && party.attendingGuests.length === 1) {
+            if (!isMobile && !inApp && party.attendingGuests.length === 1) {
                 triggerDirectPassFileDownload(selectedPass.dataUrl, selectedPass.filename);
                 showToast(`Saved pass for ${selectedPass.ticketHolder}`);
                 return;
@@ -2877,7 +2932,7 @@
             galleryActiveSlideIdx = safeIdx;
             const btnEl = document.getElementById("galleryActionBtn");
             const galleryModal = document.getElementById("gallerySaveBackdrop");
-            if (btnEl) btnEl.textContent = "Save Image";
+            if (btnEl) btnEl.textContent = inApp ? "How to Save in Messenger" : "Save Image";
             await syncGallerySlideUi();
             if (galleryModal) {
                 galleryModal.classList.add("open");
@@ -3033,7 +3088,12 @@
             p.attendingGuests = Array.from(attSet);
             p.declinedGuests = Array.from(decSet);
 
-            if (p.attendingGuests.length > 0) {
+            if (newState === "pending" || (p.attendingGuests.length === 0 && p.declinedGuests.length === 0)) {
+                p.status = "pending";
+                p.pendingClearedAt = nowIso;
+                p.message = "";
+                if (rememberedPartyId === p.id) setRememberedPartyId("");
+            } else if (p.attendingGuests.length > 0) {
                 p.status = "confirmed";
                 p.pendingClearedAt = "";
             } else if (p.declinedGuests.length === p.guests.length && p.guests.length > 0) {
@@ -3042,6 +3102,7 @@
             } else {
                 p.status = "pending";
                 p.pendingClearedAt = nowIso;
+                p.message = "";
                 if (rememberedPartyId === p.id) setRememberedPartyId("");
             }
 
@@ -3059,7 +3120,7 @@
                 const init = initMemberDraftForParty(p);
                 memberAttendanceDraft = init.draft;
                 memberNameDraft = init.nameDraft;
-                renderSelectedPartyPanel(null, p.guests[guestIdx] || "");
+                renderSelectedPartyPanel(p.status === "pending" ? "" : null, p.guests[guestIdx] || "");
             }
             showToast(`Updated ${p.guests[guestIdx]}`);
         }
@@ -3067,12 +3128,12 @@
         function removeSingleGuestFromParty(partyId, guestIdx) {
             openActionMenuRowKey = null;
             const p = rosterState.find(i => i.id === partyId);
-            if (!p) return;
+            if (!p || !Array.isArray(p.guests) || p.guests.length === 0) return;
             const guestName = p.guests[guestIdx] || "this guest";
 
             if (p.guests.length <= 1) {
                 const deleteWhole = confirm(
-                    `Caution: "${guestName}" is the only guest in "${p.partyLabel}". Removing this guest will delete the entire invite. Continue?`
+                    `Caution: "${guestName}" is the last remaining guest in "${p.partyLabel}". Deleting this guest removes the entire invite so no empty party remains. Delete entire invite now?`
                 );
                 if (deleteWhole) deleteEntireParty(partyId);
                 return;
@@ -3084,8 +3145,11 @@
             );
             if (!ok) return;
 
+            const nextGuests = p.guests.filter((_, idx) => idx !== guestIdx);
+            if (!nextGuests.length) return;
+
             const targetNorm = normalizeSearchText(guestName);
-            p.guests = p.guests.filter((_, idx) => idx !== guestIdx);
+            p.guests = nextGuests;
             p.attendingGuests = (p.attendingGuests || []).filter(g => normalizeSearchText(g) !== targetNorm);
             p.declinedGuests = (p.declinedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm);
             p.requestedGuests = (p.requestedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm);
@@ -3137,8 +3201,9 @@
             const badge = document.getElementById("hostSyncStatusBadge");
             if (!badge) return;
             const base = "px-2.5 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase ";
-            if (pendingSheetSyncCount > 0) {
-                badge.textContent = `Sync Check: Syncing (${pendingSheetSyncCount})`;
+            if (pendingSheetSyncCount > 0 || isRosterPullInProgress) {
+                const countLabel = pendingSheetSyncCount > 0 ? ` (${pendingSheetSyncCount})` : "";
+                badge.textContent = `Sync Check: Syncing${countLabel}`;
                 badge.className = base + "bg-amber-100 text-amber-900";
             } else if (!lastSheetSyncOk) {
                 badge.textContent = "Sync Check: Retry Needed";
@@ -3246,6 +3311,7 @@
             setVal("musicYouTubeUrlInput", customMusicYouTubeId ? `https://www.youtube.com/watch?v=${customMusicYouTubeId}` : "");
 
             lastSyncedAt ? updateLastSyncedLabel(lastSyncedAt) : renderSyncStatusBadge();
+            updateRosterRefreshButtonUi();
             refreshHostDashboardUi();
             switchHostTab(hostActiveTab);
             pullLiveGoogleSheetRsvps(false);
@@ -3347,15 +3413,56 @@
                             <strong class="${sel ? "text-emerald-200" : "text-emerald-700"}">${item.filled} filled</strong> &bull; <span class="${sel ? "text-amber-200" : "text-amber-700"}">${item.open} open</span>
                         </p>
                     </button>`;
-            }).join("") : `<p class="col-span-full text-xs text-[#5C6573]">No table assignments loaded yet.</p>`;
+            }).join("") : `<p class="col-span-full text-xs text-[#5C6573]">${(isInitialSyncLoading || isRosterPullInProgress) ? "Loading table headcounts..." : "No table assignments loaded yet."}</p>`;
+        }
+
+        function captureActiveInlineEditDraft() {
+            if (!editingHostRowKey) return null;
+            const parts = editingHostRowKey.split("::");
+            const pId = parts[0] || "";
+            const gIdx = Number(parts[1]);
+            if (!pId || Number.isNaN(gIdx)) return null;
+            const guestEl = document.getElementById(`editSingleGuest_${pId}_${gIdx}`);
+            const tableEl = document.getElementById(`editSingleTable_${pId}_${gIdx}`);
+            const statusEl = document.getElementById(`editSingleStatus_${pId}_${gIdx}`);
+            if (!guestEl && !tableEl && !statusEl) return null;
+            return {
+                rowKey: editingHostRowKey,
+                partyId: pId,
+                guestIdx: gIdx,
+                guestValue: guestEl ? guestEl.value : null,
+                tableValue: tableEl ? tableEl.value : null,
+                statusValue: statusEl ? statusEl.value : null
+            };
+        }
+
+        function restoreActiveInlineEditDraft(draft) {
+            if (!draft) return;
+            const guestEl = document.getElementById(`editSingleGuest_${draft.partyId}_${draft.guestIdx}`);
+            const tableEl = document.getElementById(`editSingleTable_${draft.partyId}_${draft.guestIdx}`);
+            const statusEl = document.getElementById(`editSingleStatus_${draft.partyId}_${draft.guestIdx}`);
+            if (guestEl && draft.guestValue !== null) guestEl.value = draft.guestValue;
+            if (tableEl && draft.tableValue !== null) tableEl.value = draft.tableValue;
+            if (statusEl && draft.statusValue !== null) statusEl.value = draft.statusValue;
         }
 
         function renderHostRosterTable() {
+            const activeEditDraft = captureActiveInlineEditDraft();
             const searchVal = (document.getElementById("hostRosterFilter")?.value || "").trim();
             document.getElementById("resetHostFiltersBtn")?.classList.toggle("hidden", hostStatusFilter === "all" && !hostTableFilter && !hostQuickFilter && !searchVal);
 
             const tbody = document.getElementById("hostRosterTbody");
             if (!tbody) return;
+
+            if ((isInitialSyncLoading || isRosterPullInProgress) && !rosterState.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-8 px-4 text-center text-xs font-medium text-[#466185]">Loading guest roster from Google Sheets...</td></tr>`;
+                return;
+            }
+
+            if (!isInitialSyncLoading && !isRosterPullInProgress && !rosterState.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-8 px-4 text-center text-xs text-[#5C6573]">No guests in sheet yet. Tap <strong>+ Add New</strong> or <strong>Refresh</strong> to load your roster.</td></tr>`;
+                return;
+            }
 
             const q = normalizeSearchText(searchVal);
             const rows = [];
@@ -3485,6 +3592,8 @@
                         </td>
                     </tr>`;
             }).join("");
+
+            restoreActiveInlineEditDraft(activeEditDraft);
         }
 
         function exportRsvpCsv() {
@@ -3609,22 +3718,39 @@
 
         function pullLiveGoogleSheetRsvps(manual = false) {
             const url = getWebhookUrl();
-            if (!url) { isInitialSyncLoading = false; return; }
+            if (!url) {
+                isInitialSyncLoading = false;
+                isRosterPullInProgress = false;
+                updateRosterRefreshButtonUi();
+                renderSyncStatusBadge();
+                if (currentModalTab === "search" && !selectedPartyId) renderGuestSearchResults();
+                if (hostUnlocked) refreshHostDashboardUi();
+                return;
+            }
             lastAutoPullTimestamp = Date.now();
+            isRosterPullInProgress = true;
             pendingSheetSyncCount += 1;
+            updateRosterRefreshButtonUi();
             renderSyncStatusBadge();
+            if (!rosterState.length) {
+                if (currentModalTab === "search" && !selectedPartyId) renderGuestSearchResults();
+                if (hostUnlocked) refreshHostDashboardUi();
+            }
 
             fetch(`${url}?action=getRoster&t=${Date.now()}`, { cache: "no-store" })
                 .then(res => res.json())
                 .then(data => {
                     const rows = Array.isArray(data) ? data : (Array.isArray(data?.roster) ? data.roster : null);
+                    isRosterPullInProgress = false;
                     pendingSheetSyncCount = Math.max(0, pendingSheetSyncCount - 1);
                     lastSheetSyncOk = true;
                     isInitialSyncLoading = false;
+                    updateRosterRefreshButtonUi();
 
                     if (!rows || !rows.length) {
                         updateLastSyncedLabel(new Date());
                         if (currentModalTab === "search" && !selectedPartyId) renderGuestSearchResults();
+                        if (hostUnlocked) refreshHostDashboardUi();
                         if (manual) showToast("Connected (no rows yet)");
                         return;
                     }
@@ -3665,11 +3791,14 @@
                     if (manual) showToast("Synced & deduplicated from Sheet");
                 })
                 .catch(() => {
+                    isRosterPullInProgress = false;
                     pendingSheetSyncCount = Math.max(0, pendingSheetSyncCount - 1);
                     lastSheetSyncOk = false;
                     isInitialSyncLoading = false;
+                    updateRosterRefreshButtonUi();
                     renderSyncStatusBadge();
                     if (currentModalTab === "search" && !selectedPartyId) renderGuestSearchResults();
+                    if (hostUnlocked) refreshHostDashboardUi();
                     if (manual) showToast("Could not pull from Sheet");
                 });
         }

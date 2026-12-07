@@ -3380,7 +3380,14 @@
             const confirmedBelowRowsHtml = [];
 
             indexedGuests.forEach(({ g, idx }) => {
-                if (isChildGuest(party, g)) return;
+                if (isChildGuest(party, g)) {
+                    activeSeatRowsHtml.push(`
+                        <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#F4EFE6]/65 border border-[#1E3250]/10 select-none">
+                            <span class="text-xs font-medium text-[#5C6573] truncate text-center sm:text-left">${escapeHtml(g)}</span>
+                            <span class="px-2 py-1 rounded-lg bg-[#1E3250]/10 text-[#1E3250] text-[9px] font-bold tracking-[0.1em] uppercase whitespace-nowrap">Child (&lt;18)</span>
+                        </div>`);
+                    return;
+                }
                 if (lockedDeclinedSet.has(g)) {
                     activeSeatRowsHtml.push(`
                         <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#F4EFE6]/65 border border-[#1E3250]/10 select-none">

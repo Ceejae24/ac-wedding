@@ -975,10 +975,10 @@
                     <input type="text" id="addModalTableTag" placeholder="e.g. VIP 1, Table 3" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-white text-xs text-[#1E3250]">
                 </div>
                 <div class="min-w-0">
-                    <label for="addModalPlanSelect" class="block text-[9.5px] font-bold tracking-[0.15em] uppercase text-[#5C6573] mb-1 whitespace-nowrap">PLAN (150 PAX CAP)</label>
+                    <label for="addModalPlanSelect" class="block text-[9.5px] font-bold tracking-[0.15em] uppercase text-[#5C6573] mb-1 whitespace-nowrap">PLAN (A:150 / B:50)</label>
                     <select id="addModalPlanSelect" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#1E3250]/20 bg-white text-xs text-[#1E3250]">
-                        <option value="Plan A">Plan A</option>
-                        <option value="Plan B">Plan B</option>
+                        <option value="Plan A">Plan A (Max 150)</option>
+                        <option value="Plan B">Plan B (Max 50)</option>
                     </select>
                 </div>
             </div>
@@ -1220,7 +1220,8 @@
         const HOST_PASSCODE = "06202016";
         const WEDDING_DATE_ISO = "2027-06-19T14:00:00+08:00";
         const RSVP_DEADLINE_ISO = "2027-04-19T23:59:59+08:00";
-        const MAX_PAX_CAP = 150;
+        const PLAN_SEAT_CAPS = { "Plan A": 150, "Plan B": 50 };
+        const MAX_PAX_CAP = PLAN_SEAT_CAPS["Plan A"];
         const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyC9BI_RsSBPtatfFjSMJx7-5Kh3_zBbU4JI1EBW-A00YhsQJaqHvIkQ8antf2U_s1C/exec";
 
         const DEFAULT_VENUES = {
@@ -1288,6 +1289,44 @@
             return cleaned === "plan b" || cleaned === "b" ? "Plan B" : "Plan A";
         }
 
+        function getPlanCap(planName) {
+            const normPlan = normalizePlanTag(planName);
+            return PLAN_SEAT_CAPS[normPlan] ?? 150;
+        }
+
+        function getPartyActiveSeatsOnPlan(party, planName = null) {
+            if (!party) return 0;
+            const targetPlan = normalizePlanTag(planName || party.planTag);
+            if (normalizePlanTag(party.planTag) !== targetPlan) return 0;
+            if (party.status === "declined") return 0;
+            const countable = getCountableGuests(party);
+            const decNorms = new Set((party.declinedGuests || []).map(normalizeSearchText));
+            return countable.filter(g => !decNorms.has(normalizeSearchText(g))).length;
+        }
+
+        function getActivePlanSeats(planName, excludePartyId = null) {
+            const targetPlan = normalizePlanTag(planName);
+            return rosterState.reduce((sum, p) => {
+                if (excludePartyId && String(p.id) === String(excludePartyId)) return sum;
+                return sum + getPartyActiveSeatsOnPlan(p, targetPlan);
+            }, 0);
+        }
+
+        function canAllocatePlanSeats(planName, additionalSeats, excludePartyId = null) {
+            const targetPlan = normalizePlanTag(planName);
+            const cap = getPlanCap(targetPlan);
+            const currentUsed = getActivePlanSeats(targetPlan, excludePartyId);
+            const needed = Math.max(0, Number(additionalSeats) || 0);
+            if (currentUsed + needed > cap) {
+                const available = Math.max(0, cap - currentUsed);
+                return {
+                    ok: false,
+                    message: `${targetPlan} cap is ${cap} (${currentUsed}/${cap} active seats used; ${available} left)`
+                };
+            }
+            return { ok: true, message: "" };
+        }
+
         function isChildGuest(party, guestName) {
             const target = normalizeSearchText(guestName);
             if (!target) return false;
@@ -1338,14 +1377,19 @@
             const currentChild = Array.isArray(p.childGuests) ? p.childGuests : [];
             const alreadyChild = currentChild.some(c => normalizeSearchText(c) === targetNorm);
 
-            if (alreadyChild) {
-                p.childGuests = currentChild.filter(c => normalizeSearchText(c) !== targetNorm);
-            } else {
+            if (!alreadyChild) {
                 p.childGuests = [...currentChild, matchedGuest];
                 p.attendingGuests = (p.attendingGuests || []).filter(g => normalizeSearchText(g) !== targetNorm);
                 p.declinedGuests = (p.declinedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm);
                 p.requestedGuests = (p.requestedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm);
                 p.rejectedGuests = (p.rejectedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm);
+            } else {
+                const isActiveSeat = p.status !== "declined" && !(p.declinedGuests || []).some(d => normalizeSearchText(d) === targetNorm);
+                if (isActiveSeat) {
+                    const capCheck = canAllocatePlanSeats(p.planTag, 1, p.id);
+                    if (!capCheck.ok) { showToast(capCheck.message); return; }
+                }
+                p.childGuests = currentChild.filter(c => normalizeSearchText(c) !== targetNorm);
             }
 
             const countable = getCountableGuests(p);
@@ -1358,7 +1402,7 @@
             else if (countable.length > 0 && countableDec.length === countable.length) p.status = "declined";
             else p.status = "pending";
 
-            p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, p.guestSeats);
+            p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, p.guestSeats, p.childGuests);
             p.attendRequestSent = (p.requestedGuests || []).length > 0;
             p.updatedAt = new Date().toISOString();
 
@@ -1553,7 +1597,7 @@
                 if (rememberedPartyId === p.id) setRememberedPartyId("");
             }
 
-            p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, p.guestSeats);
+            p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, p.guestSeats, p.childGuests);
             p.attendRequestSent = (p.requestedGuests || []).length > 0;
             p.updatedAt = nowIso;
         }
@@ -1563,6 +1607,28 @@
             if (!grouped.length) { showToast("Select at least one guest row"); return; }
             const chosenStatus = document.getElementById("hostBundleStatusSelect")?.value || "confirmed";
             const nowIso = new Date().toISOString();
+
+            if (chosenStatus === "confirmed" || chosenStatus === "pending") {
+                const addedByPlan = { "Plan A": 0, "Plan B": 0 };
+                grouped.forEach(({ party, indexes }) => {
+                    const plan = normalizePlanTag(party.planTag);
+                    const prevActive = getPartyActiveSeatsOnPlan(party, plan);
+                    const clone = {
+                        ...party,
+                        attendingGuests: [...(party.attendingGuests || [])],
+                        declinedGuests: [...(party.declinedGuests || [])],
+                        requestedGuests: [...(party.requestedGuests || [])],
+                        rejectedGuests: [...(party.rejectedGuests || [])]
+                    };
+                    applyStatusToPartyGuestIndexes(clone, indexes, chosenStatus, nowIso);
+                    const nextActive = getPartyActiveSeatsOnPlan(clone, plan);
+                    addedByPlan[plan] += Math.max(0, nextActive - prevActive);
+                });
+                for (const planKey of ["Plan A", "Plan B"]) {
+                    const check = canAllocatePlanSeats(planKey, addedByPlan[planKey]);
+                    if (!check.ok) { showToast(check.message); return; }
+                }
+            }
 
             grouped.forEach(({ party, indexes }) => {
                 applyStatusToPartyGuestIndexes(party, indexes, chosenStatus, nowIso);
@@ -1582,6 +1648,26 @@
             const grouped = getSelectedTargetsGroupedByParty();
             if (!grouped.length) { showToast("Select at least one guest row"); return; }
             const nowIso = new Date().toISOString();
+
+            const addedByPlan = { "Plan A": 0, "Plan B": 0 };
+            grouped.forEach(({ party, indexes }) => {
+                const plan = normalizePlanTag(party.planTag);
+                const prevActive = getPartyActiveSeatsOnPlan(party, plan);
+                const clone = {
+                    ...party,
+                    attendingGuests: [...(party.attendingGuests || [])],
+                    declinedGuests: [...(party.declinedGuests || [])],
+                    requestedGuests: [...(party.requestedGuests || [])],
+                    rejectedGuests: [...(party.rejectedGuests || [])]
+                };
+                applyStatusToPartyGuestIndexes(clone, indexes, "confirmed", nowIso);
+                const nextActive = getPartyActiveSeatsOnPlan(clone, plan);
+                addedByPlan[plan] += Math.max(0, nextActive - prevActive);
+            });
+            for (const planKey of ["Plan A", "Plan B"]) {
+                const check = canAllocatePlanSeats(planKey, addedByPlan[planKey]);
+                if (!check.ok) { showToast(check.message); return; }
+            }
 
             grouped.forEach(({ party, indexes }) => {
                 const selectedNames = indexes.map(i => party.guests[i]).filter(Boolean);
@@ -1673,7 +1759,7 @@
                 else if (countable.length > 0 && party.declinedGuests.length === countable.length) party.status = "declined";
                 else party.status = "pending";
 
-                party.guestSeats = buildGuestSeatsMap(party.guests, party.status, party.attendingGuests, party.declinedGuests, []);
+                party.guestSeats = buildGuestSeatsMap(party.guests, party.status, party.attendingGuests, party.declinedGuests, [], party.childGuests);
                 party.attendRequestSent = (party.requestedGuests || []).length > 0;
                 party.updatedAt = nowIso;
                 runSheetRequest({ action: "upsertParty", party }, null);
@@ -3283,7 +3369,7 @@
                 }
             });
 
-            if (attending.length > 0 && updatedGuests.some((name, idx) => !isChildGuest(party, name) && memberAttendanceDraft[idx] === "attend" && isUnnamedGuestLabel(name))) {
+            if (attending.length > 0 && updatedGuests.some((name, idx) => !updatedChildGuests.some(cg => normalizeSearchText(cg) === normalizeSearchText(name)) && memberAttendanceDraft[idx] === "attend" && isUnnamedGuestLabel(name))) {
                 formValidationNotice = "Please type the attending guest's name before saving.";
                 renderSelectedPartyPanel(message);
                 return;
@@ -3678,6 +3764,13 @@
             const newGuestName = (document.getElementById("addExistingGuestNameInput")?.value || "").trim();
             if (!newGuestName) { showToast("Enter a guest name"); return; }
 
+            const parsedPreview = parseGuestInputsWithChildTag(newGuestName.split(","));
+            const addedCountable = parsedPreview.guests.filter(g => !parsedPreview.childGuests.some(cg => normalizeSearchText(cg) === normalizeSearchText(g))).length;
+            if (p.status !== "declined" && addedCountable > 0) {
+                const capCheck = canAllocatePlanSeats(p.planTag, addedCountable, p.id);
+                if (!capCheck.ok) { showToast(capCheck.message); return; }
+            }
+
             const result = appendGuestsToPartyRecord(p, newGuestName.split(","));
             if (result.duplicate) { showToast(`${result.duplicate} is already in this invite`); return; }
             if (!result.added.length) { showToast("Enter a guest name"); return; }
@@ -3765,6 +3858,10 @@
                 return;
             }
 
+            const countableCount = guests.filter(g => !childGuests.some(cg => normalizeSearchText(cg) === normalizeSearchText(g))).length;
+            const capCheck = canAllocatePlanSeats(planTag, countableCount);
+            if (!capCheck.ok) { showToast(capCheck.message); return; }
+
             const newParty = {
                 id: generateUniqueEntryId(partyLabel),
                 partyLabel,
@@ -3826,6 +3923,69 @@
             const oldNorm = normalizeSearchText(oldName);
             const newNorm = normalizeSearchText(newName);
 
+            const clone = {
+                ...p,
+                planTag: newPlan,
+                guests: [...p.guests],
+                childGuests: [...(p.childGuests || [])],
+                attendingGuests: [...(p.attendingGuests || [])],
+                declinedGuests: [...(p.declinedGuests || [])],
+                requestedGuests: [...(p.requestedGuests || [])],
+                rejectedGuests: [...(p.rejectedGuests || [])],
+                requestUsedGuests: [...(p.requestUsedGuests || [])]
+            };
+
+            if (newName && newNorm !== oldNorm) {
+                clone.guests[guestIdx] = newName;
+                clone.attendingGuests = remapSingleGuestName(clone.attendingGuests, oldName, newName);
+                clone.declinedGuests = remapSingleGuestName(clone.declinedGuests, oldName, newName);
+                clone.requestedGuests = remapSingleGuestName(clone.requestedGuests, oldName, newName);
+                clone.rejectedGuests = remapSingleGuestName(clone.rejectedGuests, oldName, newName);
+                clone.requestUsedGuests = remapSingleGuestName(clone.requestUsedGuests, oldName, newName);
+                clone.childGuests = remapSingleGuestName(clone.childGuests, oldName, newName);
+            }
+            if (parsedField.childGuests.length > 0 && !clone.childGuests.some(c => normalizeSearchText(c) === newNorm)) {
+                clone.childGuests.push(clone.guests[guestIdx]);
+            }
+
+            const targetNorm = normalizeSearchText(clone.guests[guestIdx]);
+            let attSet = new Set((clone.attendingGuests || []).filter(g => normalizeSearchText(g) !== targetNorm));
+            let decSet = new Set((clone.declinedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm));
+
+            if (!isChildGuest(clone, clone.guests[guestIdx])) {
+                if (newState === "confirmed") {
+                    attSet.add(clone.guests[guestIdx]);
+                } else if (newState === "declined") {
+                    decSet.add(clone.guests[guestIdx]);
+                }
+            }
+            clone.attendingGuests = Array.from(attSet);
+            clone.declinedGuests = Array.from(decSet);
+            const cloneCountable = getCountableGuests(clone);
+            if (newState === "pending" && clone.attendingGuests.length === 0 && clone.declinedGuests.length === 0) {
+                clone.status = "pending";
+            } else if (clone.attendingGuests.length > 0) {
+                clone.status = "confirmed";
+            } else if (cloneCountable.length > 0 && clone.declinedGuests.length === cloneCountable.length) {
+                clone.status = "declined";
+            } else {
+                clone.status = "pending";
+            }
+
+            const prevPlan = normalizePlanTag(p.planTag);
+            const prevActiveOnPrevPlan = getPartyActiveSeatsOnPlan(p, prevPlan);
+            const nextActiveOnPrevPlan = getPartyActiveSeatsOnPlan(clone, prevPlan);
+            const nextActiveOnNewPlan = getPartyActiveSeatsOnPlan(clone, newPlan);
+
+            if (prevPlan === newPlan) {
+                const delta = Math.max(0, nextActiveOnPrevPlan - prevActiveOnPrevPlan);
+                const capCheck = canAllocatePlanSeats(newPlan, delta, p.id);
+                if (!capCheck.ok) { showToast(capCheck.message); return; }
+            } else {
+                const capCheck = canAllocatePlanSeats(newPlan, nextActiveOnNewPlan, p.id);
+                if (!capCheck.ok) { showToast(capCheck.message); return; }
+            }
+
             if (newName && newNorm !== oldNorm) {
                 p.guests[guestIdx] = newName;
                 p.attendingGuests = remapSingleGuestName(p.attendingGuests, oldName, newName);
@@ -3849,9 +4009,8 @@
 
             p.planTag = newPlan;
             p.tableTag = newTable;
-            const targetNorm = normalizeSearchText(p.guests[guestIdx]);
-            let attSet = new Set((p.attendingGuests || []).filter(g => normalizeSearchText(g) !== targetNorm));
-            let decSet = new Set((p.declinedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm));
+            attSet = new Set((p.attendingGuests || []).filter(g => normalizeSearchText(g) !== targetNorm));
+            decSet = new Set((p.declinedGuests || []).filter(g => normalizeSearchText(g) !== targetNorm));
 
             if (!isChildGuest(p, p.guests[guestIdx])) {
                 if (newState === "confirmed") {
@@ -4129,8 +4288,11 @@
                 else { declinedSeats += decCount; pendingSeats += Math.max(0, count - decCount); }
             });
 
+            const planAActive = getActivePlanSeats("Plan A");
+            const planBActive = getActivePlanSeats("Plan B");
+
             const cards = [
-                { key: "all", label: `Total Reserved (${totalSeats}/${MAX_PAX_CAP})`, value: totalSeats, icon: "armchair", cls: "bg-white border-[#1E3250]/12 hover:border-[#1E3250]/45 text-[#1E3250] text-[#5C6573]", span: "" },
+                { key: "all", label: `Plan A (${planAActive}/${getPlanCap("Plan A")}) • B (${planBActive}/${getPlanCap("Plan B")})`, value: totalSeats, icon: "armchair", cls: "bg-white border-[#1E3250]/12 hover:border-[#1E3250]/45 text-[#1E3250] text-[#5C6573]", span: "" },
                 { key: "confirmed", label: "Confirmed", value: confirmedSeats, icon: "user-check", cls: "bg-emerald-50/70 border-emerald-200 hover:border-emerald-400 text-emerald-800 text-emerald-700", span: "" },
                 { key: "pending", label: "Pending", value: pendingSeats, icon: "clock", cls: "bg-amber-50/70 border-amber-200 hover:border-amber-400 text-amber-800 text-amber-700", span: "" },
                 { key: "followup", label: "Unclaimed / Follow-Up", value: unclaimedParties, icon: "bell-ring", cls: "bg-sky-50/80 border-sky-200 hover:border-sky-400 text-[#1E3250] text-[#1E3250]", span: "" },

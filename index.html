@@ -1066,11 +1066,20 @@
 
                         <div class="flex flex-wrap items-center gap-2 pt-1">
                             <span class="text-[9.5px] font-bold tracking-[0.16em] uppercase text-[#5C6573] mr-1">Quick Filters:</span>
+                            <button type="button" id="quickFilterPlanABtn" onclick="applyHostFilters({ quick: 'planA' })" title="Plan A" aria-label="Plan A" class="min-h-[32px] px-2.5 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span>(<span id="quickCountPlanA">0</span>)</span>
+                            </button>
+                            <button type="button" id="quickFilterPlanBBtn" onclick="applyHostFilters({ quick: 'planB' })" title="Plan B" aria-label="Plan B" class="min-h-[32px] px-2.5 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer">
+                                <i data-lucide="users" class="w-3.5 h-3.5"></i><span>(<span id="quickCountPlanB">0</span>)</span>
+                            </button>
+                            <button type="button" id="quickFilterKidsBtn" onclick="applyHostFilters({ quick: 'kids' })" title="Kids" aria-label="Kids" class="min-h-[32px] px-2.5 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer">
+                                <i data-lucide="baby" class="w-3.5 h-3.5"></i><span>(<span id="quickCountKids">0</span>)</span>
+                            </button>
                             <button type="button" id="quickFilterHasNoteBtn" onclick="applyHostFilters({ quick: 'hasNote' })" title="Has Note" aria-label="Has Note" class="min-h-[32px] px-2.5 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer">
                                 <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i><span>(<span id="quickCountHasNote">0</span>)</span>
                             </button>
                             <button type="button" id="quickFilterPartialBtn" onclick="applyHostFilters({ quick: 'partial' })" title="Partial Seats" aria-label="Partial Seats" class="min-h-[32px] px-2.5 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer">
-                                <i data-lucide="users" class="w-3.5 h-3.5"></i><span>(<span id="quickCountPartial">0</span>)</span>
+                                <i data-lucide="layers" class="w-3.5 h-3.5"></i><span>(<span id="quickCountPartial">0</span>)</span>
                             </button>
                             <button type="button" id="quickFilterCopiedBtn" onclick="applyHostFilters({ quick: 'copied' })" title="Note Copied" aria-label="Note Copied" class="min-h-[32px] px-2.5 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer">
                                 <i data-lucide="copy-check" class="w-3.5 h-3.5"></i><span>(<span id="quickCountCopied">0</span>)</span>
@@ -1417,6 +1426,62 @@
                 renderSelectedPartyPanel();
             }
             showToast(!alreadyChild ? `Marked ${matchedGuest} as child` : `Removed child tag for ${matchedGuest}`);
+        }
+
+        function promoteGuestToPlanA(partyId, guestName) {
+            closeRowActionMenu();
+            const p = rosterState.find(i => i.id === partyId);
+            if (!p) return;
+            const matchedGuest = (p.guests || []).find(g => normalizeSearchText(g) === normalizeSearchText(guestName)) || String(guestName || "").trim();
+            if (!matchedGuest) return;
+            if (isChildGuest(p, matchedGuest)) {
+                showToast("Unmark child first to promote seat to Plan A");
+                return;
+            }
+
+            const targetNorm = normalizeSearchText(matchedGuest);
+            const alreadyInPlanA = normalizePlanTag(p.planTag) === "Plan A";
+            const wasDeclined = p.status === "declined" || (p.declinedGuests || []).some(d => normalizeSearchText(d) === targetNorm);
+
+            if (!alreadyInPlanA || wasDeclined) {
+                const capCheck = canAllocatePlanSeats("Plan A", 1, p.id);
+                if (!capCheck.ok) { showToast(capCheck.message); return; }
+            }
+
+            p.planTag = "Plan A";
+            p.declinedGuests = (p.declinedGuests || []).filter(d => normalizeSearchText(d) !== targetNorm);
+            p.attendingGuests = (p.attendingGuests || []).filter(a => normalizeSearchText(a) !== targetNorm);
+            p.requestedGuests = (p.requestedGuests || []).filter(r => normalizeSearchText(r) !== targetNorm);
+            p.rejectedGuests = (p.rejectedGuests || []).filter(rj => normalizeSearchText(rj) !== targetNorm);
+
+            const countable = getCountableGuests(p);
+            if (p.attendingGuests.length > 0) {
+                p.status = "confirmed";
+                p.pendingClearedAt = "";
+            } else if (countable.length > 0 && p.declinedGuests.length === countable.length) {
+                p.status = "declined";
+                p.pendingClearedAt = "";
+            } else {
+                p.status = "pending";
+                p.pendingClearedAt = new Date().toISOString();
+                if (rememberedPartyId === p.id) setRememberedPartyId("");
+            }
+
+            p.guestSeats = buildGuestSeatsMap(p.guests, p.status, p.attendingGuests, p.declinedGuests, p.guestSeats, p.childGuests);
+            p.attendRequestSent = (p.requestedGuests || []).length > 0;
+            p.updatedAt = new Date().toISOString();
+
+            saveRosterState();
+            runSheetRequest({ action: "upsertParty", party: p }, null);
+            updateSmartStatusDockUi();
+            refreshHostDashboardUi();
+            if (selectedPartyId === p.id) {
+                const init = initMemberDraftForParty(p);
+                memberAttendanceDraft = init.draft;
+                memberNameDraft = init.nameDraft;
+                renderSelectedPartyPanel(p.status === "pending" ? "" : null, matchedGuest);
+            }
+            showToast(`Promoted ${matchedGuest} to Plan A`);
         }
 
         const needsFollowUp = p => p.status === "pending" || (p.status === "confirmed" && getPartyUnclaimedSeatCount(p) > 0);
@@ -2907,6 +2972,9 @@
             const reqNorms = new Set(effectiveReqList.map(normalizeSearchText));
 
             const promoted = getCountableGuests(p).filter(g => reqNorms.has(normalizeSearchText(g)));
+            const capCheck = canAllocatePlanSeats(p.planTag, promoted.length, p.id);
+            if (!capCheck.ok) { showToast(capCheck.message); return; }
+
             const attSet = new Set(p.attendingGuests || []);
             promoted.forEach(g => attSet.add(g));
             if (!attSet.size && effectiveReqList.length) effectiveReqList.forEach(g => { if (!isChildGuest(p, g)) attSet.add(g); });
@@ -3398,6 +3466,17 @@
                 pendingAttendAfterDeclineConfirmPartyId = party.id;
                 renderSelectedPartyPanel(message);
                 return;
+            }
+
+            const nextActiveCount = Math.max(0, countableCount - declined.length);
+            const prevActiveCount = getPartyActiveSeatsOnPlan(party, party.planTag);
+            if (nextActiveCount > prevActiveCount) {
+                const capCheck = canAllocatePlanSeats(party.planTag, nextActiveCount - prevActiveCount, party.id);
+                if (!capCheck.ok) {
+                    formValidationNotice = capCheck.message;
+                    renderSelectedPartyPanel(message);
+                    return;
+                }
             }
 
             party.guests = updatedGuests;
@@ -4313,12 +4392,18 @@
             }).join("");
 
             const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+            setText("quickCountPlanA", rosterState.filter(p => normalizePlanTag(p.planTag) === "Plan A").length);
+            setText("quickCountPlanB", rosterState.filter(p => normalizePlanTag(p.planTag) === "Plan B").length);
+            setText("quickCountKids", rosterState.reduce((sum, p) => sum + (Array.isArray(p.childGuests) ? p.childGuests.length : 0), 0));
             setText("quickCountHasNote", rosterState.filter(hasPartyNote).length);
             setText("quickCountPartial", rosterState.filter(hasPartialAttendance).length);
             setText("quickCountCopied", rosterState.filter(p => copiedInviteIds.has(String(p.id))).length);
             setText("quickCountRequestAttend", rosterState.filter(hasRequestToAttend).length);
 
             [
+                { key: "planA", id: "quickFilterPlanABtn" },
+                { key: "planB", id: "quickFilterPlanBBtn" },
+                { key: "kids", id: "quickFilterKidsBtn" },
                 { key: "hasNote", id: "quickFilterHasNoteBtn" },
                 { key: "partial", id: "quickFilterPartialBtn" },
                 { key: "copied", id: "quickFilterCopiedBtn" },
@@ -4445,6 +4530,8 @@
 
             rosterState.forEach(p => {
                 if (hostPlanFilter !== "all" && normalizePlanTag(p.planTag) !== hostPlanFilter) return;
+                if (hostQuickFilter === "planA" && normalizePlanTag(p.planTag) !== "Plan A") return;
+                if (hostQuickFilter === "planB" && normalizePlanTag(p.planTag) !== "Plan B") return;
                 const decCount = getPartyDeclinedSeatCount(p);
                 const countable = getCountableGuests(p);
                 const unclaimedCount = getPartyUnclaimedSeatCount(p);
@@ -4468,6 +4555,7 @@
                     const gIsChild = isChildGuest(p, gName);
                     const gState = getIndividualGuestState(p, gName);
                     const gRequested = hasGuestRequestedAttend(p, gName);
+                    if (hostQuickFilter === "kids" && !gIsChild) return;
                     if (hostStatusFilter === "confirmed" && gState !== "confirmed") return;
                     if (hostStatusFilter === "pending" && gState !== "pending" && gState !== "open") return;
                     if (hostStatusFilter === "declined" && gState !== "declined") return;
@@ -4532,7 +4620,9 @@
                 const isPartial = hasPartialAttendance(p);
                 const hasNote = hasPartyNote(p);
                 const isMulti = p.guests.length > 1;
-                const planBadge = `<span class="px-2 py-0.5 rounded-full bg-[#EFEAE1] text-[#1E3250] font-bold text-[9.5px] uppercase">${escapeHtml(normalizePlanTag(p.planTag))}</span>`;
+                const currentPlan = normalizePlanTag(p.planTag);
+                const showPromoteToPlanA = !gIsChild && (currentPlan === "Plan B" || guestState === "declined");
+                const planBadge = `<span class="px-2 py-0.5 rounded-full bg-[#EFEAE1] text-[#1E3250] font-bold text-[9.5px] uppercase">${escapeHtml(currentPlan)}</span>`;
 
                 let badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px] uppercase">Pending</span>`;
                 if (gIsChild) {
@@ -4562,6 +4652,9 @@
                     guestRequested
                         ? `<button type="button" data-act-party="${escapeHtml(p.id)}" data-act-guest="${escapeHtml(guestName)}" onclick="handleRequestedAttendDecision(this.getAttribute('data-act-party'), true, this.getAttribute('data-act-guest'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-rose-800 hover:bg-rose-50 cursor-pointer">Reject Request</button>`
                         : "",
+                    showPromoteToPlanA
+                        ? `<button type="button" data-act-party="${escapeHtml(p.id)}" data-act-guest="${escapeHtml(guestName)}" onclick="promoteGuestToPlanA(this.getAttribute('data-act-party'), this.getAttribute('data-act-guest'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-sky-900 hover:bg-sky-50 cursor-pointer">Promote to Plan A</button>`
+                        : "",
                     `<button type="button" data-act-party="${escapeHtml(p.id)}" data-act-guest="${escapeHtml(guestName)}" onclick="toggleHostChildTag(this.getAttribute('data-act-party'), this.getAttribute('data-act-guest'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-purple-900 hover:bg-purple-50 cursor-pointer">${gIsChild ? "Unmark Child (<18)" : "Mark Child (<18)"}</button>`,
                     `<button type="button" data-act-party="${escapeHtml(p.id)}" data-act-idx="${guestIdx}" data-act-key="${escapeHtml(rowKey)}" onclick="startEditingSingleGuestRow(this.getAttribute('data-act-party'), Number(this.getAttribute('data-act-idx')), this.getAttribute('data-act-key'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[#1E3250] hover:bg-[#FBF9F5] cursor-pointer">Edit Guest</button>`,
                     `<button type="button" data-act-party="${escapeHtml(p.id)}" onclick="openAddToExistingPartyModal(this.getAttribute('data-act-party'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[#1E3250] hover:bg-[#FBF9F5] cursor-pointer">Add Guest to Invite</button>`,
@@ -4590,14 +4683,20 @@
                             ${extraBadges ? `<div class="flex flex-wrap items-center gap-1 mt-1">${extraBadges}</div>` : ""}
                         </td>
                         <td class="py-3 px-3.5 text-right whitespace-nowrap">
-                            <div class="relative inline-block text-left" data-action-menu-root>
-                                <button type="button" data-act-key="${escapeHtml(rowKey)}" onclick="toggleRowActionMenu(event, this.getAttribute('data-act-key'))" aria-expanded="${isMenuOpen}" aria-label="More actions for ${escapeHtml(guestName)}" class="min-h-[32px] min-w-[32px] px-2 py-1 rounded-lg bg-[#F4EFE6] hover:bg-[#1E3250] text-[#1E3250] hover:text-white font-bold text-xs inline-flex items-center justify-center transition-colors cursor-pointer">
-                                    &#8942;
-                                </button>
-                                ${isMenuOpen ? `
-                                    <div class="host-dropdown-menu divide-y divide-[#1E3250]/10">
-                                        ${menuItemsHtml}
-                                    </div>` : ""}
+                            <div class="inline-flex items-center justify-end gap-1.5">
+                                ${showPromoteToPlanA ? `
+                                    <button type="button" data-act-party="${escapeHtml(p.id)}" data-act-guest="${escapeHtml(guestName)}" onclick="promoteGuestToPlanA(this.getAttribute('data-act-party'), this.getAttribute('data-act-guest'))" title="Promote to Plan A" aria-label="Promote ${escapeHtml(guestName)} to Plan A" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-[#1E3250] border border-sky-200 font-bold text-[10px] tracking-wider uppercase inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap">
+                                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i><span>Plan A</span>
+                                    </button>` : ""}
+                                <div class="relative inline-block text-left" data-action-menu-root>
+                                    <button type="button" data-act-key="${escapeHtml(rowKey)}" onclick="toggleRowActionMenu(event, this.getAttribute('data-act-key'))" aria-expanded="${isMenuOpen}" aria-label="More actions for ${escapeHtml(guestName)}" class="min-h-[32px] min-w-[32px] px-2 py-1 rounded-lg bg-[#F4EFE6] hover:bg-[#1E3250] text-[#1E3250] hover:text-white font-bold text-xs inline-flex items-center justify-center transition-colors cursor-pointer">
+                                        &#8942;
+                                    </button>
+                                    ${isMenuOpen ? `
+                                        <div class="host-dropdown-menu divide-y divide-[#1E3250]/10">
+                                            ${menuItemsHtml}
+                                        </div>` : ""}
+                                </div>
                             </div>
                         </td>
                     </tr>`;

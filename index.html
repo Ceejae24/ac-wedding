@@ -1072,7 +1072,7 @@
                             <button type="button" id="quickFilterPlanBBtn" onclick="applyHostFilters({ quick: 'planB' })" title="Plan B" aria-label="Plan B" class="min-h-[32px] px-2.5 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer">
                                 <i data-lucide="users" class="w-3.5 h-3.5"></i><span>(<span id="quickCountPlanB">0</span>)</span>
                             </button>
-                            <button type="button" id="quickFilterKidsBtn" onclick="applyHostFilters({ quick: 'kids' })" title="Kids" aria-label="Kids" class="min-h-[32px] px-2.5 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer">
+                            <button type="button" id="quickFilterKidsBtn" onclick="applyHostFilters({ quick: 'kids' })" title="18" aria-label="18" class="min-h-[32px] px-2.5 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer">
                                 <i data-lucide="baby" class="w-3.5 h-3.5"></i><span>(<span id="quickCountKids">0</span>)</span>
                             </button>
                             <button type="button" id="quickFilterHasNoteBtn" onclick="applyHostFilters({ quick: 'hasNote' })" title="Has Note" aria-label="Has Note" class="min-h-[32px] px-2.5 py-1 rounded-full border border-[#1E3250]/15 bg-[#FBF9F5] text-[#1E3250] text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer">
@@ -2264,7 +2264,7 @@
             const countable = getCountableGuests(p);
             const total = countable.length;
             const unclaimed = getPartyUnclaimedSeatCount(p);
-            if (total === 0) return { label: "CHILD / UNDER 18", cls: "bg-[#EFEAE1] text-[#5C6573]" };
+            if (total === 0) return { label: "CHILD / 18", cls: "bg-[#EFEAE1] text-[#5C6573]" };
             if (p.status === "confirmed") {
                 return unclaimed > 0
                     ? { label: `CONFIRMED (${p.attendingGuests.length}/${total}) • ${unclaimed} OPEN`, cls: "bg-sky-100 text-[#1E3250]" }
@@ -2853,7 +2853,7 @@
             seats.forEach((entry, idx) => {
                 const g = party.guests[idx];
                 nameDraft[idx] = isUnnamedGuestLabel(g) ? "" : g;
-                draft[idx] = isChildGuest(party, g) ? "child" : (party.status === "pending" ? "open" : (entry.state || "open"));
+                draft[idx] = party.status === "pending" ? "open" : (entry.state || "open");
             });
             return { draft, nameDraft };
         }
@@ -2951,7 +2951,6 @@
         function setMemberDraftChoice(idx, choice) {
             const party = rosterState.find(p => p.id === selectedPartyId);
             if (!party || party.status === "declined" || isRsvpDeadlinePassed()) return;
-            if (isChildGuest(party, party.guests[idx])) return;
             if ((party.declinedGuests || []).includes(party.guests[idx])) return;
             const currentWish = syncDraftInputsFromDom(party);
             memberAttendanceDraft[idx] = choice;
@@ -3380,14 +3379,6 @@
             const confirmedBelowRowsHtml = [];
 
             indexedGuests.forEach(({ g, idx }) => {
-                if (isChildGuest(party, g)) {
-                    activeSeatRowsHtml.push(`
-                        <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#F4EFE6]/65 border border-[#1E3250]/10 select-none">
-                            <span class="text-xs font-medium text-[#5C6573] truncate text-center sm:text-left">${escapeHtml(g)}</span>
-                            <span class="px-2 py-1 rounded-lg bg-[#1E3250]/10 text-[#1E3250] text-[9px] font-bold tracking-[0.1em] uppercase whitespace-nowrap">Child (&lt;18)</span>
-                        </div>`);
-                    return;
-                }
                 if (lockedDeclinedSet.has(g)) {
                     activeSeatRowsHtml.push(`
                         <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#F4EFE6]/65 border border-[#1E3250]/10 select-none">
@@ -4637,7 +4628,7 @@
                     if (hostStatusFilter === "declined" && gState !== "declined") return;
                     if (hostQuickFilter === "requestAttend" && !gRequested) return;
 
-                    const matchesSearch = !q || normalizeSearchText([gName, p.partyLabel, p.planTag || "", p.tableTag || "", p.message || "", gIsChild ? "child under 18" : ""].join(" ")).includes(q);
+                    const matchesSearch = !q || normalizeSearchText([gName, p.partyLabel, p.planTag || "", p.tableTag || "", p.message || "", gIsChild ? "child 18" : ""].join(" ")).includes(q);
                     if (matchesSearch) {
                         rows.push({ party: p, guestName: gName, guestIdx: gIdx, gIsChild, countableCount: countable.length, guestState: gState, guestRequested: gRequested, unclaimedCount });
                     }
@@ -4702,7 +4693,7 @@
 
                 let badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px] uppercase">Pending</span>`;
                 if (gIsChild) {
-                    badge = `<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 font-bold text-[10px] uppercase">Child (&lt;18)</span>`;
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 font-bold text-[10px] uppercase">18</span>`;
                 } else if (guestState === "confirmed") {
                     badge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] uppercase">Confirmed</span>`;
                 } else if (guestState === "open") {
@@ -4731,7 +4722,7 @@
                     showPromoteToPlanA
                         ? `<button type="button" data-act-party="${escapeHtml(p.id)}" data-act-guest="${escapeHtml(guestName)}" onclick="promoteGuestToPlanA(this.getAttribute('data-act-party'), this.getAttribute('data-act-guest'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-sky-900 hover:bg-sky-50 cursor-pointer">Promote to Plan A</button>`
                         : "",
-                    `<button type="button" data-act-party="${escapeHtml(p.id)}" data-act-guest="${escapeHtml(guestName)}" onclick="toggleHostChildTag(this.getAttribute('data-act-party'), this.getAttribute('data-act-guest'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-purple-900 hover:bg-purple-50 cursor-pointer">${gIsChild ? "Unmark Child (<18)" : "Mark Child (<18)"}</button>`,
+                    `<button type="button" data-act-party="${escapeHtml(p.id)}" data-act-guest="${escapeHtml(guestName)}" onclick="toggleHostChildTag(this.getAttribute('data-act-party'), this.getAttribute('data-act-guest'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-purple-900 hover:bg-purple-50 cursor-pointer">${gIsChild ? "Unmark 18" : "Mark 18"}</button>`,
                     `<button type="button" data-act-party="${escapeHtml(p.id)}" data-act-idx="${guestIdx}" data-act-key="${escapeHtml(rowKey)}" onclick="startEditingSingleGuestRow(this.getAttribute('data-act-party'), Number(this.getAttribute('data-act-idx')), this.getAttribute('data-act-key'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[#1E3250] hover:bg-[#FBF9F5] cursor-pointer">Edit Guest</button>`,
                     `<button type="button" data-act-party="${escapeHtml(p.id)}" onclick="openAddToExistingPartyModal(this.getAttribute('data-act-party'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[#1E3250] hover:bg-[#FBF9F5] cursor-pointer">Add Guest to Invite</button>`,
                     `<button type="button" data-act-party="${escapeHtml(p.id)}" onclick="closeRowActionMenu();copyPartyChatInviteById(this.getAttribute('data-act-party'))" class="w-full text-left px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[#1E3250] hover:bg-[#FBF9F5] cursor-pointer">${isCopied ? "Copy Note (Copied)" : "Copy Invite Note"}</button>`,
